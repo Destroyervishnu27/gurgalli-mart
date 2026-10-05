@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Phase 0 placeholder: deny everything. The real access rules
+// (Requirements doc section 13) are written in Phase 2.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
