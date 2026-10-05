@@ -62,7 +62,13 @@ happen only after the project is successfully completed for Android.
   always resolves the wholesale price block. Never compute the final price
   on-device from both blocks, and never let one app read the other app's
   price block. Resolution happens server-side via the `resolveProductPrice`
-  Cloud Function.
+  Cloud Function. To enforce this, the raw price blocks are not on the
+  product document: they live in `products/{id}/private/pricing`, which only
+  admins and Cloud Functions can read. Never put a price field on
+  `products/{id}` itself.
+- **Orders**: a buyer app creates only a bare order (product ids, quantities,
+  address, `status: "placed"`). Prices, totals, and stock are handled by the
+  `onOrderCreate` Cloud Function — never write a total from a client.
 - **Delivery zones**: serviceability is controlled by admin-defined zones
   (store location + radius in km), checked via the `checkServiceability`
   Cloud Function — never hard-code pincode lists.
@@ -107,9 +113,29 @@ reference list):
         AppButton, SectionHeader, CategoryTile) with widget previews
   - [x] Merged to `develop` and tagged `shared-v0.1.0` so Phase 3 onward
         can depend on it
-  - Still open: the Firebase service wrappers have no tests yet (they need
-    the emulators and the Phase 2 Cloud Functions)
-- [ ] Phase 2 — Firebase Backend Core & Cloud Functions
+  - Still open: the Dart service wrappers have no tests of their own (the
+    functions and rules they call are covered by the emulator tests in
+    `firebase/functions/test`)
+- [ ] Phase 2 — Firebase Backend Core & Cloud Functions (see
+      `firebase/README.md` for the data layout the apps rely on)
+  - [x] `firestore.rules` and `storage.rules` written, with emulator tests
+  - [x] All 6 Cloud Functions written and passing emulator tests for
+        customer and wholesaler scenarios
+  - [x] `checkServiceability` tested inside, outside, and on the edge of a
+        zone's radius
+  - [x] Shared package updated to match (v0.2.0: prices split out of
+        `ProductModel` into the admin-only `ProductPricingModel`)
+  - [ ] Real store locations seeded as zones (only sample data exists, and
+        only in the emulator — needs the actual store coordinates and radii)
+  - [ ] Rules and functions deployed to `the-mart-app-dev` (needs the Blaze
+        plan and the Firestore/Storage location confirmed)
+  - Open business question: the Requirements doc's retail pricing example
+    (§9.2) does not match its own field definitions. Implemented as
+    final price = base selling price − discount. Confirm before real prices
+    are entered.
+  - Not built yet: the payment gateway (so `processRefund` refuses orders
+    paid online), stock restore on cancellation, and server-side delivery
+    confirmation with the handover code (Phase 5).
 - [ ] Phase 3 — Customer App MVP
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
@@ -126,6 +152,6 @@ reference list):
 - Reference the Requirements document by section number in prompts, e.g.
   "Build the Product Detail screen per `docs/The_Mart_Project_Document.docx`
   section 5.3 and the wireframe in section 19.2, screen 8."
-- For Cloud Functions work, start the Firebase Emulator Suite
-  (`cd firebase && firebase emulators:start`) and test locally before
+- For Cloud Functions or rules work, run `npm test` in `firebase/functions`
+  (unit tests plus the emulator suites) and fix any failures before
   deploying to the `the-mart-app-dev` Firebase project.
