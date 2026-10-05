@@ -42,6 +42,15 @@ Customer App and the Wholesaler App are **separate, independently installable
 apps** — not a mode switch inside one app. Never build a Customer/Wholesaler
 toggle; that was an earlier design that was deliberately replaced.
 
+## Platform priority: Android first
+
+The development machine is Windows with an Android toolchain only, so every
+app is built, run, and tested on Android first. Still write all code and
+project configuration to work on iOS as well (keep the `ios/` folders, add
+iOS permissions and Firebase config alongside the Android ones, avoid
+Android-only plugins). iOS builds, on-device testing, and iOS-specific fixes
+happen only after the project is successfully completed for Android.
+
 ## Non-negotiable rules
 
 - **Never duplicate** a model, Firebase call, or theme value that belongs in
@@ -87,7 +96,7 @@ reference list):
   - [ ] `main` is protected (require PR + passing `flutter-ci-result` check)
         — blocked: GitHub does not allow branch protection on a private repo
         on the Free plan (needs GitHub Pro, or a public repo)
-- [ ] Phase 1 — Shared Package (theMart_shared)
+- [x] Phase 1 — Shared Package (theMart_shared)
   - [x] Package scaffolded; apps import it as
         `package:theMart_shared/the_mart_shared.dart`
   - [x] A model for every collection in the Firestore data model
@@ -96,7 +105,10 @@ reference list):
         storage, price resolver, serviceability, notifications
   - [x] Indian-blue theme and shared widgets (ProductCard, PriceTag,
         AppButton, SectionHeader, CategoryTile) with widget previews
-  - [ ] Merged to `develop` and tagged so Phase 3 onward can depend on it
+  - [x] Merged to `develop` and tagged `shared-v0.1.0` so Phase 3 onward
+        can depend on it
+  - Still open: the Firebase service wrappers have no tests yet (they need
+    the emulators and the Phase 2 Cloud Functions)
 - [ ] Phase 2 — Firebase Backend Core & Cloud Functions
 - [ ] Phase 3 — Customer App MVP
 - [ ] Phase 4 — Wholesaler App MVP
