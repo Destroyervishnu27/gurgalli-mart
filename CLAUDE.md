@@ -81,10 +81,11 @@ reference list):
         and `the-mart-app-prod` (CLI aliases `dev`, `staging`, `prod`) —
         read "the-mart-dev" in the docs as `the-mart-app-dev`.
   - [x] `.github/workflows/flutter-ci.yml` added
-  - [ ] First CI run passes
-  - [x] `develop` branch created and pushed
+  - [x] First CI run passes
+  - [x] `develop` branch created, pushed, and set as the default branch
   - [ ] `main` is protected (require PR + passing `flutter-ci-result` check)
-        and `develop` is the default branch
+        — blocked: GitHub does not allow branch protection on a private repo
+        on the Free plan (needs GitHub Pro, or a public repo)
 - [ ] Phase 1 — Shared Package (theMart_shared)
 - [ ] Phase 2 — Firebase Backend Core & Cloud Functions
 - [ ] Phase 3 — Customer App MVP
