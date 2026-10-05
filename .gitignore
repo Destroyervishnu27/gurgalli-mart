@@ -44,3 +44,6 @@ Thumbs.db
 *.log
 .env
 .env.*
+
+# The shared package is a library: each app's own pubspec.lock pins versions.
+shared/theMart_shared/pubspec.lock

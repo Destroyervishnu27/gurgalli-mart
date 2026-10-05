@@ -1,0 +1,53 @@
+# theMart_shared
+
+Shared Dart package for The Mart's five Flutter apps: data models, Firebase
+service wrappers, the Indian-blue theme, and common widgets. Anything that
+must be identical across apps lives here once.
+
+## Using it from an app
+
+```yaml
+# Customer App, Wholesaler App, Delivery Boy App
+dependencies:
+  theMart_shared:
+    path: ../shared/theMart_shared
+
+# Admin App/Mobile app, Admin App/Web (one folder deeper)
+dependencies:
+  theMart_shared:
+    path: ../../shared/theMart_shared
+```
+
+```dart
+import 'package:theMart_shared/the_mart_shared.dart';
+```
+
+Each app calls `Firebase.initializeApp` itself; the services here use the
+default Firebase instances unless one is passed in.
+
+## What's inside
+
+| Folder | Contents |
+|---|---|
+| `lib/src/models/` | One model per Firestore collection, plus `ResolvedPrice` and `ServiceabilityResult` for the two callable functions. |
+| `lib/src/services/` | `AuthService` (phone OTP), a repository per collection, `StorageService`, `PriceResolverService`, `ServiceabilityService`, `NotificationService`. |
+| `lib/src/theme/` | `AppTheme.light`, `AppColors`, `AppSpacing`, `AppTypography`. |
+| `lib/src/widgets/` | `ProductCard`, `PriceTag`, `AppButton`, `SectionHeader`, `CategoryTile`, `AppImage`. |
+| `lib/src/utils/` | `formatPrice`, `discountLabel`. |
+
+## Pricing rule
+
+Buyer apps render a price only from a `ResolvedPrice`, obtained from
+`PriceResolverService.resolve(productId)`. `PriceTag` and `ProductCard`
+accept nothing else. `ProductModel` carries both raw price blocks because the
+Admin product form edits them; buyer apps must not display or calculate from
+those fields.
+
+## Development
+
+```
+flutter pub get
+flutter analyze
+flutter test
+flutter widget-preview start   # browse the widgets in lib/src/widgets/previews.dart
+```
