@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Phase 0 placeholder: deny everything. The real access rules
+// (Requirements doc section 13) are written in Phase 2.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

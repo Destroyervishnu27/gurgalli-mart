@@ -72,6 +72,19 @@ where the project actually stands (the Development Plan's phases are the
 reference list):
 
 - [ ] Phase 0 — Environment & Repository Foundation
+  - [x] Repo structure, `.gitignore`, and `CLAUDE.md` pushed to GitHub
+  - [x] `flutter doctor` clean for Android and web (iOS builds need macOS —
+        no Mac on the dev machine, so iOS is built on a macOS CI runner)
+  - [x] Three Firebase projects exist and `firebase/` is initialised against
+        the dev project. The planned ID `the-mart-dev` was already taken, so
+        the real project IDs are `the-mart-app-dev`, `the-mart-app-staging`,
+        and `the-mart-app-prod` (CLI aliases `dev`, `staging`, `prod`) —
+        read "the-mart-dev" in the docs as `the-mart-app-dev`.
+  - [x] `.github/workflows/flutter-ci.yml` added
+  - [ ] First CI run passes
+  - [x] `develop` branch created and pushed
+  - [ ] `main` is protected (require PR + passing `flutter-ci-result` check)
+        and `develop` is the default branch
 - [ ] Phase 1 — Shared Package (theMart_shared)
 - [ ] Phase 2 — Firebase Backend Core & Cloud Functions
 - [ ] Phase 3 — Customer App MVP
@@ -92,4 +105,4 @@ reference list):
   section 5.3 and the wireframe in section 19.2, screen 8."
 - For Cloud Functions work, start the Firebase Emulator Suite
   (`cd firebase && firebase emulators:start`) and test locally before
-  deploying to the `the-mart-dev` Firebase project.
+  deploying to the `the-mart-app-dev` Firebase project.
