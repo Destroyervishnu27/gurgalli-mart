@@ -1,0 +1,118 @@
+name: Flutter CI
+
+# Runs pub get / analyze / test on every pull request to develop or main,
+# only for the Dart projects the PR actually touches. A change to the shared
+# package (or to this workflow) re-checks every project, since all five apps
+# depend on shared/theMart_shared.
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: flutter-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    name: Detect changed projects
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.detect.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The PR merge commit plus its parents: HEAD^1 is the base branch.
+          fetch-depth: 2
+
+      - name: Work out which projects changed
+        id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          projects=(
+            "shared/theMart_shared"
+            "Customer App"
+            "Wholesaler App"
+            "Delivery Boy App"
+            "Admin App/Mobile app"
+            "Admin App/Web"
+          )
+
+          mapfile -t changed < <(git diff --name-only HEAD^1 HEAD)
+
+          touches() {
+            local prefix="$1" file
+            for file in "${changed[@]}"; do
+              [[ "$file" == "$prefix"* ]] && return 0
+            done
+            return 1
+          }
+
+          run_all=false
+          if touches "shared/theMart_shared/" || touches ".github/workflows/flutter-ci.yml"; then
+            run_all=true
+          fi
+
+          selected=()
+          for dir in "${projects[@]}"; do
+            # Folders that have not been scaffolded yet have nothing to check.
+            [[ -f "$dir/pubspec.yaml" ]] || continue
+            if [[ "$run_all" == true ]] || touches "$dir/"; then
+              selected+=("$dir")
+            fi
+          done
+
+          if [[ ${#selected[@]} -eq 0 ]]; then
+            json='[]'
+          else
+            json="$(printf '%s\n' "${selected[@]}" | jq -R . | jq -sc .)"
+          fi
+
+          echo "Projects to check: $json"
+          echo "projects=$json" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: ${{ matrix.project }}
+    needs: detect
+    if: needs.detect.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.detect.outputs.projects) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  # Single stable check to require in branch protection. The per-project jobs
+  # above come and go with the matrix, so they cannot be required directly.
+  result:
+    name: flutter-ci-result
+    needs: [detect, check]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any project check failed
+        env:
+          DETECT_RESULT: ${{ needs.detect.result }}
+          CHECK_RESULT: ${{ needs.check.result }}
+        run: |
+          echo "detect: $DETECT_RESULT, check: $CHECK_RESULT"
+          [[ "$DETECT_RESULT" == "success" ]] || exit 1
+          [[ "$CHECK_RESULT" == "success" || "$CHECK_RESULT" == "skipped" ]] || exit 1
