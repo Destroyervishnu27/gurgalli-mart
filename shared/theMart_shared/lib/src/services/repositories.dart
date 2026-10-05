@@ -1,0 +1,187 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../models/address_model.dart';
+import '../models/cart_model.dart';
+import '../models/category_model.dart';
+import '../models/coupon_model.dart';
+import '../models/delivery_model.dart';
+import '../models/delivery_partner_model.dart';
+import '../models/order_model.dart';
+import '../models/payment_model.dart';
+import '../models/product_model.dart';
+import '../models/user_model.dart';
+import '../models/zone_model.dart';
+import 'firebase_config.dart';
+import 'firestore_repository.dart';
+
+// Lists are sorted on the device rather than with orderBy, so that no
+// composite Firestore index is needed for these simple queries.
+
+class UserRepository extends FirestoreRepository<UserModel> {
+  UserRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.users,
+        fromMap: UserModel.fromMap,
+        toMap: (user) => user.toMap(),
+      );
+
+  Future<void> updateName(String uid, String name) =>
+      collection.doc(uid).update({'name': name});
+
+  Future<void> updateAddresses(String uid, List<AddressModel> addresses) =>
+      collection.doc(uid).update({
+        'addresses': [for (final address in addresses) address.toMap()],
+      });
+}
+
+class ProductRepository extends FirestoreRepository<ProductModel> {
+  ProductRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.products,
+        fromMap: ProductModel.fromMap,
+        toMap: (product) => product.toMap(),
+      );
+
+  Stream<List<ProductModel>> watchByCategory(String categoryId) =>
+      watchQuery(collection.where('category', isEqualTo: categoryId))
+          .map(_byName);
+
+  Stream<List<ProductModel>> watchBySubCategory(String subCategoryId) =>
+      watchQuery(collection.where('subCategory', isEqualTo: subCategoryId))
+          .map(_byName);
+
+  static List<ProductModel> _byName(List<ProductModel> products) =>
+      products..sort((a, b) => a.name.compareTo(b.name));
+}
+
+class CategoryRepository extends FirestoreRepository<CategoryModel> {
+  CategoryRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.categories,
+        fromMap: CategoryModel.fromMap,
+        toMap: (category) => category.toMap(),
+      );
+
+  Stream<List<CategoryModel>> watchTopLevel() =>
+      watchQuery(collection.where('parentId', isNull: true)).map(_byName);
+
+  Stream<List<CategoryModel>> watchSubCategories(String parentId) =>
+      watchQuery(collection.where('parentId', isEqualTo: parentId))
+          .map(_byName);
+
+  static List<CategoryModel> _byName(List<CategoryModel> categories) =>
+      categories..sort((a, b) => a.name.compareTo(b.name));
+}
+
+/// Carts are keyed by user id: `carts/{userId}`.
+class CartRepository extends FirestoreRepository<CartModel> {
+  CartRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.carts,
+        fromMap: CartModel.fromMap,
+        toMap: (cart) => cart.toMap(),
+      );
+}
+
+class OrderRepository extends FirestoreRepository<OrderModel> {
+  OrderRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.orders,
+        fromMap: OrderModel.fromMap,
+        toMap: (order) => order.toMap(),
+      );
+
+  /// A user's orders, newest first.
+  Stream<List<OrderModel>> watchForUser(String userId) =>
+      watchQuery(collection.where('userId', isEqualTo: userId)).map(
+        (orders) => orders
+          ..sort((a, b) {
+            final aTime = a.createdAt ?? DateTime(0);
+            final bTime = b.createdAt ?? DateTime(0);
+            return bTime.compareTo(aTime);
+          }),
+      );
+}
+
+class PaymentRepository extends FirestoreRepository<PaymentModel> {
+  PaymentRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.payments,
+        fromMap: PaymentModel.fromMap,
+        toMap: (payment) => payment.toMap(),
+      );
+}
+
+class DeliveryPartnerRepository
+    extends FirestoreRepository<DeliveryPartnerModel> {
+  DeliveryPartnerRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.deliveryPartners,
+        fromMap: DeliveryPartnerModel.fromMap,
+        toMap: (partner) => partner.toMap(),
+      );
+
+  Future<void> updateLocation(String partnerId, GeoPoint location) =>
+      collection.doc(partnerId).update({'currentLocation': location});
+}
+
+class DeliveryRepository extends FirestoreRepository<DeliveryModel> {
+  DeliveryRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.deliveries,
+        fromMap: DeliveryModel.fromMap,
+        toMap: (delivery) => delivery.toMap(),
+      );
+
+  Stream<List<DeliveryModel>> watchForPartner(String partnerId) =>
+      watchQuery(collection.where('partnerId', isEqualTo: partnerId));
+
+  /// The delivery for an order, or null if no partner is assigned yet.
+  Stream<DeliveryModel?> watchForOrder(String orderId) =>
+      watchQuery(collection.where('orderId', isEqualTo: orderId).limit(1))
+          .map((deliveries) => deliveries.isEmpty ? null : deliveries.first);
+}
+
+class CouponRepository extends FirestoreRepository<CouponModel> {
+  CouponRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.coupons,
+        fromMap: CouponModel.fromMap,
+        toMap: (coupon) => coupon.toMap(),
+      );
+
+  /// Looks a coupon up by its code (stored upper-case).
+  Future<CouponModel?> findByCode(String code) async {
+    final snapshot = await collection
+        .where('code', isEqualTo: code.trim().toUpperCase())
+        .limit(1)
+        .get();
+    return snapshot.docs.isEmpty ? null : snapshot.docs.first.data();
+  }
+}
+
+/// Zone documents, for the Admin apps' zone management screens. Buyer apps
+/// check serviceability through `ServiceabilityService`, not by reading
+/// zones.
+class ZoneRepository extends FirestoreRepository<ZoneModel> {
+  ZoneRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.zones,
+        fromMap: ZoneModel.fromMap,
+        toMap: (zone) => zone.toMap(),
+      );
+
+  Stream<List<ZoneModel>> watchAll() =>
+      watchQuery(collection)
+          .map((zones) => zones..sort((a, b) => a.name.compareTo(b.name)));
+}

@@ -1,0 +1,441 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:theMart_shared/the_mart_shared.dart';
+
+void main() {
+  final placedAt = DateTime.utc(2026, 10, 5, 9, 30);
+
+  final addressMap = <String, dynamic>{
+    'id': 'addr1',
+    'label': 'Home',
+    'line1': '12 Shanti Path',
+    'line2': 'Malviya Nagar',
+    'landmark': 'Near City Park',
+    'city': 'Jaipur',
+    'pincode': '302017',
+    'lat': 26.8549,
+    'lng': 75.8243,
+  };
+
+  group('AddressModel', () {
+    test('round-trips through a map', () {
+      expect(AddressModel.fromMap(addressMap).toMap(), addressMap);
+    });
+
+    test('reads whole-number coordinates stored as int', () {
+      final address = AddressModel.fromMap({
+        ...addressMap,
+        'lat': 26,
+        'lng': 75,
+      });
+      expect(address.lat, 26.0);
+      expect(address.lng, 75.0);
+    });
+  });
+
+  group('UserModel', () {
+    test('round-trips a wholesaler through a map', () {
+      final map = <String, dynamic>{
+        'phone': '+919876543210',
+        'name': 'Sharma Kirana Store',
+        'accountType': 'wholesaler',
+        'wholesaleApprovalStatus': 'pending',
+        'businessDocUrl': 'https://example.com/doc.pdf',
+        'addresses': [addressMap],
+      };
+      final user = UserModel.fromMap('uid1', map);
+
+      expect(user.uid, 'uid1');
+      expect(user.accountType, AccountType.wholesaler);
+      expect(user.wholesaleApprovalStatus, WholesaleApprovalStatus.pending);
+      expect(user.addresses.single.city, 'Jaipur');
+      expect(user.toMap(), map);
+    });
+
+    test('a retail customer has no approval status', () {
+      final user = UserModel.fromMap('uid2', {
+        'phone': '+919876543210',
+        'accountType': 'customer',
+      });
+
+      expect(user.accountType, AccountType.customer);
+      expect(user.wholesaleApprovalStatus, isNull);
+      expect(user.name, '');
+      expect(user.addresses, isEmpty);
+      expect(user.isApprovedWholesaler, isFalse);
+    });
+
+    test('only an approved wholesaler counts as approved', () {
+      UserModel wholesaler(String status) => UserModel.fromMap('uid3', {
+        'phone': '+919876543210',
+        'accountType': 'wholesaler',
+        'wholesaleApprovalStatus': status,
+      });
+
+      expect(wholesaler('pending').isApprovedWholesaler, isFalse);
+      expect(wholesaler('rejected').isApprovedWholesaler, isFalse);
+      expect(wholesaler('approved').isApprovedWholesaler, isTrue);
+    });
+  });
+
+  group('ProductModel', () {
+    final map = <String, dynamic>{
+      'name': 'Aashirvaad Whole Wheat Atta',
+      'description': 'Stone-ground whole wheat flour.',
+      'images': ['https://example.com/atta.png'],
+      'category': 'grocery',
+      'subCategory': 'atta',
+      'packSize': '5 kg',
+      'mrp': 250.0,
+      'customerPrice': 230.0,
+      'customerDiscountType': 'percent',
+      'customerDiscountValue': 15.0,
+      'wholesaleMrp': 250.0,
+      'wholesalePrice': 200.0,
+      'wholesaleDiscountType': 'fixed',
+      'wholesaleDiscountValue': 20.0,
+      'wholesaleMinQty': 12,
+      'stock': 40,
+    };
+
+    test('round-trips both price blocks through a map', () {
+      final product = ProductModel.fromMap('p1', map);
+
+      expect(product.id, 'p1');
+      expect(product.customerDiscountType, DiscountType.percent);
+      expect(product.wholesaleDiscountType, DiscountType.fixed);
+      expect(product.wholesaleMinQty, 12);
+      expect(product.primaryImage, 'https://example.com/atta.png');
+      expect(product.inStock, isTrue);
+      expect(product.toMap(), map);
+    });
+
+    test('reads prices stored as int', () {
+      final product = ProductModel.fromMap('p1', {
+        ...map,
+        'mrp': 250,
+        'customerPrice': 230,
+      });
+
+      expect(product.mrp, 250.0);
+      expect(product.customerPrice, 230.0);
+    });
+
+    test('falls back to safe defaults for missing optional fields', () {
+      final product = ProductModel.fromMap('p2', {
+        'name': 'Salt',
+        'category': 'grocery',
+        'mrp': 20,
+        'customerPrice': 20,
+        'wholesaleMrp': 20,
+        'wholesalePrice': 18,
+      });
+
+      expect(product.images, isEmpty);
+      expect(product.primaryImage, isNull);
+      expect(product.subCategory, isNull);
+      expect(product.wholesaleMinQty, isNull);
+      expect(product.customerDiscountValue, 0);
+      expect(product.inStock, isFalse);
+    });
+  });
+
+  group('ResolvedPrice', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'mrp': 250.0,
+        'finalPrice': 180.0,
+        'minQty': 12,
+      };
+      expect(ResolvedPrice.fromMap(map).toMap(), map);
+    });
+
+    test('parses a callable result with int amounts and no minQty', () {
+      final price = ResolvedPrice.fromMap({'mrp': 250, 'finalPrice': 212});
+
+      expect(price.mrp, 250.0);
+      expect(price.finalPrice, 212.0);
+      expect(price.minQty, isNull);
+      expect(price.hasDiscount, isTrue);
+    });
+
+    test('has no discount when the final price equals the MRP', () {
+      const price = ResolvedPrice(mrp: 20, finalPrice: 20);
+      expect(price.hasDiscount, isFalse);
+    });
+  });
+
+  group('CategoryModel', () {
+    test('round-trips a sub-category through a map', () {
+      final map = <String, dynamic>{
+        'name': 'Atta & Flours',
+        'parentId': 'grocery',
+        'bannerImage': 'https://example.com/atta-banner.png',
+      };
+      final category = CategoryModel.fromMap('atta', map);
+
+      expect(category.isTopLevel, isFalse);
+      expect(category.toMap(), map);
+    });
+
+    test('a category without a parent is top-level', () {
+      final category = CategoryModel.fromMap('grocery', {
+        'name': 'Grocery & Staples',
+        'parentId': null,
+      });
+      expect(category.isTopLevel, isTrue);
+    });
+  });
+
+  group('CartModel', () {
+    final map = <String, dynamic>{
+      'items': [
+        {'productId': 'p1', 'qty': 2},
+        {'productId': 'p2', 'qty': 1},
+      ],
+      'updatedAt': Timestamp.fromDate(placedAt),
+    };
+
+    test('round-trips through a map', () {
+      final cart = CartModel.fromMap('uid1', map);
+
+      expect(cart.userId, 'uid1');
+      expect(cart.totalQuantity, 3);
+      expect(cart.quantityOf('p1'), 2);
+      expect(cart.quantityOf('missing'), 0);
+      expect(cart.toMap(), map);
+    });
+
+    test('an empty document is an empty cart', () {
+      final cart = CartModel.fromMap('uid1', const {});
+      expect(cart.isEmpty, isTrue);
+      expect(cart.totalQuantity, 0);
+    });
+
+    test('withQuantity adds, updates, and removes items', () {
+      final cart = CartModel.fromMap('uid1', map);
+
+      final added = cart.withQuantity('p3', 5, now: placedAt);
+      expect(added.quantityOf('p3'), 5);
+      expect(added.items, hasLength(3));
+
+      final updated = cart.withQuantity('p1', 7, now: placedAt);
+      expect(updated.quantityOf('p1'), 7);
+      expect(updated.items, hasLength(2));
+
+      final removed = cart.withQuantity('p1', 0, now: placedAt);
+      expect(removed.quantityOf('p1'), 0);
+      expect(removed.items, hasLength(1));
+
+      expect(cart.quantityOf('p1'), 2, reason: 'the original is unchanged');
+    });
+  });
+
+  group('OrderModel', () {
+    final map = <String, dynamic>{
+      'userId': 'uid1',
+      'accountTypeAtOrder': 'wholesaler',
+      'items': [
+        {
+          'productId': 'p1',
+          'name': 'Aashirvaad Whole Wheat Atta',
+          'image': 'https://example.com/atta.png',
+          'qty': 12,
+          'mrp': 250.0,
+          'unitPrice': 180.0,
+        },
+      ],
+      'status': 'outForDelivery',
+      'fulfilmentType': 'homeDelivery',
+      'address': addressMap,
+      'paymentId': 'pay1',
+      'totals': {
+        'itemTotal': 2160.0,
+        'deliveryFee': 30.0,
+        'handlingFee': 5.0,
+        'taxes': 0.0,
+        'discount': 50.0,
+        'grandTotal': 2145.0,
+      },
+      'createdAt': Timestamp.fromDate(placedAt),
+    };
+
+    test('round-trips through a map', () {
+      final order = OrderModel.fromMap('o1', map);
+
+      expect(order.id, 'o1');
+      expect(order.accountTypeAtOrder, AccountType.wholesaler);
+      expect(order.status, OrderStatus.outForDelivery);
+      expect(order.items.single.qty, 12);
+      expect(order.totals.grandTotal, 2145.0);
+      expect(order.address?.city, 'Jaipur');
+      expect(order.createdAt!.isAtSameMomentAs(placedAt), isTrue);
+      expect(order.toMap(), map);
+    });
+
+    test('a pickup order has no address', () {
+      final order = OrderModel.fromMap('o2', {
+        ...map,
+        'fulfilmentType': 'pickupPoint',
+        'address': null,
+      });
+
+      expect(order.fulfilmentType, FulfilmentType.pickupPoint);
+      expect(order.address, isNull);
+    });
+
+    test('isActive is false once delivered, cancelled, or refunded', () {
+      OrderModel withStatus(String status) =>
+          OrderModel.fromMap('o1', {...map, 'status': status});
+
+      expect(withStatus('placed').isActive, isTrue);
+      expect(withStatus('outForDelivery').isActive, isTrue);
+      expect(withStatus('delivered').isActive, isFalse);
+      expect(withStatus('cancelled').isActive, isFalse);
+      expect(withStatus('refunded').isActive, isFalse);
+    });
+  });
+
+  group('PaymentModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'orderId': 'o1',
+        'provider': 'razorpay',
+        'status': 'success',
+        'method': 'upi',
+        'amount': 2145.0,
+      };
+      final payment = PaymentModel.fromMap('pay1', map);
+
+      expect(payment.status, PaymentStatus.success);
+      expect(payment.method, PaymentMethod.upi);
+      expect(payment.toMap(), map);
+    });
+  });
+
+  group('DeliveryPartnerModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'name': 'Ravi Kumar',
+        'phone': '+919812345678',
+        'kycStatus': 'approved',
+        'vehicleType': 'bike',
+        'currentLocation': const GeoPoint(26.85, 75.82),
+      };
+      final partner = DeliveryPartnerModel.fromMap('dp1', map);
+
+      expect(partner.kycStatus, KycStatus.approved);
+      expect(partner.currentLocation?.latitude, 26.85);
+      expect(partner.toMap(), map);
+    });
+
+    test('a new partner is pending KYC with no location', () {
+      final partner = DeliveryPartnerModel.fromMap('dp2', {
+        'name': 'Ravi Kumar',
+        'phone': '+919812345678',
+      });
+
+      expect(partner.kycStatus, KycStatus.pending);
+      expect(partner.currentLocation, isNull);
+    });
+  });
+
+  group('DeliveryModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'orderId': 'o1',
+        'partnerId': 'dp1',
+        'status': 'delivered',
+        'otp': '4821',
+        'deliveredAt': Timestamp.fromDate(placedAt),
+      };
+      final delivery = DeliveryModel.fromMap('d1', map);
+
+      expect(delivery.status, DeliveryStatus.delivered);
+      expect(delivery.deliveredAt!.isAtSameMomentAs(placedAt), isTrue);
+      expect(delivery.toMap(), map);
+    });
+  });
+
+  group('CouponModel', () {
+    final map = <String, dynamic>{
+      'code': 'WELCOME50',
+      'type': 'fixed',
+      'value': 50.0,
+      'validFrom': Timestamp.fromDate(DateTime.utc(2026, 10, 1)),
+      'validTo': Timestamp.fromDate(DateTime.utc(2026, 10, 31)),
+      'usageLimit': 1000,
+    };
+
+    test('round-trips through a map', () {
+      final coupon = CouponModel.fromMap('c1', map);
+
+      expect(coupon.type, DiscountType.fixed);
+      expect(coupon.toMap(), map);
+    });
+
+    test('isValidAt respects the validity window, inclusive of both ends', () {
+      final coupon = CouponModel.fromMap('c1', map);
+
+      expect(coupon.isValidAt(DateTime.utc(2026, 9, 30)), isFalse);
+      expect(coupon.isValidAt(DateTime.utc(2026, 10, 1)), isTrue);
+      expect(coupon.isValidAt(DateTime.utc(2026, 10, 15)), isTrue);
+      expect(coupon.isValidAt(DateTime.utc(2026, 10, 31)), isTrue);
+      expect(coupon.isValidAt(DateTime.utc(2026, 11, 1)), isFalse);
+    });
+
+    test('a coupon with no window is always valid', () {
+      final coupon = CouponModel.fromMap('c2', {
+        'code': 'ALWAYS',
+        'type': 'percent',
+        'value': 5,
+      });
+      expect(coupon.isValidAt(DateTime.utc(2030)), isTrue);
+    });
+  });
+
+  group('ZoneModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'name': 'Malviya Nagar Zone',
+        'storeId': 'store1',
+        'centerLat': 26.8549,
+        'centerLng': 75.8243,
+        'radiusKm': 3.0,
+        'active': true,
+      };
+      expect(ZoneModel.fromMap('z1', map).toMap(), map);
+    });
+
+    test('a zone with no active flag is treated as inactive', () {
+      final zone = ZoneModel.fromMap('z2', {
+        'name': 'Draft Zone',
+        'storeId': 'store1',
+        'centerLat': 26.85,
+        'centerLng': 75.82,
+        'radiusKm': 3,
+      });
+
+      expect(zone.active, isFalse);
+      expect(zone.radiusKm, 3.0);
+    });
+  });
+
+  group('ServiceabilityResult', () {
+    test('round-trips a serviceable result through a map', () {
+      final map = <String, dynamic>{
+        'serviceable': true,
+        'zoneId': 'z1',
+        'storeId': 'store1',
+      };
+      expect(ServiceabilityResult.fromMap(map).toMap(), map);
+    });
+
+    test('an empty response is not serviceable', () {
+      final result = ServiceabilityResult.fromMap(const {});
+
+      expect(result.serviceable, isFalse);
+      expect(result.zoneId, isNull);
+    });
+  });
+}
