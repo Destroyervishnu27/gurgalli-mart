@@ -71,7 +71,8 @@ Update this section as work progresses, so a new Claude Code session knows
 where the project actually stands (the Development Plan's phases are the
 reference list):
 
-- [ ] Phase 0 — Environment & Repository Foundation
+- [x] Phase 0 — Environment & Repository Foundation (closed with one known
+      gap: `main` protection, deferred — see the last item)
   - [x] Repo structure, `.gitignore`, and `CLAUDE.md` pushed to GitHub
   - [x] `flutter doctor` clean for Android and web (iOS builds need macOS —
         no Mac on the dev machine, so iOS is built on a macOS CI runner)
@@ -87,6 +88,15 @@ reference list):
         — blocked: GitHub does not allow branch protection on a private repo
         on the Free plan (needs GitHub Pro, or a public repo)
 - [ ] Phase 1 — Shared Package (theMart_shared)
+  - [x] Package scaffolded; apps import it as
+        `package:theMart_shared/the_mart_shared.dart`
+  - [x] A model for every collection in the Firestore data model
+        (Requirements §12), each with (de)serialization tests
+  - [x] Firebase service wrappers: auth, per-collection repositories,
+        storage, price resolver, serviceability, notifications
+  - [x] Indian-blue theme and shared widgets (ProductCard, PriceTag,
+        AppButton, SectionHeader, CategoryTile) with widget previews
+  - [ ] Merged to `develop` and tagged so Phase 3 onward can depend on it
 - [ ] Phase 2 — Firebase Backend Core & Cloud Functions
 - [ ] Phase 3 — Customer App MVP
 - [ ] Phase 4 — Wholesaler App MVP
