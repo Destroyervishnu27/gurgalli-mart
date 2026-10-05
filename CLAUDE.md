@@ -72,6 +72,16 @@ where the project actually stands (the Development Plan's phases are the
 reference list):
 
 - [ ] Phase 0 — Environment & Repository Foundation
+  - [x] Repo structure, `.gitignore`, and `CLAUDE.md` pushed to GitHub
+  - [x] `flutter doctor` clean for Android and web (iOS builds need macOS —
+        no Mac on the dev machine, so iOS is built on a macOS CI runner)
+  - [ ] Three Firebase projects exist and `firebase/` is initialised against
+        `the-mart-dev`
+  - [x] `.github/workflows/flutter-ci.yml` added
+  - [ ] First CI run passes
+  - [x] `develop` branch created and pushed
+  - [ ] `main` is protected (require PR + passing `flutter-ci-result` check)
+        and `develop` is the default branch
 - [ ] Phase 1 — Shared Package (theMart_shared)
 - [ ] Phase 2 — Firebase Backend Core & Cloud Functions
 - [ ] Phase 3 — Customer App MVP
