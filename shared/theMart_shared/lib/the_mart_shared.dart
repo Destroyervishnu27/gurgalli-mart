@@ -11,6 +11,7 @@ export 'src/models/enums.dart';
 export 'src/models/order_model.dart';
 export 'src/models/payment_model.dart';
 export 'src/models/product_model.dart';
+export 'src/models/product_pricing_model.dart';
 export 'src/models/resolved_price.dart';
 export 'src/models/serviceability_result.dart';
 export 'src/models/user_model.dart';

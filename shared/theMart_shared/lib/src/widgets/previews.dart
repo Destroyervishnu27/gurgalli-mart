@@ -20,10 +20,6 @@ const _product = ProductModel(
   name: 'Aashirvaad Whole Wheat Atta',
   category: 'grocery',
   packSize: '5 kg',
-  mrp: 250,
-  customerPrice: 230,
-  wholesaleMrp: 250,
-  wholesalePrice: 200,
   stock: 40,
 );
 

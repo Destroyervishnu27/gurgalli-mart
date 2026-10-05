@@ -10,6 +10,7 @@ class DeliveryPartnerModel {
     required this.phone,
     this.kycStatus = KycStatus.pending,
     this.vehicleType,
+    this.isOnline = false,
     this.currentLocation,
   });
 
@@ -24,6 +25,7 @@ class DeliveryPartnerModel {
           KycStatus.pending,
         ),
         vehicleType: map['vehicleType'] as String?,
+        isOnline: map['isOnline'] as bool? ?? false,
         currentLocation: map['currentLocation'] as GeoPoint?,
       );
 
@@ -34,6 +36,9 @@ class DeliveryPartnerModel {
 
   /// e.g. "bike", "scooter", "bicycle".
   final String? vehicleType;
+
+  /// The duty toggle. Orders are only offered to partners who are online.
+  final bool isOnline;
   final GeoPoint? currentLocation;
 
   Map<String, dynamic> toMap() => {
@@ -41,6 +46,7 @@ class DeliveryPartnerModel {
     'phone': phone,
     'kycStatus': kycStatus.name,
     'vehicleType': vehicleType,
+    'isOnline': isOnline,
     'currentLocation': currentLocation,
   };
 }

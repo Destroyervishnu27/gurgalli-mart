@@ -86,6 +86,44 @@ void main() {
       'category': 'grocery',
       'subCategory': 'atta',
       'packSize': '5 kg',
+      'stock': 40,
+    };
+
+    test('round-trips through a map', () {
+      final product = ProductModel.fromMap('p1', map);
+
+      expect(product.id, 'p1');
+      expect(product.primaryImage, 'https://example.com/atta.png');
+      expect(product.inStock, isTrue);
+      expect(product.toMap(), map);
+    });
+
+    test('carries no price fields, even if the document has them', () {
+      final product = ProductModel.fromMap('p1', {
+        ...map,
+        'mrp': 250,
+        'customerPrice': 230,
+        'wholesalePrice': 200,
+      });
+
+      expect(product.toMap(), map);
+    });
+
+    test('falls back to safe defaults for missing optional fields', () {
+      final product = ProductModel.fromMap('p2', {
+        'name': 'Salt',
+        'category': 'grocery',
+      });
+
+      expect(product.images, isEmpty);
+      expect(product.primaryImage, isNull);
+      expect(product.subCategory, isNull);
+      expect(product.inStock, isFalse);
+    });
+  });
+
+  group('ProductPricingModel', () {
+    final map = <String, dynamic>{
       'mrp': 250.0,
       'customerPrice': 230.0,
       'customerDiscountType': 'percent',
@@ -95,48 +133,39 @@ void main() {
       'wholesaleDiscountType': 'fixed',
       'wholesaleDiscountValue': 20.0,
       'wholesaleMinQty': 12,
-      'stock': 40,
     };
 
     test('round-trips both price blocks through a map', () {
-      final product = ProductModel.fromMap('p1', map);
+      final pricing = ProductPricingModel.fromMap(map);
 
-      expect(product.id, 'p1');
-      expect(product.customerDiscountType, DiscountType.percent);
-      expect(product.wholesaleDiscountType, DiscountType.fixed);
-      expect(product.wholesaleMinQty, 12);
-      expect(product.primaryImage, 'https://example.com/atta.png');
-      expect(product.inStock, isTrue);
-      expect(product.toMap(), map);
+      expect(pricing.customerDiscountType, DiscountType.percent);
+      expect(pricing.wholesaleDiscountType, DiscountType.fixed);
+      expect(pricing.wholesaleMinQty, 12);
+      expect(pricing.toMap(), map);
     });
 
     test('reads prices stored as int', () {
-      final product = ProductModel.fromMap('p1', {
+      final pricing = ProductPricingModel.fromMap({
         ...map,
         'mrp': 250,
         'customerPrice': 230,
       });
 
-      expect(product.mrp, 250.0);
-      expect(product.customerPrice, 230.0);
+      expect(pricing.mrp, 250.0);
+      expect(pricing.customerPrice, 230.0);
     });
 
-    test('falls back to safe defaults for missing optional fields', () {
-      final product = ProductModel.fromMap('p2', {
-        'name': 'Salt',
-        'category': 'grocery',
+    test('defaults to no discount and no minimum quantity', () {
+      final pricing = ProductPricingModel.fromMap({
         'mrp': 20,
         'customerPrice': 20,
         'wholesaleMrp': 20,
         'wholesalePrice': 18,
       });
 
-      expect(product.images, isEmpty);
-      expect(product.primaryImage, isNull);
-      expect(product.subCategory, isNull);
-      expect(product.wholesaleMinQty, isNull);
-      expect(product.customerDiscountValue, 0);
-      expect(product.inStock, isFalse);
+      expect(pricing.customerDiscountType, DiscountType.percent);
+      expect(pricing.customerDiscountValue, 0);
+      expect(pricing.wholesaleMinQty, isNull);
     });
   });
 
@@ -249,6 +278,10 @@ void main() {
       'fulfilmentType': 'homeDelivery',
       'address': addressMap,
       'paymentId': 'pay1',
+      'deliveryPartnerId': 'dp1',
+      'deliveryId': 'd1',
+      'cancelReason': null,
+      'cancelMessage': null,
       'totals': {
         'itemTotal': 2160.0,
         'deliveryFee': 30.0,
@@ -320,6 +353,7 @@ void main() {
         'phone': '+919812345678',
         'kycStatus': 'approved',
         'vehicleType': 'bike',
+        'isOnline': true,
         'currentLocation': const GeoPoint(26.85, 75.82),
       };
       final partner = DeliveryPartnerModel.fromMap('dp1', map);
@@ -336,6 +370,7 @@ void main() {
       });
 
       expect(partner.kycStatus, KycStatus.pending);
+      expect(partner.isOnline, isFalse);
       expect(partner.currentLocation, isNull);
     });
   });
@@ -345,8 +380,11 @@ void main() {
       final map = <String, dynamic>{
         'orderId': 'o1',
         'partnerId': 'dp1',
+        'userId': 'uid1',
+        'partnerName': 'Ravi Kumar',
+        'partnerPhone': '+919812345678',
         'status': 'delivered',
-        'otp': '4821',
+        'currentLocation': const GeoPoint(26.85, 75.82),
         'deliveredAt': Timestamp.fromDate(placedAt),
       };
       final delivery = DeliveryModel.fromMap('d1', map);
@@ -354,6 +392,18 @@ void main() {
       expect(delivery.status, DeliveryStatus.delivered);
       expect(delivery.deliveredAt!.isAtSameMomentAs(placedAt), isTrue);
       expect(delivery.toMap(), map);
+    });
+
+    test('a newly assigned delivery has no location or delivery time', () {
+      final delivery = DeliveryModel.fromMap('d2', {
+        'orderId': 'o1',
+        'partnerId': 'dp1',
+        'userId': 'uid1',
+      });
+
+      expect(delivery.status, DeliveryStatus.assigned);
+      expect(delivery.currentLocation, isNull);
+      expect(delivery.deliveredAt, isNull);
     });
   });
 

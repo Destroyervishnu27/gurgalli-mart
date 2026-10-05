@@ -23,4 +23,20 @@ class PriceResolverService {
         .call<Object?>({'productId': productId});
     return ResolvedPrice.fromMap(toStringMap(result.data));
   }
+
+  /// Resolves up to 50 products in one call, for listing screens. Products
+  /// the server does not know are left out of the result.
+  Future<Map<String, ResolvedPrice>> resolveMany(
+    List<String> productIds,
+  ) async {
+    if (productIds.isEmpty) return const {};
+    final result = await _functions
+        .httpsCallable('resolveProductPrice')
+        .call<Object?>({'productIds': productIds});
+    final prices = toStringMap(toStringMap(result.data)['prices']);
+    return {
+      for (final entry in prices.entries)
+        entry.key: ResolvedPrice.fromMap(toStringMap(entry.value)),
+    };
+  }
 }
