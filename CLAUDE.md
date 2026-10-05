@@ -1,0 +1,95 @@
+# CLAUDE.md — The Mart
+
+This file is read automatically by Claude Code at the start of every session
+in this repo. Keep it accurate as the project evolves — it is the fastest way
+to give a new session full context without re-explaining the project.
+
+## What this project is
+
+The Mart is a quick-commerce grocery delivery platform (Flutter + Firebase),
+benchmarked on Swiggy Instamart with two UI patterns adapted from DMart Ready
+(category rail layout, Home Delivery / Pickup Point choice). Full product
+and technical spec: `docs/The_Mart_Project_Document.docx`.
+Phased build plan: `docs/The_Mart_Development_Plan.docx`.
+
+Read both documents before starting work on a new phase. The Development
+Plan tells you what to build and in what order; the Project Document tells
+you exactly how each screen should look and how the backend should behave.
+
+## Repository structure (monorepo)
+
+```
+the-mart/
+├── docs/                      Requirements doc + Development Plan (this repo's source of truth)
+├── firebase/                  Firestore/Storage security rules + Cloud Functions
+│   ├── firestore.rules
+│   ├── firestore.indexes.json
+│   ├── storage.rules
+│   ├── firebase.json
+│   └── functions/             Cloud Functions (Node.js/TypeScript)
+├── shared/
+│   └── theMart_shared/        Shared Dart package: models, Firebase services, theme, widgets
+├── Admin App/
+│   ├── Mobile app/            Flutter app — Android + iOS (Admin)
+│   └── Web/                   Flutter web build of the Admin panel
+├── Delivery Boy App/          Flutter app — Android + iOS
+├── Customer App/              Flutter app — Android + iOS (retail customers only)
+└── Wholesaler App/            Flutter app — Android + iOS (wholesale/bulk buyers only, separate from Customer App)
+```
+
+Five Flutter apps, one shared Dart package, one Firebase backend. The
+Customer App and the Wholesaler App are **separate, independently installable
+apps** — not a mode switch inside one app. Never build a Customer/Wholesaler
+toggle; that was an earlier design that was deliberately replaced.
+
+## Non-negotiable rules
+
+- **Never duplicate** a model, Firebase call, or theme value that belongs in
+  `shared/theMart_shared`. Add or edit it there once; every app consumes it
+  via a local path dependency (`theMart_shared: path: ../shared/theMart_shared`,
+  or `../../shared/theMart_shared` from the two Admin App subfolders).
+- **Pricing rule**: client UI only ever renders `{ mrp, finalPrice }`. The
+  Customer App always resolves the retail price block; the Wholesaler App
+  always resolves the wholesale price block. Never compute the final price
+  on-device from both blocks, and never let one app read the other app's
+  price block. Resolution happens server-side via the `resolveProductPrice`
+  Cloud Function.
+- **Delivery zones**: serviceability is controlled by admin-defined zones
+  (store location + radius in km), checked via the `checkServiceability`
+  Cloud Function — never hard-code pincode lists.
+- **Firestore/Storage security rules** live only in `firebase/` — never
+  hand-edit rules from inside an app folder.
+- **Commit style**: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`,
+  `refactor:`, `test:`). One logical change per commit.
+- **Branching**: `feature/<name>` → `develop` → `release/<version>` → `main`.
+- Before proposing a commit, run `flutter analyze && flutter test` in every
+  app/package you touched and fix any failures first.
+
+## Current phase
+
+Update this section as work progresses, so a new Claude Code session knows
+where the project actually stands (the Development Plan's phases are the
+reference list):
+
+- [ ] Phase 0 — Environment & Repository Foundation
+- [ ] Phase 1 — Shared Package (theMart_shared)
+- [ ] Phase 2 — Firebase Backend Core & Cloud Functions
+- [ ] Phase 3 — Customer App MVP
+- [ ] Phase 4 — Wholesaler App MVP
+- [ ] Phase 5 — Delivery Boy App MVP
+- [ ] Phase 6 — Admin Web Panel MVP
+- [ ] Phase 7 — Admin Mobile App
+- [ ] Phase 8 — Integration Testing, QA & Security Hardening
+- [ ] Phase 9 — Store Release & Production Deploy
+
+## Working with Claude Code in this repo
+
+- Keep each session focused on one folder/phase where possible — e.g. "work
+  only inside `shared/theMart_shared` for this session" — so generated code
+  doesn't drift into an app folder by mistake.
+- Reference the Requirements document by section number in prompts, e.g.
+  "Build the Product Detail screen per `docs/The_Mart_Project_Document.docx`
+  section 5.3 and the wireframe in section 19.2, screen 8."
+- For Cloud Functions work, start the Firebase Emulator Suite
+  (`cd firebase && firebase emulators:start`) and test locally before
+  deploying to the `the-mart-dev` Firebase project.
