@@ -75,6 +75,12 @@ happen only after the project is successfully completed for Android.
 - **Orders**: a buyer app creates only a bare order (product ids, quantities,
   address, `status: "placed"`). Prices, totals, and stock are handled by the
   `onOrderCreate` Cloud Function — never write a total from a client.
+- **Payments: Cash on Delivery only in version 1** (decided by the business
+  owner on 2026-10-06). Do not integrate a payment gateway, and do not show
+  UPI/card/wallet/net-banking options at checkout, until the owner says
+  otherwise; online payments are planned for version 2. Ignore the
+  Requirements doc's payment options and the Development Plan's "Payment
+  integration" steps for now.
 - **Delivery zones**: serviceability is controlled by admin-defined zones
   (store location + radius in km), checked via the `checkServiceability`
   Cloud Function — never hard-code pincode lists.
@@ -122,7 +128,7 @@ reference list):
   - Still open: the Dart service wrappers have no tests of their own (the
     functions and rules they call are covered by the emulator tests in
     `firebase/functions/test`)
-- [ ] Phase 2 — Firebase Backend Core & Cloud Functions (see
+- [x] Phase 2 — Firebase Backend Core & Cloud Functions (see
       `firebase/README.md` for the data layout the apps rely on)
   - [x] `firestore.rules` and `storage.rules` written, with emulator tests
   - [x] All 6 Cloud Functions written and passing emulator tests for
@@ -133,15 +139,30 @@ reference list):
         `ProductModel` into the admin-only `ProductPricingModel`)
   - [x] Pricing model confirmed with the business owner and implemented
         (see "Pricing model" above)
-  - [ ] Real store zones created in `the-mart-app-dev`. The first store
-        (Mahesh Nagar, Jaipur, 5 km) is recorded in
-        `firebase/functions/src/scripts/zones.ts`; run `npm run seed-zones`
-        once the dev database exists
-  - [ ] Rules and functions deployed to `the-mart-app-dev` (needs the Blaze
-        plan and the Firestore/Storage location confirmed)
-  - Not built yet: the payment gateway (so `processRefund` refuses orders
-    paid online), stock restore on cancellation, and server-side delivery
-    confirmation with the handover code (Phase 5).
+  - [x] First real store zone created in `the-mart-app-dev`
+        (`zones/mahesh-nagar`: Mahesh Nagar, Jaipur, 5 km). The store list
+        is in `firebase/functions/src/scripts/zones.ts`
+  - [x] Firestore database created in `the-mart-app-dev` (`asia-south1`,
+        permanent) and Firestore rules deployed to it
+  - [x] `the-mart-app-dev` is on the Blaze plan; Storage bucket created
+        (`asia-south1`), Storage rules and all 6 Cloud Functions deployed
+        (2026-10-06). Verified live: every callable rejects a signed-out
+        caller, and the database rejects signed-out reads
+  - Still to verify: a signed-in call from a real app against
+    `the-mart-app-dev`. Do this first thing in Phase 3
+  - Set up on `the-mart-app-dev` for Phase 3 (2026-10-06): Phone sign-in is
+    enabled, with OTP SMS allowed to India only. The Maps SDK for Android,
+    Maps SDK for iOS, and Geocoding APIs are enabled, with an API key named
+    "The Mart Maps (dev)" (id `the-mart-maps-dev`) restricted to those three
+    APIs. The key is not in the repo: read it from the Google Cloud console
+    when configuring an app, and add an Android package + SHA-1 restriction
+    to it once the Customer App exists. Each Android app's SHA-1 and SHA-256
+    must also be registered in Firebase for phone sign-in to work on a
+    device.
+  - Not built yet: stock restore on cancellation, and server-side delivery
+    confirmation with the handover code (Phase 5). There is no payment
+    gateway by design in version 1, so `processRefund` refuses orders paid
+    online and handles Cash on Delivery only.
 - [ ] Phase 3 — Customer App MVP
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
