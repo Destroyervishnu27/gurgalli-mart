@@ -87,6 +87,7 @@ void main() {
       'subCategory': 'atta',
       'packSize': '5 kg',
       'stock': 40,
+      'isFeatured': true,
     };
 
     test('round-trips through a map', () {
@@ -119,6 +120,7 @@ void main() {
       expect(product.primaryImage, isNull);
       expect(product.subCategory, isNull);
       expect(product.inStock, isFalse);
+      expect(product.isFeatured, isFalse);
     });
   });
 
@@ -209,6 +211,27 @@ void main() {
         'parentId': null,
       });
       expect(category.isTopLevel, isTrue);
+    });
+  });
+
+  group('BannerModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'title': 'Groceries in minutes',
+        'subtitle': 'Delivered fast from your nearest store',
+        'imageUrl': 'https://example.com/banner.png',
+        'order': 2,
+        'active': true,
+      };
+      expect(BannerModel.fromMap('b1', map).toMap(), map);
+    });
+
+    test('a banner with no active flag is not shown', () {
+      final banner = BannerModel.fromMap('b2', {'title': 'Draft'});
+
+      expect(banner.active, isFalse);
+      expect(banner.subtitle, isNull);
+      expect(banner.order, 0);
     });
   });
 
