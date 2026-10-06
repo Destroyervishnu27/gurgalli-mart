@@ -87,6 +87,10 @@ class OrderModel {
     this.fulfilmentType = FulfilmentType.homeDelivery,
     this.address,
     this.paymentId,
+    this.deliveryPartnerId,
+    this.deliveryId,
+    this.cancelReason,
+    this.cancelMessage,
     required this.totals,
     this.createdAt,
   });
@@ -113,6 +117,10 @@ class OrderModel {
         ? null
         : AddressModel.fromMap(toStringMap(map['address'])),
     paymentId: map['paymentId'] as String?,
+    deliveryPartnerId: map['deliveryPartnerId'] as String?,
+    deliveryId: map['deliveryId'] as String?,
+    cancelReason: map['cancelReason'] as String?,
+    cancelMessage: map['cancelMessage'] as String?,
     totals: OrderTotals.fromMap(toStringMap(map['totals'])),
     createdAt: toDateTime(map['createdAt']),
   );
@@ -127,6 +135,15 @@ class OrderModel {
   /// Delivery address; null for a Pickup Point order.
   final AddressModel? address;
   final String? paymentId;
+
+  /// Set by the backend once a delivery partner has been offered the order.
+  final String? deliveryPartnerId;
+  final String? deliveryId;
+
+  /// Why the backend cancelled the order: a short code (e.g.
+  /// "out-of-stock", "not-serviceable") and a sentence to show the buyer.
+  final String? cancelReason;
+  final String? cancelMessage;
   final OrderTotals totals;
   final DateTime? createdAt;
 
@@ -143,6 +160,10 @@ class OrderModel {
     'fulfilmentType': fulfilmentType.name,
     'address': address?.toMap(),
     'paymentId': paymentId,
+    'deliveryPartnerId': deliveryPartnerId,
+    'deliveryId': deliveryId,
+    'cancelReason': cancelReason,
+    'cancelMessage': cancelMessage,
     'totals': totals.toMap(),
     'createdAt': toTimestamp(createdAt),
   };

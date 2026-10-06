@@ -9,6 +9,7 @@ import '../models/delivery_partner_model.dart';
 import '../models/order_model.dart';
 import '../models/payment_model.dart';
 import '../models/product_model.dart';
+import '../models/product_pricing_model.dart';
 import '../models/user_model.dart';
 import '../models/zone_model.dart';
 import 'firebase_config.dart';
@@ -54,6 +55,24 @@ class ProductRepository extends FirestoreRepository<ProductModel> {
 
   static List<ProductModel> _byName(List<ProductModel> products) =>
       products..sort((a, b) => a.name.compareTo(b.name));
+
+  DocumentReference<Map<String, dynamic>> _pricingDoc(String productId) =>
+      collection.firestore
+          .collection(FirestoreCollections.products)
+          .doc(productId)
+          .collection('private')
+          .doc('pricing');
+
+  /// Admin apps only: the raw pricing. Security rules deny this to
+  /// every buyer, who must use `PriceResolverService` instead.
+  Future<ProductPricingModel?> getPricing(String productId) async {
+    final data = (await _pricingDoc(productId).get()).data();
+    return data == null ? null : ProductPricingModel.fromMap(data);
+  }
+
+  /// Admin apps only.
+  Future<void> setPricing(String productId, ProductPricingModel pricing) =>
+      _pricingDoc(productId).set(pricing.toMap());
 }
 
 class CategoryRepository extends FirestoreRepository<CategoryModel> {

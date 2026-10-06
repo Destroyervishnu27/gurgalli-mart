@@ -38,10 +38,15 @@ default Firebase instances unless one is passed in.
 ## Pricing rule
 
 Buyer apps render a price only from a `ResolvedPrice`, obtained from
-`PriceResolverService.resolve(productId)`. `PriceTag` and `ProductCard`
-accept nothing else. `ProductModel` carries both raw price blocks because the
-Admin product form edits them; buyer apps must not display or calculate from
-those fields.
+`PriceResolverService.resolve(productId)` (or `resolveMany` for a listing).
+`PriceTag` and `ProductCard` accept nothing else, and `ProductModel` carries
+no price at all.
+
+The pricing the admin enters (purchase price, MRP, discount, wholesale
+price, wholesale minimum quantity) is a separate `ProductPricingModel`, stored at
+`products/{id}/private/pricing`. Only the Admin apps use it
+(`ProductRepository.getPricing` / `setPricing`); security rules deny that
+document to every buyer.
 
 ## Development
 

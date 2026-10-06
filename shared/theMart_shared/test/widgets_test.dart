@@ -7,10 +7,6 @@ const _product = ProductModel(
   name: 'Aashirvaad Whole Wheat Atta',
   category: 'grocery',
   packSize: '5 kg',
-  mrp: 250,
-  customerPrice: 230,
-  wholesaleMrp: 250,
-  wholesalePrice: 200,
   stock: 40,
 );
 
@@ -75,7 +71,7 @@ void main() {
   });
 
   group('ProductCard', () {
-    testWidgets('shows name, pack size, and the resolved price only', (
+    testWidgets('shows name, pack size, and the resolved price', (
       tester,
     ) async {
       await tester.pumpWidget(_card());
@@ -84,9 +80,6 @@ void main() {
       expect(find.text('5 kg'), findsOneWidget);
       expect(find.text('₹212'), findsOneWidget);
       expect(find.text('₹250'), findsOneWidget);
-      // Raw price-block values must never reach the card.
-      expect(find.text('₹230'), findsNothing);
-      expect(find.text('₹200'), findsNothing);
     });
 
     testWidgets('ADD puts one unit in the cart for a retail price', (
@@ -157,10 +150,6 @@ void main() {
         id: 'p2',
         name: 'Tata Salt',
         category: 'grocery',
-        mrp: 28,
-        customerPrice: 28,
-        wholesaleMrp: 28,
-        wholesalePrice: 25,
       );
       await tester.pumpWidget(_card(product: outOfStock));
 

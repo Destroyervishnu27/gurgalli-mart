@@ -1,11 +1,59 @@
 rules_version = '2';
 
-// Phase 0 placeholder: deny everything. The real access rules
-// (Requirements doc section 13) are written in Phase 2.
+// The Mart — Cloud Storage security rules. Paths match StorageService in
+// shared/theMart_shared. Anything not matched below is denied.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if false;
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isImage(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // A photo or a PDF scan of a document.
+    function isDocument(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf');
+    }
+
+    // Catalogue images: any signed-in user can view, admins upload.
+    match /products/{productId}/{fileName} {
+      allow read: if signedIn();
+      allow write: if isAdmin() && isImage(5);
+      allow delete: if isAdmin();
+    }
+
+    match /categories/{categoryId}/{fileName} {
+      allow read: if signedIn();
+      allow write: if isAdmin() && isImage(5);
+      allow delete: if isAdmin();
+    }
+
+    // A wholesaler's business documents: private to them and admins.
+    match /users/{uid}/business-docs/{fileName} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isOwner(uid) && isDocument(10);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // A delivery partner's KYC documents: private to them and admins.
+    match /deliveryPartners/{partnerId}/kyc/{fileName} {
+      allow read: if isOwner(partnerId) || isAdmin();
+      allow write: if isOwner(partnerId) && isDocument(10);
+      allow delete: if isOwner(partnerId) || isAdmin();
     }
   }
 }

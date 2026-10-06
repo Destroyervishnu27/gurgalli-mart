@@ -1,0 +1,53 @@
+name: Firebase CI
+
+# Builds the Cloud Functions and runs their unit tests plus the emulator
+# suites (functions and security rules) on every pull request that touches
+# firebase/. Uses the demo-the-mart emulator project: no real Firebase
+# project or credentials are involved.
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "firebase/**"
+      - ".github/workflows/firebase-ci.yml"
+
+concurrency:
+  group: firebase-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: firebase-ci
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase/functions
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/functions/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Cache Firebase emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}
+
+      - run: npm ci
+      - run: npm install -g firebase-tools@15
+
+      - name: Build, unit tests, and emulator tests
+        run: npm test

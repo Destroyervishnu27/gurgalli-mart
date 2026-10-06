@@ -9,9 +9,14 @@
   "scripts": {
     "build": "tsc",
     "build:watch": "tsc --watch",
-    "serve": "npm run build && firebase emulators:start --only functions",
+    "serve": "npm run build && firebase emulators:start --project demo-the-mart",
+    "seed": "npm run build && node lib/scripts/seed.js",
+    "set-admin": "npm run build && node lib/scripts/setAdmin.js",
+    "test": "npm run build && npm run test:unit && npm run test:emulator",
+    "test:unit": "vitest run test/unit",
+    "test:emulator": "node test/run-emulator-tests.mjs",
+    "test:emulator:run": "vitest run test/emulator",
     "shell": "npm run build && firebase functions:shell",
-    "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log"
   },
@@ -20,6 +25,9 @@
     "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
   }
 }

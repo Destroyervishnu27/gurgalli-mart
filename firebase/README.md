@@ -1,0 +1,92 @@
+# firebase/
+
+The Mart's backend: Firestore and Storage security rules, and the Cloud
+Functions (TypeScript, in `functions/`). This folder is the only place rules
+and functions live.
+
+## Projects
+
+| Alias | Project ID | Use |
+|---|---|---|
+| `dev` (default) | `the-mart-app-dev` | Integration checks |
+| `staging` | `the-mart-app-staging` | Internal QA builds |
+| `prod` | `the-mart-app-prod` | Live apps |
+
+Day-to-day work uses the emulators under the project id `demo-the-mart`,
+which cannot touch any real project.
+
+## Cloud Functions
+
+All run in `asia-south1` (Mumbai).
+
+| Function | Kind | What it does |
+|---|---|---|
+| `resolveProductPrice` | callable | Returns `{ mrp, finalPrice, minQty }` for the caller's own account type. Takes `{ productId }` or `{ productIds }` (up to 50). |
+| `checkServiceability` | callable | Returns `{ serviceable, zoneId, storeId }` for `{ lat, lng }`, by Haversine distance to every active zone. |
+| `onOrderCreate` | Firestore trigger | Validates and prices a new order, reserves stock, writes totals, and offers it to the nearest online delivery partner. Cancels it with a reason if any check fails. |
+| `onOrderStatusUpdate` | Firestore trigger | Pushes a notification to the buyer when an order's status changes. |
+| `approveWholesaler` | callable, admin | Approves or rejects a wholesaler and records who decided. |
+| `processRefund` | callable, admin | Refunds an order. Orders paid online are refused until a payment gateway is integrated. |
+
+## Data layout decisions
+
+These go beyond, or differ from, the data model table in the Requirements
+document, and the apps rely on them:
+
+- **Prices are not on the product document.** `products/{id}` holds catalogue
+  fields and stock. The raw pricing is in `products/{id}/private/pricing`,
+  readable only by admins and by functions: `purchasePrice` (the business's
+  cost), `mrp`, `discountType` (`percent` or `fixed`), `discountValue`,
+  `wholesalePrice`, and `wholesaleMinQty` (0 = no minimum). This is what
+  makes "a buyer can never read the other price, or the purchase price"
+  true.
+- **How a price is worked out.** A retail customer pays the MRP minus the
+  discount. An approved wholesaler pays the wholesale price. Neither is ever
+  charged more than the MRP. This replaces the two-price-block model in the
+  Requirements document, section 9.
+- **A buyer creates a bare order** (`userId`, `items: [{productId, qty}]`,
+  `fulfilmentType`, `address`, `status: "placed"`, `createdAt`). Everything
+  else on the order is written by `onOrderCreate`.
+- **The delivery handover code** is at `orders/{id}/private/delivery`,
+  readable only by the buyer, not on the delivery document.
+- **Checkout fees** come from `settings/checkout` (`deliveryFee`,
+  `handlingFee`); both default to 0 if the document is missing.
+- **Admins** are accounts with the custom claim `admin: true`.
+- Users and delivery partners keep device push tokens in an `fcmTokens`
+  array; delivery partners have an `isOnline` duty flag.
+
+## Working locally
+
+Run these from `firebase/functions/`:
+
+```
+npm install
+npm test            # build, unit tests, then all emulator tests
+npm run test:unit   # pricing and zone maths only, no emulators
+npm run serve       # start the emulators with the Emulator UI
+npm run seed        # with the emulators running: load sample data
+```
+
+The emulators need Java 21 or newer.
+
+## Making someone an admin
+
+```
+npm run set-admin -- the-mart-app-dev +919876543210
+npm run set-admin -- the-mart-app-dev +919876543210 --remove
+```
+
+The person must already have signed in once, and must sign out and back in
+afterwards. Against a real project this needs credentials: run
+`gcloud auth application-default login` first.
+
+## Deploying
+
+Deploy to dev only, after the emulator tests pass:
+
+```
+firebase deploy --only firestore:rules,firestore:indexes,storage --project dev
+firebase deploy --only functions --project dev
+```
+
+Functions and Storage need the project to be on the Blaze plan.

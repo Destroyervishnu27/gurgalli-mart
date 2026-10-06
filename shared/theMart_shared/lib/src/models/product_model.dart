@@ -1,12 +1,10 @@
-import 'enums.dart';
 import 'model_utils.dart';
 
-/// A catalogue product, including both raw price blocks exactly as the admin
-/// entered them.
+/// A catalogue product: `products/{id}`.
 ///
-/// The raw price fields exist for the Admin apps' product form. Buyer apps
-/// must not render them or derive a price from them: the price a shopper
-/// sees always comes from `PriceResolverService` as a `ResolvedPrice`.
+/// It carries no price. A buyer app gets the price from
+/// `PriceResolverService` as a `ResolvedPrice`; the pricing the admin
+/// enters is a separate, admin-only `ProductPricingModel`.
 class ProductModel {
   const ProductModel({
     required this.id,
@@ -16,15 +14,6 @@ class ProductModel {
     required this.category,
     this.subCategory,
     this.packSize,
-    required this.mrp,
-    required this.customerPrice,
-    this.customerDiscountType = DiscountType.percent,
-    this.customerDiscountValue = 0,
-    required this.wholesaleMrp,
-    required this.wholesalePrice,
-    this.wholesaleDiscountType = DiscountType.percent,
-    this.wholesaleDiscountValue = 0,
-    this.wholesaleMinQty,
     this.stock = 0,
   });
 
@@ -37,23 +26,6 @@ class ProductModel {
         category: map['category'] as String? ?? '',
         subCategory: map['subCategory'] as String?,
         packSize: map['packSize'] as String?,
-        mrp: toDouble(map['mrp']),
-        customerPrice: toDouble(map['customerPrice']),
-        customerDiscountType: enumByName(
-          DiscountType.values,
-          map['customerDiscountType'],
-          DiscountType.percent,
-        ),
-        customerDiscountValue: toDouble(map['customerDiscountValue']),
-        wholesaleMrp: toDouble(map['wholesaleMrp']),
-        wholesalePrice: toDouble(map['wholesalePrice']),
-        wholesaleDiscountType: enumByName(
-          DiscountType.values,
-          map['wholesaleDiscountType'],
-          DiscountType.percent,
-        ),
-        wholesaleDiscountValue: toDouble(map['wholesaleDiscountValue']),
-        wholesaleMinQty: toIntOrNull(map['wholesaleMinQty']),
         stock: toInt(map['stock']),
       );
 
@@ -71,19 +43,6 @@ class ProductModel {
   /// e.g. "1 kg", "500 ml", "Pack of 6".
   final String? packSize;
 
-  // Retail (customer) price block.
-  final double mrp;
-  final double customerPrice;
-  final DiscountType customerDiscountType;
-  final double customerDiscountValue;
-
-  // Wholesale price block.
-  final double wholesaleMrp;
-  final double wholesalePrice;
-  final DiscountType wholesaleDiscountType;
-  final double wholesaleDiscountValue;
-  final int? wholesaleMinQty;
-
   final int stock;
 
   bool get inStock => stock > 0;
@@ -97,15 +56,6 @@ class ProductModel {
     'category': category,
     'subCategory': subCategory,
     'packSize': packSize,
-    'mrp': mrp,
-    'customerPrice': customerPrice,
-    'customerDiscountType': customerDiscountType.name,
-    'customerDiscountValue': customerDiscountValue,
-    'wholesaleMrp': wholesaleMrp,
-    'wholesalePrice': wholesalePrice,
-    'wholesaleDiscountType': wholesaleDiscountType.name,
-    'wholesaleDiscountValue': wholesaleDiscountValue,
-    'wholesaleMinQty': wholesaleMinQty,
     'stock': stock,
   };
 }

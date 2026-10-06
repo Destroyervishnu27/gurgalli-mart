@@ -1,11 +1,186 @@
 rules_version = '2';
 
-// Phase 0 placeholder: deny everything. The real access rules
-// (Requirements doc section 13) are written in Phase 2.
+// The Mart — Firestore security rules (Requirements doc section 14).
+//
+// Cloud Functions use the Admin SDK, which bypasses these rules. Everything
+// here is about what the apps themselves may do. Anything not matched below
+// is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Admins carry a custom claim set with the set-admin script.
+    function isAdmin() {
+      return signedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // True when an update touches no field outside `fields`.
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ---- users -----------------------------------------------------------
+    // accountType is fixed at sign-up, and a wholesaler always starts as
+    // "pending": only the approveWholesaler function can approve one.
+    function validNewUser() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['phone', 'name', 'accountType',
+               'wholesaleApprovalStatus', 'businessDocUrl', 'addresses', 'fcmTokens'])
+        && data.phone == request.auth.token.phone_number
+        && (
+          (data.accountType == 'customer'
+            && data.get('wholesaleApprovalStatus', null) == null)
+          || (data.accountType == 'wholesaler'
+            && data.wholesaleApprovalStatus == 'pending')
+        );
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && validNewUser();
+      allow update: if isAdmin()
+        || (isOwner(uid)
+            && changesOnly(['name', 'addresses', 'businessDocUrl', 'fcmTokens']));
+      allow delete: if false;
+    }
+
+    // ---- products --------------------------------------------------------
+    // The product document holds only catalogue fields. The raw pricing
+    // (purchase price, MRP, discount, wholesale price) lives in
+    // products/{id}/private/pricing, which no buyer app can
+    // read: prices reach buyers only through resolveProductPrice.
+    function hasNoPriceFields() {
+      return !request.resource.data.keys().hasAny(['purchasePrice', 'mrp',
+        'discountType', 'discountValue', 'wholesalePrice', 'wholesaleMinQty',
+        'finalPrice', 'customerPrice']);
+    }
+
+    match /products/{productId} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && hasNoPriceFields();
+      allow delete: if isAdmin();
+
+      match /private/{document} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // ---- catalogue and configuration: everyone reads, admins write --------
+    match /categories/{categoryId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /zones/{zoneId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /coupons/{couponId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---- carts: carts/{userId}, private to that user -----------------------
+    match /carts/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100;
+    }
+
+    // ---- orders ----------------------------------------------------------
+    // A buyer may only create a bare order: product ids, quantities, and an
+    // address. The onOrderCreate function fills in prices, totals, and the
+    // account type, so a client can never set its own total.
+    function validNewOrder() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['userId', 'items', 'status', 'fulfilmentType',
+               'address', 'paymentMethod', 'createdAt'])
+        && data.keys().hasAll(['userId', 'items', 'status', 'fulfilmentType', 'createdAt'])
+        && data.userId == request.auth.uid
+        && data.status == 'placed'
+        && data.createdAt == request.time
+        && data.fulfilmentType in ['homeDelivery', 'pickupPoint']
+        && data.items is list
+        && data.items.size() > 0
+        && data.items.size() <= 50;
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || (signedIn() && resource.data.get('deliveryPartnerId', null) == request.auth.uid);
+      allow create: if signedIn() && validNewOrder();
+      allow update: if isAdmin();
+      allow delete: if false;
+
+      // Holds the delivery handover code. Only the buyer can read it.
+      match /private/{document} {
+        allow read: if isAdmin()
+          || (signedIn()
+              && get(/databases/$(database)/documents/orders/$(orderId)).data.userId
+                   == request.auth.uid);
+        allow write: if false;
+      }
+    }
+
+    // ---- payments: written only by Cloud Functions -------------------------
+    match /payments/{paymentId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.get('userId', null) == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---- delivery partners: deliveryPartners/{uid} -------------------------
+    // A partner registers as "pending" and can never change their own KYC
+    // status.
+    function validNewPartner() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'phone', 'kycStatus', 'vehicleType',
+               'currentLocation', 'isOnline', 'kycDocs', 'fcmTokens'])
+        && data.phone == request.auth.token.phone_number
+        && data.kycStatus == 'pending';
+    }
+
+    match /deliveryPartners/{partnerId} {
+      allow read: if isOwner(partnerId) || isAdmin();
+      allow create: if isOwner(partnerId) && validNewPartner();
+      allow update: if isAdmin()
+        || (isOwner(partnerId)
+            && changesOnly(['name', 'vehicleType', 'currentLocation', 'isOnline',
+                            'kycDocs', 'fcmTokens']));
+      allow delete: if false;
+    }
+
+    // ---- deliveries ------------------------------------------------------
+    // The assigned partner can move a delivery forward and report their
+    // location. Marking it delivered needs the buyer's handover code, which
+    // is checked by a Cloud Function, so "delivered" cannot be set from here.
+    match /deliveries/{deliveryId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.partnerId == request.auth.uid)
+        || (signedIn() && resource.data.get('userId', null) == request.auth.uid);
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn()
+            && resource.data.partnerId == request.auth.uid
+            && changesOnly(['status', 'currentLocation'])
+            && request.resource.data.status in ['assigned', 'accepted', 'pickedUp']);
+      allow delete: if false;
     }
   }
 }
