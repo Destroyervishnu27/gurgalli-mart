@@ -10,9 +10,9 @@ const MAX_PRODUCTS_PER_CALL = 50;
 /**
  * Returns { mrp, finalPrice, minQty } for the caller's own account type.
  *
- * The caller sends only product ids: the price block is chosen from the
- * account type stored on their user document, so an app cannot ask for the
- * other buyer type's price. An unapproved wholesaler gets no prices at all.
+ * The caller sends only product ids: retail or wholesale pricing is chosen
+ * from the account type stored on their user document, so an app cannot ask
+ * for the other buyer type's price. An unapproved wholesaler gets no prices at all.
  *
  * Request: { productId } for one product, or { productIds: [...] } for a
  * listing. Response: the price, or { prices: { [productId]: price } } with

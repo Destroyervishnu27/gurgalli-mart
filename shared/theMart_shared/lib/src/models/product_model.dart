@@ -3,8 +3,8 @@ import 'model_utils.dart';
 /// A catalogue product: `products/{id}`.
 ///
 /// It carries no price. A buyer app gets the price from
-/// `PriceResolverService` as a `ResolvedPrice`; the raw price blocks are a
-/// separate, admin-only `ProductPricingModel`.
+/// `PriceResolverService` as a `ResolvedPrice`; the pricing the admin
+/// enters is a separate, admin-only `ProductPricingModel`.
 class ProductModel {
   const ProductModel({
     required this.id,

@@ -1,20 +1,25 @@
-// Dual-pricing rules. This file is the only place a final price is computed;
-// no client ever sees the inputs.
+// Pricing rules. This file is the only place a final price is computed; no
+// client ever sees the inputs.
+//
+// The admin enters, per product: the purchase price (the business's own
+// cost, never shown to a buyer), the MRP, a discount (percent or fixed), a
+// wholesale price, and an optional wholesale minimum order quantity.
+//
+//   Retail customer pays:  MRP minus the discount
+//   Wholesaler pays:       the wholesale price
 
 export type AccountType = "customer" | "wholesaler";
 export type DiscountType = "percent" | "fixed";
 
-/** The raw price blocks stored at products/{id}/private/pricing. */
+/** The raw pricing stored at products/{id}/private/pricing. */
 export interface ProductPricing {
+  purchasePrice: number;
   mrp: number;
-  customerPrice: number;
-  customerDiscountType: DiscountType;
-  customerDiscountValue: number;
-  wholesaleMrp: number;
+  discountType: DiscountType;
+  discountValue: number;
   wholesalePrice: number;
-  wholesaleDiscountType: DiscountType;
-  wholesaleDiscountValue: number;
-  wholesaleMinQty: number | null;
+  /** 0 means no minimum. */
+  wholesaleMinQty: number;
 }
 
 /** What a buyer app is allowed to see. */
@@ -28,7 +33,7 @@ export function round2(amount: number): number {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-/** Applies a percent or fixed discount to a base selling price. */
+/** Takes a percent or fixed discount off a price, never going below zero. */
 export function applyDiscount(
   price: number,
   type: DiscountType,
@@ -40,35 +45,27 @@ export function applyDiscount(
 }
 
 /**
- * Picks the price block for the buyer's account type and returns the two
- * numbers the app shows. The final price is the base selling price minus the
- * discount, and is never above the MRP.
+ * Returns the two numbers the buyer's app shows, for their account type.
+ * Neither buyer type is ever charged more than the MRP.
  */
 export function resolvePrice(
   pricing: ProductPricing,
   accountType: AccountType,
 ): ResolvedPrice {
   if (accountType === "wholesaler") {
-    const finalPrice = applyDiscount(
-      pricing.wholesalePrice,
-      pricing.wholesaleDiscountType,
-      pricing.wholesaleDiscountValue,
-    );
-    const minQty = pricing.wholesaleMinQty;
     return {
-      mrp: pricing.wholesaleMrp,
-      finalPrice: Math.min(finalPrice, pricing.wholesaleMrp),
-      minQty: minQty !== null && minQty > 1 ? minQty : null,
+      mrp: pricing.mrp,
+      finalPrice: round2(Math.min(pricing.wholesalePrice, pricing.mrp)),
+      minQty: pricing.wholesaleMinQty > 1 ? pricing.wholesaleMinQty : null,
     };
   }
-  const finalPrice = applyDiscount(
-    pricing.customerPrice,
-    pricing.customerDiscountType,
-    pricing.customerDiscountValue,
-  );
   return {
     mrp: pricing.mrp,
-    finalPrice: Math.min(finalPrice, pricing.mrp),
+    finalPrice: applyDiscount(
+      pricing.mrp,
+      pricing.discountType,
+      pricing.discountValue,
+    ),
     minQty: null,
   };
 }
@@ -85,35 +82,25 @@ function amount(
   return value;
 }
 
-function discountType(
-  data: Record<string, unknown>,
-  field: string,
-): DiscountType {
-  const value = data[field] ?? "percent";
-  if (value !== "percent" && value !== "fixed") {
-    throw new Error(`Pricing field "${field}" must be "percent" or "fixed".`);
-  }
-  return value;
-}
-
 /** Validates a pricing document read from Firestore. Throws if malformed. */
 export function parsePricing(
   data: Record<string, unknown> | undefined,
 ): ProductPricing {
   if (!data) throw new Error("Pricing document is missing.");
-  const minQty = data.wholesaleMinQty;
+  const discountType = data.discountType ?? "percent";
+  if (discountType !== "percent" && discountType !== "fixed") {
+    throw new Error('Pricing field "discountType" must be "percent" or "fixed".');
+  }
+  const minQty = amount(data, "wholesaleMinQty", 0);
+  if (!Number.isInteger(minQty)) {
+    throw new Error('Pricing field "wholesaleMinQty" must be a whole number.');
+  }
   return {
+    purchasePrice: amount(data, "purchasePrice", 0),
     mrp: amount(data, "mrp"),
-    customerPrice: amount(data, "customerPrice"),
-    customerDiscountType: discountType(data, "customerDiscountType"),
-    customerDiscountValue: amount(data, "customerDiscountValue", 0),
-    wholesaleMrp: amount(data, "wholesaleMrp"),
+    discountType,
+    discountValue: amount(data, "discountValue", 0),
     wholesalePrice: amount(data, "wholesalePrice"),
-    wholesaleDiscountType: discountType(data, "wholesaleDiscountType"),
-    wholesaleDiscountValue: amount(data, "wholesaleDiscountValue", 0),
-    wholesaleMinQty:
-      typeof minQty === "number" && Number.isInteger(minQty) && minQty > 0
-        ? minQty
-        : null,
+    wholesaleMinQty: minQty,
   };
 }

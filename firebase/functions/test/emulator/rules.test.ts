@@ -27,7 +27,7 @@ import {PROJECT_ID} from "./helpers";
 const rulesFile = (name: string): string =>
   readFileSync(resolve(__dirname, "../../..", name), "utf8");
 
-const PRICE_FIELDS = {mrp: 250, customerPrice: 230, wholesaleMrp: 250, wholesalePrice: 200};
+const PRICE_FIELDS = {purchasePrice: 160, mrp: 250, discountValue: 15, wholesalePrice: 180};
 
 let env: RulesTestEnvironment;
 
@@ -144,7 +144,7 @@ describe("products and pricing", () => {
     await assertFails(getDoc(doc(signedOut(), "products/p1")));
   });
 
-  it("hides the raw price blocks from every buyer", async () => {
+  it("hides the raw pricing, including the purchase price, from every buyer", async () => {
     await assertFails(getDoc(doc(asUser("alice"), "products/p1/private/pricing")));
     await assertFails(getDocs(collection(asUser("alice"), "products/p1/private")));
     await assertFails(getDoc(doc(signedOut(), "products/p1/private/pricing")));
@@ -154,7 +154,7 @@ describe("products and pricing", () => {
     await assertFails(updateDoc(doc(asUser("alice"), "products/p1"), {stock: 999}));
     await assertFails(setDoc(doc(asUser("alice"), "products/p2"), product));
     await assertFails(
-      setDoc(doc(asUser("alice"), "products/p1/private/pricing"), {...PRICE_FIELDS, customerPrice: 1}),
+      setDoc(doc(asUser("alice"), "products/p1/private/pricing"), {...PRICE_FIELDS, wholesalePrice: 1}),
     );
     await assertFails(deleteDoc(doc(asUser("alice"), "products/p1")));
   });
@@ -171,6 +171,7 @@ describe("products and pricing", () => {
   it("refuses price fields on the public product document, even from an admin", async () => {
     await assertFails(setDoc(doc(asAdmin(), "products/p3"), {...product, ...PRICE_FIELDS}));
     await assertFails(updateDoc(doc(asAdmin(), "products/p1"), {wholesalePrice: 200}));
+    await assertFails(updateDoc(doc(asAdmin(), "products/p1"), {purchasePrice: 160}));
   });
 });
 

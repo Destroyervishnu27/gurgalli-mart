@@ -1,5 +1,5 @@
 // Seeds sample data for local development: one delivery zone, a few
-// categories and products (with both price blocks), and checkout fees.
+// categories and products (with their pricing), and checkout fees.
 //
 //   npm run seed            (with the emulators running)
 //
@@ -38,14 +38,11 @@ const products: SeedProduct[] = [
     packSize: "5 kg",
     stock: 120,
     pricing: {
+      purchasePrice: 160,
       mrp: 250,
-      customerPrice: 230,
-      customerDiscountType: "percent",
-      customerDiscountValue: 15,
-      wholesaleMrp: 250,
-      wholesalePrice: 200,
-      wholesaleDiscountType: "fixed",
-      wholesaleDiscountValue: 20,
+      discountType: "percent",
+      discountValue: 15,
+      wholesalePrice: 180,
       wholesaleMinQty: 12,
     },
   },
@@ -58,14 +55,11 @@ const products: SeedProduct[] = [
     packSize: "1 kg",
     stock: 80,
     pricing: {
+      purchasePrice: 120,
       mrp: 180,
-      customerPrice: 165,
-      customerDiscountType: "fixed",
-      customerDiscountValue: 10,
-      wholesaleMrp: 180,
-      wholesalePrice: 150,
-      wholesaleDiscountType: "percent",
-      wholesaleDiscountValue: 5,
+      discountType: "fixed",
+      discountValue: 15,
+      wholesalePrice: 142,
       wholesaleMinQty: 10,
     },
   },
@@ -78,15 +72,12 @@ const products: SeedProduct[] = [
     packSize: "1 kg",
     stock: 60,
     pricing: {
+      purchasePrice: 22,
       mrp: 40,
-      customerPrice: 36,
-      customerDiscountType: "percent",
-      customerDiscountValue: 0,
-      wholesaleMrp: 40,
+      discountType: "percent",
+      discountValue: 10,
       wholesalePrice: 30,
-      wholesaleDiscountType: "percent",
-      wholesaleDiscountValue: 0,
-      wholesaleMinQty: 20,
+      wholesaleMinQty: 0,
     },
   },
 ];

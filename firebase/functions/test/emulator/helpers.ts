@@ -88,7 +88,7 @@ export async function waitFor<T>(
   }
 }
 
-// ---- Fixtures: the worked example from the Requirements doc, section 9.2 ----
+// ---- Fixtures ----
 
 export const KM_PER_DEGREE_LAT = 111.19493;
 
@@ -101,19 +101,16 @@ export const northOfStore = (km: number) => ({
 });
 
 export const PRICING = {
+  purchasePrice: 160,
   mrp: 250,
-  customerPrice: 230,
-  customerDiscountType: "percent",
-  customerDiscountValue: 15,
-  wholesaleMrp: 250,
-  wholesalePrice: 200,
-  wholesaleDiscountType: "fixed",
-  wholesaleDiscountValue: 20,
+  discountType: "percent",
+  discountValue: 15,
+  wholesalePrice: 180,
   wholesaleMinQty: 12,
 };
 
-/** Retail: 230 less 15%. Wholesale: 200 less a fixed 20. */
-export const RETAIL_PRICE = 195.5;
+/** Retail: MRP 250 less 15%. Wholesale: the wholesale price. */
+export const RETAIL_PRICE = 212.5;
 export const WHOLESALE_PRICE = 180;
 
 export const USERS = {
@@ -124,7 +121,7 @@ export const USERS = {
   partner: "partner-1",
 };
 
-/** One zone, one product with both price blocks, fees, and the test users. */
+/** One zone, one product with its pricing, fees, and the test users. */
 export async function seedBackend(): Promise<void> {
   const batch = adminDb.batch();
   batch.set(adminDb.doc("zones/z1"), {

@@ -1,67 +1,59 @@
 import 'enums.dart';
 import 'model_utils.dart';
 
-/// Both raw price blocks for a product, exactly as the admin entered them:
+/// The pricing the admin enters for a product:
 /// `products/{id}/private/pricing`.
 ///
 /// Admin apps only. Security rules deny this document to every buyer, and
-/// the Cloud Functions are the only code that turns it into a final price.
+/// the Cloud Functions are the only code that turns it into the price a
+/// buyer pays: a retail customer pays the MRP minus the discount, and a
+/// wholesaler pays the wholesale price.
 class ProductPricingModel {
   const ProductPricingModel({
+    this.purchasePrice = 0,
     required this.mrp,
-    required this.customerPrice,
-    this.customerDiscountType = DiscountType.percent,
-    this.customerDiscountValue = 0,
-    required this.wholesaleMrp,
+    this.discountType = DiscountType.percent,
+    this.discountValue = 0,
     required this.wholesalePrice,
-    this.wholesaleDiscountType = DiscountType.percent,
-    this.wholesaleDiscountValue = 0,
-    this.wholesaleMinQty,
+    this.wholesaleMinQty = 0,
   });
 
   factory ProductPricingModel.fromMap(Map<String, dynamic> map) =>
       ProductPricingModel(
+        purchasePrice: toDouble(map['purchasePrice']),
         mrp: toDouble(map['mrp']),
-        customerPrice: toDouble(map['customerPrice']),
-        customerDiscountType: enumByName(
+        discountType: enumByName(
           DiscountType.values,
-          map['customerDiscountType'],
+          map['discountType'],
           DiscountType.percent,
         ),
-        customerDiscountValue: toDouble(map['customerDiscountValue']),
-        wholesaleMrp: toDouble(map['wholesaleMrp']),
+        discountValue: toDouble(map['discountValue']),
         wholesalePrice: toDouble(map['wholesalePrice']),
-        wholesaleDiscountType: enumByName(
-          DiscountType.values,
-          map['wholesaleDiscountType'],
-          DiscountType.percent,
-        ),
-        wholesaleDiscountValue: toDouble(map['wholesaleDiscountValue']),
-        wholesaleMinQty: toIntOrNull(map['wholesaleMinQty']),
+        wholesaleMinQty: toInt(map['wholesaleMinQty']),
       );
 
-  // Retail (customer) price block.
-  final double mrp;
-  final double customerPrice;
-  final DiscountType customerDiscountType;
-  final double customerDiscountValue;
+  /// What the business paid for the product. For the admin's own records
+  /// and profit reports; it never affects what a buyer pays.
+  final double purchasePrice;
 
-  // Wholesale price block.
-  final double wholesaleMrp;
+  final double mrp;
+
+  /// The retail discount, taken off the [mrp].
+  final DiscountType discountType;
+  final double discountValue;
+
+  /// What an approved wholesaler pays per unit.
   final double wholesalePrice;
-  final DiscountType wholesaleDiscountType;
-  final double wholesaleDiscountValue;
-  final int? wholesaleMinQty;
+
+  /// Minimum quantity a wholesaler must order; 0 means no minimum.
+  final int wholesaleMinQty;
 
   Map<String, dynamic> toMap() => {
+    'purchasePrice': purchasePrice,
     'mrp': mrp,
-    'customerPrice': customerPrice,
-    'customerDiscountType': customerDiscountType.name,
-    'customerDiscountValue': customerDiscountValue,
-    'wholesaleMrp': wholesaleMrp,
+    'discountType': discountType.name,
+    'discountValue': discountValue,
     'wholesalePrice': wholesalePrice,
-    'wholesaleDiscountType': wholesaleDiscountType.name,
-    'wholesaleDiscountValue': wholesaleDiscountValue,
     'wholesaleMinQty': wholesaleMinQty,
   };
 }

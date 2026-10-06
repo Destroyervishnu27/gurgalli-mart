@@ -34,9 +34,16 @@ These go beyond, or differ from, the data model table in the Requirements
 document, and the apps rely on them:
 
 - **Prices are not on the product document.** `products/{id}` holds catalogue
-  fields and stock. Both raw price blocks are in
-  `products/{id}/private/pricing`, readable only by admins and by functions.
-  This is what makes "a buyer can never read the other price block" true.
+  fields and stock. The raw pricing is in `products/{id}/private/pricing`,
+  readable only by admins and by functions: `purchasePrice` (the business's
+  cost), `mrp`, `discountType` (`percent` or `fixed`), `discountValue`,
+  `wholesalePrice`, and `wholesaleMinQty` (0 = no minimum). This is what
+  makes "a buyer can never read the other price, or the purchase price"
+  true.
+- **How a price is worked out.** A retail customer pays the MRP minus the
+  discount. An approved wholesaler pays the wholesale price. Neither is ever
+  charged more than the MRP. This replaces the two-price-block model in the
+  Requirements document, section 9.
 - **A buyer creates a bare order** (`userId`, `items: [{productId, qty}]`,
   `fulfilmentType`, `address`, `status: "placed"`, `createdAt`). Everything
   else on the order is written by `onOrderCreate`.

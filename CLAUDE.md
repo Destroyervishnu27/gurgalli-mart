@@ -57,15 +57,21 @@ happen only after the project is successfully completed for Android.
   `shared/theMart_shared`. Add or edit it there once; every app consumes it
   via a local path dependency (`theMart_shared: path: ../shared/theMart_shared`,
   or `../../shared/theMart_shared` from the two Admin App subfolders).
+- **Pricing model** (confirmed by the business owner on 2026-10-06; it
+  replaces the two-price-block model in the Requirements doc §9). The admin
+  enters per product: purchase price (the business's cost, admin-only), MRP,
+  a discount (percent or fixed), a wholesale price, and a wholesale minimum
+  order quantity (default 0 = none). A retail customer pays
+  MRP − discount, calculated on the server. An approved wholesaler pays the
+  wholesale price.
 - **Pricing rule**: client UI only ever renders `{ mrp, finalPrice }`. The
-  Customer App always resolves the retail price block; the Wholesaler App
-  always resolves the wholesale price block. Never compute the final price
-  on-device from both blocks, and never let one app read the other app's
-  price block. Resolution happens server-side via the `resolveProductPrice`
-  Cloud Function. To enforce this, the raw price blocks are not on the
-  product document: they live in `products/{id}/private/pricing`, which only
-  admins and Cloud Functions can read. Never put a price field on
-  `products/{id}` itself.
+  Customer App always gets the retail price; the Wholesaler App always gets
+  the wholesale price. Never compute a final price on-device, and never let
+  one app read the other app's price or the purchase price. Resolution
+  happens server-side via the `resolveProductPrice` Cloud Function. To
+  enforce this, the raw pricing is not on the product document: it lives in
+  `products/{id}/private/pricing`, which only admins and Cloud Functions can
+  read. Never put a price field on `products/{id}` itself.
 - **Orders**: a buyer app creates only a bare order (product ids, quantities,
   address, `status: "placed"`). Prices, totals, and stock are handled by the
   `onOrderCreate` Cloud Function — never write a total from a client.
@@ -123,16 +129,14 @@ reference list):
         customer and wholesaler scenarios
   - [x] `checkServiceability` tested inside, outside, and on the edge of a
         zone's radius
-  - [x] Shared package updated to match (v0.2.0: prices split out of
+  - [x] Shared package updated to match (v0.2.0: pricing split out of
         `ProductModel` into the admin-only `ProductPricingModel`)
+  - [x] Pricing model confirmed with the business owner and implemented
+        (see "Pricing model" above)
   - [ ] Real store locations seeded as zones (only sample data exists, and
         only in the emulator — needs the actual store coordinates and radii)
   - [ ] Rules and functions deployed to `the-mart-app-dev` (needs the Blaze
         plan and the Firestore/Storage location confirmed)
-  - Open business question: the Requirements doc's retail pricing example
-    (§9.2) does not match its own field definitions. Implemented as
-    final price = base selling price − discount. Confirm before real prices
-    are entered.
   - Not built yet: the payment gateway (so `processRefund` refuses orders
     paid online), stock restore on cancellation, and server-side delivery
     confirmation with the handover code (Phase 5).

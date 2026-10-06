@@ -42,7 +42,8 @@ Buyer apps render a price only from a `ResolvedPrice`, obtained from
 `PriceTag` and `ProductCard` accept nothing else, and `ProductModel` carries
 no price at all.
 
-Both raw price blocks live in a separate `ProductPricingModel`, stored at
+The pricing the admin enters (purchase price, MRP, discount, wholesale
+price, wholesale minimum quantity) is a separate `ProductPricingModel`, stored at
 `products/{id}/private/pricing`. Only the Admin apps use it
 (`ProductRepository.getPricing` / `setPricing`); security rules deny that
 document to every buyer.

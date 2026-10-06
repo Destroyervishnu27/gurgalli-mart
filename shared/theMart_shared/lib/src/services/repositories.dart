@@ -63,7 +63,7 @@ class ProductRepository extends FirestoreRepository<ProductModel> {
           .collection('private')
           .doc('pricing');
 
-  /// Admin apps only: the raw price blocks. Security rules deny this to
+  /// Admin apps only: the raw pricing. Security rules deny this to
   /// every buyer, who must use `PriceResolverService` instead.
   Future<ProductPricingModel?> getPricing(String productId) async {
     final data = (await _pricingDoc(productId).get()).data();

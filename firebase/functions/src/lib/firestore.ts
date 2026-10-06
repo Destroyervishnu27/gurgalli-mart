@@ -15,8 +15,9 @@ export const productRef = (productId: string): DocumentReference =>
   db.collection("products").doc(productId);
 
 /**
- * The raw price blocks live in a private sub-document that security rules
- * hide from every non-admin client. Functions read it with the Admin SDK.
+ * The raw pricing (purchase price, MRP, discount, wholesale price) lives in
+ * a private sub-document that security rules hide from every non-admin
+ * client. Functions read it with the Admin SDK.
  */
 export const pricingRef = (productId: string): DocumentReference =>
   productRef(productId).collection("private").doc("pricing");

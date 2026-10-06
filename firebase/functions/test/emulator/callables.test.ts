@@ -52,7 +52,7 @@ describe("resolveProductPrice", () => {
     expect(price).toEqual({mrp: 250, finalPrice: RETAIL_PRICE, minQty: null});
   });
 
-  it("gives an approved wholesaler the wholesale price and minimum quantity", async () => {
+  it("gives an approved wholesaler the wholesale price and minimum quantity, never the purchase price", async () => {
     const price = await approvedWholesaler.call("resolveProductPrice", {
       productId: "p1",
     });
@@ -95,8 +95,8 @@ describe("resolveProductPrice", () => {
     await adminDb.doc("products/p2/private/pricing").set({
       ...PRICING,
       mrp: 40,
-      customerPrice: 36,
-      customerDiscountValue: 0,
+      discountType: "fixed",
+      discountValue: 4,
     });
     const result = await customer.call("resolveProductPrice", {
       productIds: ["p1", "p2", "missing"],

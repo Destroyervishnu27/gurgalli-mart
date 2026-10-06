@@ -124,22 +124,19 @@ void main() {
 
   group('ProductPricingModel', () {
     final map = <String, dynamic>{
+      'purchasePrice': 160.0,
       'mrp': 250.0,
-      'customerPrice': 230.0,
-      'customerDiscountType': 'percent',
-      'customerDiscountValue': 15.0,
-      'wholesaleMrp': 250.0,
-      'wholesalePrice': 200.0,
-      'wholesaleDiscountType': 'fixed',
-      'wholesaleDiscountValue': 20.0,
+      'discountType': 'fixed',
+      'discountValue': 20.0,
+      'wholesalePrice': 180.0,
       'wholesaleMinQty': 12,
     };
 
-    test('round-trips both price blocks through a map', () {
+    test('round-trips through a map', () {
       final pricing = ProductPricingModel.fromMap(map);
 
-      expect(pricing.customerDiscountType, DiscountType.percent);
-      expect(pricing.wholesaleDiscountType, DiscountType.fixed);
+      expect(pricing.purchasePrice, 160.0);
+      expect(pricing.discountType, DiscountType.fixed);
       expect(pricing.wholesaleMinQty, 12);
       expect(pricing.toMap(), map);
     });
@@ -148,24 +145,23 @@ void main() {
       final pricing = ProductPricingModel.fromMap({
         ...map,
         'mrp': 250,
-        'customerPrice': 230,
+        'wholesalePrice': 180,
       });
 
       expect(pricing.mrp, 250.0);
-      expect(pricing.customerPrice, 230.0);
+      expect(pricing.wholesalePrice, 180.0);
     });
 
     test('defaults to no discount and no minimum quantity', () {
       final pricing = ProductPricingModel.fromMap({
         'mrp': 20,
-        'customerPrice': 20,
-        'wholesaleMrp': 20,
         'wholesalePrice': 18,
       });
 
-      expect(pricing.customerDiscountType, DiscountType.percent);
-      expect(pricing.customerDiscountValue, 0);
-      expect(pricing.wholesaleMinQty, isNull);
+      expect(pricing.purchasePrice, 0);
+      expect(pricing.discountType, DiscountType.percent);
+      expect(pricing.discountValue, 0);
+      expect(pricing.wholesaleMinQty, 0);
     });
   });
 

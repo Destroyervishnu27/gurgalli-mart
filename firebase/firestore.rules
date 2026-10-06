@@ -52,14 +52,14 @@ service cloud.firestore {
     }
 
     // ---- products --------------------------------------------------------
-    // The product document holds only catalogue fields. Both raw price
-    // blocks live in products/{id}/private/pricing, which no buyer app can
+    // The product document holds only catalogue fields. The raw pricing
+    // (purchase price, MRP, discount, wholesale price) lives in
+    // products/{id}/private/pricing, which no buyer app can
     // read: prices reach buyers only through resolveProductPrice.
     function hasNoPriceFields() {
-      return !request.resource.data.keys().hasAny(['mrp', 'customerPrice',
-        'customerDiscountType', 'customerDiscountValue', 'wholesaleMrp',
-        'wholesalePrice', 'wholesaleDiscountType', 'wholesaleDiscountValue',
-        'wholesaleMinQty']);
+      return !request.resource.data.keys().hasAny(['purchasePrice', 'mrp',
+        'discountType', 'discountValue', 'wholesalePrice', 'wholesaleMinQty',
+        'finalPrice', 'customerPrice']);
     }
 
     match /products/{productId} {

@@ -75,12 +75,12 @@ describe("onOrderCreate", () => {
       },
     ]);
     expect(order.totals).toEqual({
-      itemTotal: 391,
+      itemTotal: 425,
       deliveryFee: 25,
       handlingFee: 5,
       taxes: 0,
       discount: 0,
-      grandTotal: 421,
+      grandTotal: 455,
     });
   });
 
@@ -103,7 +103,7 @@ describe("onOrderCreate", () => {
     expect(order.totals.grandTotal).toBe(RETAIL_PRICE + 25 + 5);
   });
 
-  it("prices an approved wholesaler's order from the wholesale block", async () => {
+  it("prices an approved wholesaler's order at the wholesale price", async () => {
     const order = await placeOrder({
       userId: USERS.approvedWholesaler,
       items: [{productId: "p1", qty: 12}],

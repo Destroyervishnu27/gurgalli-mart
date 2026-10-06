@@ -9,25 +9,22 @@ import {
 } from "../../src/lib/pricing";
 
 const pricing: ProductPricing = {
+  purchasePrice: 160,
   mrp: 250,
-  customerPrice: 230,
-  customerDiscountType: "percent",
-  customerDiscountValue: 15,
-  wholesaleMrp: 250,
-  wholesalePrice: 200,
-  wholesaleDiscountType: "fixed",
-  wholesaleDiscountValue: 20,
+  discountType: "percent",
+  discountValue: 15,
+  wholesalePrice: 180,
   wholesaleMinQty: 12,
 };
 
 describe("applyDiscount", () => {
-  it("takes a percentage off the base price", () => {
-    expect(applyDiscount(230, "percent", 15)).toBe(195.5);
-    expect(applyDiscount(200, "percent", 0)).toBe(200);
+  it("takes a percentage off the price", () => {
+    expect(applyDiscount(250, "percent", 15)).toBe(212.5);
+    expect(applyDiscount(250, "percent", 0)).toBe(250);
   });
 
-  it("takes a fixed amount off the base price", () => {
-    expect(applyDiscount(200, "fixed", 20)).toBe(180);
+  it("takes a fixed amount off the price", () => {
+    expect(applyDiscount(250, "fixed", 20)).toBe(230);
   });
 
   it("rounds to the nearest paisa", () => {
@@ -42,15 +39,24 @@ describe("applyDiscount", () => {
 });
 
 describe("resolvePrice", () => {
-  it("resolves the retail block for a customer, with no minimum quantity", () => {
+  it("charges a customer the MRP minus a percentage discount", () => {
     expect(resolvePrice(pricing, "customer")).toEqual({
       mrp: 250,
-      finalPrice: 195.5,
+      finalPrice: 212.5,
       minQty: null,
     });
   });
 
-  it("resolves the wholesale block for a wholesaler", () => {
+  it("charges a customer the MRP minus a fixed discount", () => {
+    const fixed = {...pricing, discountType: "fixed" as const, discountValue: 20};
+    expect(resolvePrice(fixed, "customer").finalPrice).toBe(230);
+  });
+
+  it("charges a customer the full MRP when there is no discount", () => {
+    expect(resolvePrice({...pricing, discountValue: 0}, "customer").finalPrice).toBe(250);
+  });
+
+  it("charges a wholesaler the wholesale price, with its minimum quantity", () => {
     expect(resolvePrice(pricing, "wholesaler")).toEqual({
       mrp: 250,
       finalPrice: 180,
@@ -58,26 +64,33 @@ describe("resolvePrice", () => {
     });
   });
 
-  it("returns only mrp, finalPrice, and minQty", () => {
-    expect(Object.keys(resolvePrice(pricing, "customer")).sort()).toEqual([
-      "finalPrice",
-      "minQty",
-      "mrp",
-    ]);
+  it("does not apply the retail discount to the wholesale price", () => {
+    const bigDiscount = {...pricing, discountValue: 90};
+    expect(resolvePrice(bigDiscount, "wholesaler").finalPrice).toBe(180);
   });
 
-  it("never returns a final price above the MRP", () => {
-    const overpriced = {...pricing, customerPrice: 300, customerDiscountValue: 0};
-    expect(resolvePrice(overpriced, "customer").finalPrice).toBe(250);
+  it("never returns the purchase price or any other raw field", () => {
+    for (const accountType of ["customer", "wholesaler"] as const) {
+      expect(Object.keys(resolvePrice(pricing, accountType)).sort()).toEqual([
+        "finalPrice",
+        "minQty",
+        "mrp",
+      ]);
+    }
   });
 
-  it("treats a minimum quantity of 1 or none as no minimum", () => {
-    expect(
-      resolvePrice({...pricing, wholesaleMinQty: 1}, "wholesaler").minQty,
-    ).toBeNull();
-    expect(
-      resolvePrice({...pricing, wholesaleMinQty: null}, "wholesaler").minQty,
-    ).toBeNull();
+  it("never charges a wholesaler more than the MRP", () => {
+    const overpriced = {...pricing, wholesalePrice: 300};
+    expect(resolvePrice(overpriced, "wholesaler").finalPrice).toBe(250);
+  });
+
+  it("treats a minimum quantity of 0 or 1 as no minimum", () => {
+    expect(resolvePrice({...pricing, wholesaleMinQty: 0}, "wholesaler").minQty).toBeNull();
+    expect(resolvePrice({...pricing, wholesaleMinQty: 1}, "wholesaler").minQty).toBeNull();
+  });
+
+  it("never gives a customer a minimum quantity", () => {
+    expect(resolvePrice(pricing, "customer").minQty).toBeNull();
   });
 });
 
@@ -86,24 +99,23 @@ describe("parsePricing", () => {
     expect(parsePricing({...pricing})).toEqual(pricing);
   });
 
-  it("defaults missing discounts to none", () => {
-    const parsed = parsePricing({
+  it("defaults to no discount, no minimum quantity, and no purchase price", () => {
+    expect(parsePricing({mrp: 40, wholesalePrice: 30})).toEqual({
+      purchasePrice: 0,
       mrp: 40,
-      customerPrice: 36,
-      wholesaleMrp: 40,
+      discountType: "percent",
+      discountValue: 0,
       wholesalePrice: 30,
+      wholesaleMinQty: 0,
     });
-    expect(parsed.customerDiscountType).toBe("percent");
-    expect(parsed.customerDiscountValue).toBe(0);
-    expect(parsed.wholesaleMinQty).toBeNull();
   });
 
   it("rejects a missing document, bad numbers, and unknown discount types", () => {
     expect(() => parsePricing(undefined)).toThrow();
     expect(() => parsePricing({...pricing, mrp: "250"})).toThrow();
     expect(() => parsePricing({...pricing, wholesalePrice: -1})).toThrow();
-    expect(() =>
-      parsePricing({...pricing, customerDiscountType: "bogo"}),
-    ).toThrow();
+    expect(() => parsePricing({...pricing, wholesaleMinQty: 2.5})).toThrow();
+    expect(() => parsePricing({...pricing, discountType: "bogo"})).toThrow();
+    expect(() => parsePricing({mrp: 250})).toThrow();
   });
 });

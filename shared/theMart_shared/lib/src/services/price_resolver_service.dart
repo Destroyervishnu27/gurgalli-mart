@@ -7,8 +7,7 @@ import 'firebase_config.dart';
 /// The only way a buyer app obtains a price.
 ///
 /// Calls the `resolveProductPrice` Cloud Function, which picks the retail or
-/// wholesale price block from the signed-in user's account type on the
-/// server. The app sends only the product id, so it cannot ask for the other
+/// wholesale price from the signed-in user's account type on the server. The app sends only the product id, so it cannot ask for the other
 /// buyer type's price.
 class PriceResolverService {
   PriceResolverService({FirebaseFunctions? functions})
