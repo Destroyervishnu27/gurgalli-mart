@@ -103,3 +103,12 @@ firebase deploy --only functions --project dev
 ```
 
 Functions and Storage need the project to be on the Blaze plan.
+
+If the functions deploy stops with "User code failed to load ... Timeout
+after 10000", the machine was just slow to load the code. Raise the limit
+and retry: set the environment variable `FUNCTIONS_DISCOVERY_TIMEOUT=120`
+(PowerShell: `$env:FUNCTIONS_DISCOVERY_TIMEOUT = '120'`).
+
+The first deploy to a brand-new project can also fail on the two
+Firestore-triggered functions with an Eventarc permission error. Wait a
+few minutes and deploy again.

@@ -122,7 +122,7 @@ reference list):
   - Still open: the Dart service wrappers have no tests of their own (the
     functions and rules they call are covered by the emulator tests in
     `firebase/functions/test`)
-- [ ] Phase 2 — Firebase Backend Core & Cloud Functions (see
+- [x] Phase 2 — Firebase Backend Core & Cloud Functions (see
       `firebase/README.md` for the data layout the apps rely on)
   - [x] `firestore.rules` and `storage.rules` written, with emulator tests
   - [x] All 6 Cloud Functions written and passing emulator tests for
@@ -138,9 +138,14 @@ reference list):
         is in `firebase/functions/src/scripts/zones.ts`
   - [x] Firestore database created in `the-mart-app-dev` (`asia-south1`,
         permanent) and Firestore rules deployed to it
-  - [ ] Storage rules and Cloud Functions deployed to `the-mart-app-dev` —
-        blocked until the project is on the Blaze plan (use `asia-south1`
-        for the Storage bucket too)
+  - [x] `the-mart-app-dev` is on the Blaze plan; Storage bucket created
+        (`asia-south1`), Storage rules and all 6 Cloud Functions deployed
+        (2026-10-06). Verified live: every callable rejects a signed-out
+        caller, and the database rejects signed-out reads
+  - Still to verify: a signed-in call from a real app against
+    `the-mart-app-dev`. Do this first thing in Phase 3; it needs Phone
+    sign-in enabled in the Firebase console (Authentication → Sign-in
+    method → Phone)
   - Not built yet: the payment gateway (so `processRefund` refuses orders
     paid online), stock restore on cancellation, and server-side delivery
     confirmation with the handover code (Phase 5).
