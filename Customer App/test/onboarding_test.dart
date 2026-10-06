@@ -113,8 +113,11 @@ void main() {
       await tester.tap(find.text('Save address'));
       await settle(tester);
 
-      expect(find.text('We deliver to your address'), findsOneWidget);
-      expect(find.text('Delivering to Home'), findsOneWidget);
+      expect(find.text('Shop by Category'), findsOneWidget);
+      expect(
+        find.text('Home - 80 Feet Road, Mahesh Nagar, Jaipur'),
+        findsOneWidget,
+      );
       final address = backend.users.users.values.single.addresses.single;
       expect(address.line1, 'Flat 4B');
       expect(address.line2, '80 Feet Road, Mahesh Nagar');
@@ -266,8 +269,8 @@ void main() {
       final backend = TestBackend.withCustomer(addresses: [savedAddress()]);
       await pumpApp(tester, backend);
 
-      expect(find.text('We deliver to your address'), findsOneWidget);
-      expect(find.text('Delivering to Home'), findsOneWidget);
+      expect(find.text('Shop by Category'), findsOneWidget);
+      expect(find.text('Home - Mahesh Nagar, Jaipur'), findsOneWidget);
       expect(backend.serviceability.checked, hasLength(1));
     });
 
@@ -281,7 +284,7 @@ void main() {
       expect(find.text('Set your location'), findsOneWidget);
       expect(find.text('Saved Addresses'), findsOneWidget);
       expect(find.text('Not serviceable'), findsOneWidget);
-      expect(find.text('We deliver to your address'), findsNothing);
+      expect(find.text('Shop by Category'), findsNothing);
     });
 
     testWidgets('can pick a serviceable saved address', (tester) async {
@@ -298,7 +301,7 @@ void main() {
       await tester.tap(find.text('Home'));
       await settle(tester);
 
-      expect(find.text('Delivering to Home'), findsOneWidget);
+      expect(find.text('Home - Mahesh Nagar, Jaipur'), findsOneWidget);
       // The chosen address moves to the front, so it is used next launch.
       expect(backend.users.users['uid-1']!.addresses.first.id, 'near');
       expect(backend.users.users['uid-1']!.addresses, hasLength(2));
@@ -323,20 +326,22 @@ void main() {
       final backend = TestBackend.withCustomer(addresses: [savedAddress()]);
       await pumpApp(tester, backend);
 
-      await tester.tap(find.text('Delivering to Home'));
+      await tester.tap(find.text('Home - Mahesh Nagar, Jaipur'));
       await settle(tester);
       expect(find.text('Set your location'), findsOneWidget);
 
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      expect(find.text('We deliver to your address'), findsOneWidget);
+      expect(find.text('Shop by Category'), findsOneWidget);
     });
 
     testWidgets('signing out returns to login', (tester) async {
       final backend = TestBackend.withCustomer(addresses: [savedAddress()]);
       await pumpApp(tester, backend);
 
-      await tester.tap(find.byTooltip('Sign out'));
+      await tester.tap(find.text('Account'));
+      await settle(tester);
+      await tester.tap(find.text('Sign out'));
       await settle(tester);
 
       expect(find.text('Welcome to The Mart'), findsOneWidget);
@@ -353,7 +358,7 @@ void main() {
       await pumpApp(tester, backend);
 
       expect(find.text('This number is a wholesale account'), findsOneWidget);
-      expect(find.text('We deliver to your address'), findsNothing);
+      expect(find.text('Shop by Category'), findsNothing);
       expect(backend.serviceability.checked, isEmpty);
       // The existing account is left exactly as it was.
       expect(backend.users.users['uid-1']!.accountType, AccountType.wholesaler);
@@ -372,7 +377,7 @@ void main() {
 
       await tester.tap(find.text('Try again'));
       await settle(tester);
-      expect(find.text('We deliver to your address'), findsOneWidget);
+      expect(find.text('Shop by Category'), findsOneWidget);
     });
   });
 }

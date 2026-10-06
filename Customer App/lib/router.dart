@@ -1,12 +1,19 @@
 import 'package:go_router/go_router.dart';
 
+import 'features/account/account_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/auth/wrong_app_screen.dart';
+import 'features/cart/cart_screen.dart';
+import 'features/catalogue/categories_screen.dart';
+import 'features/catalogue/product_detail_screen.dart';
+import 'features/catalogue/product_list_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/location/out_of_service_screen.dart';
 import 'features/location/set_location_screen.dart';
+import 'features/orders/orders_screen.dart';
+import 'features/shell/main_shell.dart';
 import 'location/location_service.dart';
 import 'session/session_controller.dart';
 
@@ -17,8 +24,37 @@ abstract final class Routes {
   static const wrongApp = '/wrong-app';
   static const location = '/location';
   static const outOfService = '/out-of-service';
+
+  // The five bottom-navigation tabs.
   static const home = '/home';
+  static const categories = '/categories';
+  static const cart = '/cart';
+  static const orders = '/orders';
+  static const account = '/account';
+
+  static const deals = '/products/deals';
+
+  /// The Categories tab with [categoryId] selected in the rail.
+  static String categoriesFor(String categoryId) =>
+      '$categories?category=$categoryId';
+
+  static String subCategory(String subCategoryId, String title) =>
+      '/products/sub/$subCategoryId?title=${Uri.encodeQueryComponent(title)}';
+
+  static String product(String productId) => '/product/$productId';
 }
+
+/// Whether [location] is one of the shopping screens, which need a signed-in
+/// shopper with a serviceable delivery address.
+bool _isShoppingRoute(String location) =>
+    const {
+      Routes.home,
+      Routes.categories,
+      Routes.cart,
+      Routes.orders,
+      Routes.account,
+    }.contains(location) ||
+    location.startsWith('/product');
 
 /// Where each session state is allowed to be, and where it is sent if it is
 /// somewhere else. This is the onboarding flow from the Requirements doc
@@ -41,7 +77,7 @@ String? _redirect(SessionStatus status, String location) {
       Routes.location,
       Routes.outOfService,
     }, Routes.location),
-    SessionStatus.ready => keepOrGo({Routes.home}, Routes.home),
+    SessionStatus.ready => _isShoppingRoute(location) ? null : Routes.home,
   };
 }
 
@@ -81,6 +117,69 @@ GoRouter buildRouter(SessionController session) => GoRouter(
       builder: (context, state) =>
           OutOfServiceScreen(point: state.extra! as MapPoint),
     ),
-    GoRoute(path: Routes.home, builder: (context, state) => const HomeScreen()),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          MainShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.home,
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.categories,
+              builder: (context, state) => CategoriesScreen(
+                categoryId: state.uri.queryParameters['category'],
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.cart,
+              builder: (context, state) => const CartScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.orders,
+              builder: (context, state) => const OrdersScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: Routes.account,
+              builder: (context, state) => const AccountScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      path: Routes.deals,
+      builder: (context, state) => const ProductListScreen.deals(),
+    ),
+    GoRoute(
+      path: '/products/sub/:subCategoryId',
+      builder: (context, state) => ProductListScreen.subCategory(
+        subCategoryId: state.pathParameters['subCategoryId']!,
+        title: state.uri.queryParameters['title'] ?? 'Products',
+      ),
+    ),
+    GoRoute(
+      path: '/product/:productId',
+      builder: (context, state) =>
+          ProductDetailScreen(productId: state.pathParameters['productId']!),
+    ),
   ],
 );
