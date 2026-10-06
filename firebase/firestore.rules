@@ -93,6 +93,19 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // ---- launch interest: "notify me when you deliver here" ----------------
+    // A buyer can add a request for themselves; only admins read them.
+    match /launchInterest/{requestId} {
+      allow read: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'phone', 'lat', 'lng', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // ---- carts: carts/{userId}, private to that user -----------------------
     match /carts/{uid} {
       allow read, delete: if isOwner(uid);
