@@ -1,5 +1,5 @@
 // Seeds data for local development: the real store zones from zones.ts,
-// plus sample categories, products (with their pricing), and checkout fees.
+// plus the sample catalogue from sampleCatalogue.ts.
 //
 //   npm run seed            (with the emulators running)
 //
@@ -9,80 +9,13 @@
 import {initializeApp} from "firebase-admin/app";
 import {getFirestore} from "firebase-admin/firestore";
 
+import {
+  sampleBanners,
+  sampleCategories,
+  sampleCheckoutSettings,
+  sampleProducts,
+} from "./sampleCatalogue";
 import {storeZones} from "./zones";
-
-interface SeedProduct {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  subCategory: string;
-  packSize: string;
-  stock: number;
-  pricing: Record<string, unknown>;
-}
-
-const categories = [
-  {id: "grocery", name: "Grocery & Staples", parentId: null},
-  {id: "atta", name: "Atta & Flours", parentId: "grocery"},
-  {id: "dal", name: "Dals & Pulses", parentId: "grocery"},
-  {id: "fresh", name: "Fresh Fruits & Vegetables", parentId: null},
-  {id: "vegetables", name: "Fresh Vegetables", parentId: "fresh"},
-];
-
-const products: SeedProduct[] = [
-  {
-    id: "atta-5kg",
-    name: "Whole Wheat Atta",
-    description: "Stone-ground whole wheat flour.",
-    category: "grocery",
-    subCategory: "atta",
-    packSize: "5 kg",
-    stock: 120,
-    pricing: {
-      purchasePrice: 160,
-      mrp: 250,
-      discountType: "percent",
-      discountValue: 15,
-      wholesalePrice: 180,
-      wholesaleMinQty: 12,
-    },
-  },
-  {
-    id: "toor-dal-1kg",
-    name: "Toor Dal",
-    description: "Unpolished toor dal.",
-    category: "grocery",
-    subCategory: "dal",
-    packSize: "1 kg",
-    stock: 80,
-    pricing: {
-      purchasePrice: 120,
-      mrp: 180,
-      discountType: "fixed",
-      discountValue: 15,
-      wholesalePrice: 142,
-      wholesaleMinQty: 10,
-    },
-  },
-  {
-    id: "tomato-1kg",
-    name: "Tomato",
-    description: "Fresh local tomatoes.",
-    category: "fresh",
-    subCategory: "vegetables",
-    packSize: "1 kg",
-    stock: 60,
-    pricing: {
-      purchasePrice: 22,
-      mrp: 40,
-      discountType: "percent",
-      discountValue: 10,
-      wholesalePrice: 30,
-      wholesaleMinQty: 0,
-    },
-  },
-];
 
 async function main(): Promise<void> {
   if (!process.env.FIRESTORE_EMULATOR_HOST) {
@@ -98,20 +31,27 @@ async function main(): Promise<void> {
   for (const {id, ...zone} of storeZones) {
     batch.set(db.doc(`zones/${id}`), zone);
   }
-  batch.set(db.doc("settings/checkout"), {deliveryFee: 25, handlingFee: 5});
-
-  for (const {id, ...category} of categories) {
-    batch.set(db.doc(`categories/${id}`), {...category, bannerImage: null});
+  batch.set(db.doc("settings/checkout"), sampleCheckoutSettings);
+  for (const {id, ...category} of sampleCategories) {
+    batch.set(db.doc(`categories/${id}`), {
+      ...category,
+      bannerImage: null,
+      sample: true,
+    });
   }
-  for (const {id, pricing, ...product} of products) {
-    batch.set(db.doc(`products/${id}`), {...product, images: []});
+  for (const {id, product, pricing} of sampleProducts) {
+    batch.set(db.doc(`products/${id}`), product);
     batch.set(db.doc(`products/${id}/private/pricing`), pricing);
+  }
+  for (const {id, ...banner} of sampleBanners) {
+    batch.set(db.doc(`banners/${id}`), banner);
   }
 
   await batch.commit();
   console.log(
-    `Seeded ${storeZones.length} zone(s), ${categories.length} categories, and ` +
-      `${products.length} products into the emulator.`,
+    `Seeded ${storeZones.length} zone(s), ${sampleCategories.length} ` +
+      `categories, ${sampleProducts.length} products, and ` +
+      `${sampleBanners.length} banners into the emulator.`,
   );
 }
 

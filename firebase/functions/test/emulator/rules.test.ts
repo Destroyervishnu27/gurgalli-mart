@@ -179,7 +179,7 @@ describe("catalogue and configuration", () => {
   const zone = {name: "Zone", storeId: "s1", centerLat: 26.85, centerLng: 75.82, radiusKm: 3, active: true};
 
   it("lets signed-in users read zones, categories, coupons, and settings", async () => {
-    for (const path of ["zones/z1", "categories/c1", "coupons/k1", "settings/checkout"]) {
+    for (const path of ["zones/z1", "categories/c1", "banners/b1", "coupons/k1", "settings/checkout"]) {
       await assertSucceeds(getDoc(doc(asUser("alice"), path)));
       await assertFails(getDoc(doc(signedOut(), path)));
     }
@@ -200,6 +200,8 @@ describe("catalogue and configuration", () => {
 
   it("stops a customer writing categories, coupons, or settings", async () => {
     await assertFails(setDoc(doc(asUser("alice"), "categories/c1"), {name: "x"}));
+    await assertFails(setDoc(doc(asUser("alice"), "banners/b1"), {title: "Free stuff"}));
+    await assertSucceeds(setDoc(doc(asAdmin(), "banners/b1"), {title: "Offer", active: true}));
     await assertFails(setDoc(doc(asUser("alice"), "coupons/k1"), {code: "FREE", value: 100}));
     await assertFails(setDoc(doc(asUser("alice"), "settings/checkout"), {deliveryFee: 0}));
     await assertSucceeds(setDoc(doc(asAdmin(), "settings/checkout"), {deliveryFee: 25}));

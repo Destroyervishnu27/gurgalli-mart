@@ -51,6 +51,14 @@ document, and the apps rely on them:
   readable only by the buyer, not on the delivery document.
 - **Checkout fees** come from `settings/checkout` (`deliveryFee`,
   `handlingFee`); both default to 0 if the document is missing.
+- **Home screen content.** `banners/{id}` (`title`, `subtitle`,
+  `imageUrl`, `order`, `active`) holds the promo banners, and a product
+  with `isFeatured: true` appears under "Best Deals". Both are set by
+  admins. Deals are a flag rather than "biggest discount" because
+  discounts live in the private pricing document and cannot be queried
+  by a buyer app.
+- **Launch interest.** `launchInterest/{id}` records a buyer's request to
+  be told when delivery reaches a location outside every zone.
 - **Admins** are accounts with the custom claim `admin: true`.
 - Users and delivery partners keep device push tokens in an `fcmTokens`
   array; delivery partners have an `isOnline` duty flag.
@@ -66,6 +74,14 @@ npm run test:unit   # pricing and zone maths only, no emulators
 npm run serve       # start the emulators with the Emulator UI
 npm run seed        # with the emulators running: load sample data
 ```
+
+## Sample catalogue
+
+`functions/src/scripts/sampleCatalogue.ts` is a made-up catalogue for
+development: categories, products with pricing, banners, and checkout
+fees. `npm run seed` loads it into the emulator, and it has also been
+loaded into `the-mart-app-dev`. Every sample document carries
+`sample: true` so it can be found and removed when real data exists.
 
 ## Store zones
 
