@@ -258,9 +258,16 @@ export const sampleBanners = [
   },
 ];
 
-/** Sample fees. Replace with the business's real charges before launch. */
+/**
+ * Sample fees and store hours. Replace with the business's real charges and
+ * opening hours before launch.
+ */
 export const sampleCheckoutSettings = {
   deliveryFee: 20,
   handlingFee: 0,
+  // Delivery and pickup slots: 8 AM to 10 PM, two hours each.
+  slotStartHour: 8,
+  slotEndHour: 22,
+  slotHours: 2,
   sample: true,
 };
