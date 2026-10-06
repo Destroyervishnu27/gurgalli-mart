@@ -67,6 +67,19 @@ npm run serve       # start the emulators with the Emulator UI
 npm run seed        # with the emulators running: load sample data
 ```
 
+## Store zones
+
+The real stores and their starting delivery zones are listed in
+`functions/src/scripts/zones.ts`. To create them in a project (existing
+zones are never overwritten):
+
+```
+npm run seed-zones -- the-mart-app-dev
+```
+
+Like `set-admin`, this needs credentials against a real project. After
+that first load, zones are managed from the Admin panel.
+
 The emulators need Java 21 or newer.
 
 ## Making someone an admin
