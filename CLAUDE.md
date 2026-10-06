@@ -163,7 +163,21 @@ reference list):
     confirmation with the handover code (Phase 5). There is no payment
     gateway by design in version 1, so `processRefund` refuses orders paid
     online and handles Cash on Delivery only.
-- [ ] Phase 3 — Customer App MVP
+- [ ] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
+      package `the_mart_customer`; see `Customer App/README.md` for setup,
+      test phone numbers, and the two untracked files it needs). Built in
+      four slices:
+  - [x] Slice 1: app skeleton, Splash, Login, OTP, Set Delivery Location,
+        Out of Service Area, placeholder Home. Riverpod for dependencies,
+        go_router for navigation, the session state decides which screens
+        are reachable
+  - [ ] Run slice 1 on a real Android device against `the-mart-app-dev`
+        (no phone or emulator was available when it was built). This is
+        also the outstanding signed-in check from Phase 2
+  - [ ] Slice 2: Home, categories, product listing, product detail
+  - [ ] Slice 3: cart, checkout (Cash on Delivery only), order confirmed
+  - [ ] Slice 4: order tracking, rate order, account, order history,
+        search, offers
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
 - [ ] Phase 6 — Admin Web Panel MVP
