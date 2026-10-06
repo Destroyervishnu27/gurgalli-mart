@@ -278,6 +278,28 @@ describe("orders", () => {
     await assertSucceeds(setDoc(doc(asUser("alice"), "orders/o1"), newOrder("alice")));
   });
 
+  it("accepts a pickup order with a slot, paid by cash on delivery", async () => {
+    await assertSucceeds(
+      setDoc(doc(asUser("alice"), "orders/o1"), {
+        ...newOrder("alice"),
+        fulfilmentType: "pickupPoint",
+        address: null,
+        pickupZoneId: "z1",
+        slot: {start: new Date(), end: new Date()},
+        paymentMethod: "cod",
+      }),
+    );
+  });
+
+  it("refuses any payment method other than cash on delivery", async () => {
+    await assertFails(
+      setDoc(doc(asUser("alice"), "orders/o1"), {...newOrder("alice"), paymentMethod: "upi"}),
+    );
+    await assertFails(
+      setDoc(doc(asUser("alice"), "orders/o2"), {...newOrder("alice"), paymentId: "paid"}),
+    );
+  });
+
   it("stops a buyer setting their own total, account type, or status", async () => {
     const orders = asUser("alice");
     await assertFails(

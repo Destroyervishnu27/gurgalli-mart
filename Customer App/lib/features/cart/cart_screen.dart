@@ -1,27 +1,204 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:theMart_shared/the_mart_shared.dart';
 
 import '../../cart/cart_controller.dart';
+import '../../catalogue/price_cache.dart';
 import '../../catalogue/product_tile.dart';
+import '../../checkout/bill_summary.dart';
+import '../../checkout/checkout_controller.dart';
+import '../../router.dart';
 
-/// Placeholder Cart tab: it reports what is in the cart so adding products
-/// can be seen to work. The real cart, bill, and checkout are the next slice
-/// of Phase 3.
+/// Cart (Requirements doc, wireframe 9): the items with their resolved
+/// prices, a bill, and the way into checkout.
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(cartProvider.select((cart) => cart.totalQuantity));
+    final cart = ref.watch(cartProvider);
+    final view = ref.watch(cartViewProvider);
+    ref
+        .read(pricesProvider.notifier)
+        .ensure(cart.items.map((item) => item.productId));
 
+    final count = cart.totalQuantity;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cart')),
-      body: CatalogueMessage(
-        icon: Icons.shopping_cart_outlined,
-        text: count == 0
-            ? 'Your cart is empty.'
-            : '$count ${count == 1 ? 'item' : 'items'} in your cart.\n'
-                  'Checkout is coming next.',
+      appBar: AppBar(
+        title: Text(
+          count == 0
+              ? 'Cart'
+              : 'Cart ($count ${count == 1 ? 'item' : 'items'})',
+        ),
+      ),
+      body: view.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CatalogueMessage(
+                    icon: Icons.shopping_cart_outlined,
+                    text: 'Your cart is empty.',
+                  ),
+                  AppButton(
+                    label: 'Start shopping',
+                    onPressed: () => context.go(Routes.home),
+                  ),
+                ],
+              ),
+            )
+          : _CartContents(view: view),
+    );
+  }
+}
+
+class _CartContents extends ConsumerWidget {
+  const _CartContents({required this.view});
+
+  final CartView view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings =
+        ref.watch(checkoutSettingsProvider).value ?? const CheckoutSettings();
+    final textTheme = Theme.of(context).textTheme;
+    final hasProblem = view.lines.any((line) => line.problem != null);
+
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Chip(
+            avatar: const Icon(Icons.bolt_outlined, size: 18),
+            label: const Text('Delivery in 10–30 minutes'),
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+        for (final line in view.lines) ...[
+          _CartLineTile(line: line),
+          const Divider(height: 1),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        // Home Delivery is assumed here; choosing Pickup Point at the next
+        // step removes the delivery fee.
+        BillSummary(
+          itemTotal: view.itemTotal,
+          deliveryFee: settings.deliveryFee,
+          handlingFee: settings.handlingFee,
+          toPay: view.itemTotal + settings.deliveryFee + settings.handlingFee,
+        ),
+        if (hasProblem) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Remove or reduce the items marked above to continue.',
+            style: textTheme.bodySmall?.copyWith(color: AppColors.error),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        AppButton(
+          label: 'Proceed to Checkout',
+          expand: true,
+          onPressed: view.canCheckout
+              ? () => context.push(Routes.fulfilment)
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _CartLineTile extends ConsumerWidget {
+  const _CartLineTile({required this.line});
+
+  final CartLine line;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final product = line.product;
+    final problem = line.problem;
+    final total = line.total;
+    final productId = line.item.productId;
+    void setQuantity(int quantity) =>
+        changeCartQuantity(context, ref, productId, quantity);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+            child: SizedBox.square(
+              dimension: 56,
+              child: AppImage(url: product?.primaryImage),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product?.name ?? (line.productLoaded ? 'Unavailable' : '…'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleSmall,
+                ),
+                if (product?.packSize != null)
+                  Text(product!.packSize!, style: textTheme.bodySmall),
+                if (problem != null)
+                  Text(
+                    problem,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    IconButton.outlined(
+                      icon: Icon(
+                        line.item.qty == 1
+                            ? Icons.delete_outline
+                            : Icons.remove,
+                        size: 18,
+                      ),
+                      tooltip: line.item.qty == 1
+                          ? 'Remove from cart'
+                          : 'Decrease quantity',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => setQuantity(line.item.qty - 1),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                      ),
+                      child: Text(
+                        '${line.item.qty}',
+                        style: textTheme.titleSmall,
+                      ),
+                    ),
+                    IconButton.outlined(
+                      icon: const Icon(Icons.add, size: 18),
+                      tooltip: 'Increase quantity',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => setQuantity(line.item.qty + 1),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            total == null ? '' : formatPrice(total),
+            style: textTheme.titleSmall,
+          ),
+        ],
       ),
     );
   }

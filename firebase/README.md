@@ -45,8 +45,18 @@ document, and the apps rely on them:
   charged more than the MRP. This replaces the two-price-block model in the
   Requirements document, section 9.
 - **A buyer creates a bare order** (`userId`, `items: [{productId, qty}]`,
-  `fulfilmentType`, `address`, `status: "placed"`, `createdAt`). Everything
-  else on the order is written by `onOrderCreate`.
+  `fulfilmentType`, `status: "placed"`, `createdAt`, and optionally
+  `address`, `pickupZoneId`, `slot: {start, end}`, `paymentMethod: "cod"`).
+  Everything else on the order is written by `onOrderCreate`, which also
+  creates a pending `payments` document and empties `carts/{uid}`.
+- **Pickup orders** name a zone in `pickupZoneId`; the buyer collects from
+  that zone's store. It only has to be an active zone.
+- **Slots.** No `slot` means as soon as possible. A slot must not have
+  ended and may start at most three days ahead. The hours offered to
+  buyers come from `settings/checkout` (`slotStartHour`, `slotEndHour`,
+  `slotHours`).
+- **Payments are Cash on Delivery only.** The rules and `onOrderCreate`
+  both refuse any other `paymentMethod`.
 - **The delivery handover code** is at `orders/{id}/private/delivery`,
   readable only by the buyer, not on the delivery document.
 - **Checkout fees** come from `settings/checkout` (`deliveryFee`,

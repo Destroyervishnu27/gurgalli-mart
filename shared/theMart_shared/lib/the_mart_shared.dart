@@ -5,6 +5,7 @@ export 'src/models/address_model.dart';
 export 'src/models/banner_model.dart';
 export 'src/models/cart_model.dart';
 export 'src/models/category_model.dart';
+export 'src/models/checkout_settings.dart';
 export 'src/models/coupon_model.dart';
 export 'src/models/delivery_model.dart';
 export 'src/models/delivery_partner_model.dart';

@@ -171,9 +171,10 @@ reference list):
         Out of Service Area, placeholder Home. Riverpod for dependencies,
         go_router for navigation, the session state decides which screens
         are reachable
-  - [ ] Run slice 1 on a real Android device against `the-mart-app-dev`
-        (no phone or emulator was available when it was built). This is
-        also the outstanding signed-in check from Phase 2
+  - [x] Slices 1-2 installed on the owner's Android phone (Redmi Note 9 Pro
+        Max, Android 12) on 2026-10-07; the owner tested them by hand and
+        reported no problems. Claude has not itself seen the app running
+        on a device, so treat on-device behaviour as owner-verified only
   - [x] Slice 2: Home (banners, categories, deals), Categories (rail +
         sub-category chips + grid), product list with filter and sort,
         product detail, a working cart (add/remove, badge) behind
@@ -185,7 +186,14 @@ reference list):
     document has `sample: true`. Products have no images. Replace it
     with the real catalogue before launch
   - Not built yet in the Customer App: the Home search box (slice 4)
-  - [ ] Slice 3: cart, checkout (Cash on Delivery only), order confirmed
+  - [x] Slice 3: Cart with a bill, Choose Fulfilment (Home Delivery or
+        Pickup Point, with time slots), Checkout (Cash on Delivery only),
+        and Order Confirmed. The app sends a bare order and waits for
+        `onOrderCreate` to confirm or cancel it; the server also records
+        the COD payment and empties the cart
+  - Assumed, not confirmed by the owner: slots run 8 AM-10 PM in two-hour
+    windows (`settings/checkout`), and the Pickup Point is the store that
+    serves the shopper's delivery address
   - [ ] Slice 4: order tracking, rate order, account, order history,
         search, offers
 - [ ] Phase 4 — Wholesaler App MVP

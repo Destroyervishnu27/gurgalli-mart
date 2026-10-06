@@ -4,6 +4,7 @@ import {
   DocumentData,
   DocumentReference,
   FieldValue,
+  Timestamp,
 } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
@@ -26,6 +27,9 @@ import {notify} from "./lib/notify";
 import {parsePricing, resolvePrice, round2} from "./lib/pricing";
 
 const MAX_ORDER_LINES = 50;
+
+/** How far ahead a delivery or pickup slot may be booked. */
+const MAX_SLOT_DAYS_AHEAD = 3;
 
 /** A reason the order cannot be accepted; it is cancelled with this code. */
 class OrderRejection extends Error {
@@ -67,6 +71,30 @@ function parseLines(items: unknown): OrderLine[] {
   return [...quantities].map(([productId, qty]) => ({productId, qty}));
 }
 
+/**
+ * Checks an optional delivery/pickup slot. No slot means "as soon as
+ * possible". A slot must be a real window that has not already ended and is
+ * not too far ahead.
+ */
+function checkSlot(slot: unknown): void {
+  if (slot === undefined || slot === null) return;
+  const {start, end} = slot as {start?: unknown; end?: unknown};
+  const now = Date.now();
+  const latestStart = now + MAX_SLOT_DAYS_AHEAD * 24 * 60 * 60 * 1000;
+  if (
+    !(start instanceof Timestamp) ||
+    !(end instanceof Timestamp) ||
+    start.toMillis() >= end.toMillis() ||
+    end.toMillis() <= now ||
+    start.toMillis() > latestStart
+  ) {
+    throw new OrderRejection(
+      "invalid-slot",
+      "That time slot is no longer available. Please choose another.",
+    );
+  }
+}
+
 async function getCheckoutFees(): Promise<{
   deliveryFee: number;
   handlingFee: number;
@@ -80,15 +108,18 @@ async function getCheckoutFees(): Promise<{
 }
 
 /**
- * Validates and prices the order on the server, reserves stock, and marks it
- * confirmed. Returns the zone serving a home-delivery order.
+ * Validates and prices the order on the server, reserves stock, records the
+ * payment, empties the buyer's cart, and marks the order confirmed. Returns
+ * the zone a home-delivery order is delivered from, so a partner can be
+ * assigned; null for a pickup order.
  */
 async function confirmOrder(
   orderRef: DocumentReference,
   order: DocumentData,
 ): Promise<Zone | null> {
-  const buyer = isDocId(order.userId) ? await getBuyer(order.userId) : null;
-  if (!buyer) {
+  const userId: unknown = order.userId;
+  const buyer = isDocId(userId) ? await getBuyer(userId) : null;
+  if (!isDocId(userId) || !buyer) {
     throw new OrderRejection("user-not-found", "No account for this order.");
   }
   if (buyer.accountType === "wholesaler" && !buyer.approvedWholesaler) {
@@ -98,15 +129,25 @@ async function confirmOrder(
     );
   }
 
+  // Version 1 takes Cash on Delivery only.
+  if (order.paymentMethod !== undefined && order.paymentMethod !== "cod") {
+    throw new OrderRejection(
+      "payment-method-unavailable",
+      "Only Cash on Delivery is available right now.",
+    );
+  }
+
   const lines = parseLines(order.items);
+  checkSlot(order.slot);
 
   const homeDelivery = order.fulfilmentType !== "pickupPoint";
-  let zone: Zone | null = null;
+  const zones = await getActiveZones();
+  let zone: Zone;
   if (homeDelivery) {
     const lat: unknown = order.address?.lat;
     const lng: unknown = order.address?.lng;
     const match = isValidCoordinate(lat, lng)
-      ? findServingZone(await getActiveZones(), lat as number, lng as number)
+      ? findServingZone(zones, lat as number, lng as number)
       : null;
     if (!match) {
       throw new OrderRejection(
@@ -115,6 +156,17 @@ async function confirmOrder(
       );
     }
     zone = match.zone;
+  } else {
+    // The buyer collects from the store behind the zone they picked. It only
+    // has to be a real, active zone; they can travel to any store.
+    const pickup = zones.find((candidate) => candidate.id === order.pickupZoneId);
+    if (!pickup) {
+      throw new OrderRejection(
+        "pickup-unavailable",
+        "That pickup point is not available. Please choose another.",
+      );
+    }
+    zone = pickup;
   }
 
   const fees = await getCheckoutFees();
@@ -176,33 +228,54 @@ async function confirmOrder(
 
     itemTotal = round2(itemTotal);
     const deliveryFee = homeDelivery ? fees.deliveryFee : 0;
+    const grandTotal = round2(itemTotal + deliveryFee + fees.handlingFee);
+
+    // Cash is collected at the door or the counter, so the payment starts
+    // out pending.
+    const paymentRef = db.collection("payments").doc();
+    transaction.set(paymentRef, {
+      orderId: orderRef.id,
+      userId,
+      provider: "cod",
+      method: "cod",
+      status: "pending",
+      amount: grandTotal,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+
     transaction.update(orderRef, {
       items,
       accountTypeAtOrder: buyer.accountType,
       status: "confirmed",
       confirmedAt: FieldValue.serverTimestamp(),
-      zoneId: zone?.id ?? null,
-      storeId: zone?.storeId ?? null,
+      zoneId: zone.id,
+      storeId: zone.storeId,
+      paymentMethod: "cod",
+      paymentId: paymentRef.id,
       totals: {
         itemTotal,
         deliveryFee,
         handlingFee: fees.handlingFee,
         taxes: 0,
         discount: 0,
-        grandTotal: round2(itemTotal + deliveryFee + fees.handlingFee),
+        grandTotal,
       },
     });
 
-    if (homeDelivery) {
-      // The handover code lives where only the customer can read it, so the
-      // delivery partner has to be told it at the door.
-      transaction.set(orderRef.collection("private").doc("delivery"), {
-        otp: String(randomInt(0, 10000)).padStart(4, "0"),
-      });
-    }
+    // The handover code lives where only the buyer can read it, so they
+    // have to give it to the delivery partner or the pickup counter.
+    transaction.set(orderRef.collection("private").doc("delivery"), {
+      otp: String(randomInt(0, 10000)).padStart(4, "0"),
+    });
+
+    // The cart has become this order.
+    transaction.set(db.collection("carts").doc(userId), {
+      items: [],
+      updatedAt: FieldValue.serverTimestamp(),
+    });
   });
 
-  return zone;
+  return homeDelivery ? zone : null;
 }
 
 /**
@@ -273,11 +346,13 @@ async function assignDeliveryPartner(
 /**
  * Runs when a buyer app creates orders/{orderId} with status "placed".
  *
- * The client supplies only product ids, quantities, and an address. This
+ * The client supplies only product ids, quantities, how it wants the order
+ * (home delivery to an address, or pickup), and an optional time slot. This
  * function checks serviceability, resolves every price for the buyer's
  * account type, enforces minimum quantities, reserves stock, writes the
- * totals, and then offers the delivery to the nearest online partner. An
- * order that fails any check is cancelled with a reason.
+ * totals and a Cash on Delivery payment record, empties the cart, and then
+ * offers a home delivery to the nearest online partner. An order that fails
+ * any check is cancelled with a reason.
  */
 export const onOrderCreate = onDocumentCreated(
   "orders/{orderId}",
@@ -287,9 +362,9 @@ export const onOrderCreate = onDocumentCreated(
     const order = snapshot.data();
     if (order.status !== "placed") return;
 
-    let zone: Zone | null;
+    let deliveryZone: Zone | null;
     try {
-      zone = await confirmOrder(snapshot.ref, order);
+      deliveryZone = await confirmOrder(snapshot.ref, order);
     } catch (error) {
       if (!(error instanceof OrderRejection)) throw error;
       logger.info("Order rejected", {order: snapshot.id, code: error.code});
@@ -301,6 +376,8 @@ export const onOrderCreate = onDocumentCreated(
       return;
     }
 
-    if (zone) await assignDeliveryPartner(snapshot.ref, order.userId, zone);
+    if (deliveryZone) {
+      await assignDeliveryPartner(snapshot.ref, order.userId, deliveryZone);
+    }
   },
 );
