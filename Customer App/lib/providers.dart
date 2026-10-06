@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:theMart_shared/the_mart_shared.dart';
+
+import 'location/delivery_map.dart';
+import 'location/location_service.dart';
+import 'router.dart';
+import 'session/session_controller.dart';
+
+// Every backend and device dependency is a provider, so tests can replace
+// any of them with a fake.
+
+final authServiceProvider = Provider<AuthService>((ref) => AuthService());
+
+final userRepositoryProvider = Provider<UserRepository>(
+  (ref) => UserRepository(),
+);
+
+final serviceabilityServiceProvider = Provider<ServiceabilityService>(
+  (ref) => ServiceabilityService(),
+);
+
+final launchInterestRepositoryProvider = Provider<LaunchInterestRepository>(
+  (ref) => LaunchInterestRepository(),
+);
+
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => DeviceLocationService(),
+);
+
+final deliveryMapBuilderProvider = Provider<DeliveryMapBuilder>(
+  (ref) => buildGoogleDeliveryMap,
+);
+
+final sessionProvider = Provider<SessionController>((ref) {
+  final session = SessionController(
+    auth: ref.watch(authServiceProvider),
+    users: ref.watch(userRepositoryProvider),
+    serviceability: ref.watch(serviceabilityServiceProvider),
+  )..start();
+  ref.onDispose(session.dispose);
+  return session;
+});
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = buildRouter(ref.watch(sessionProvider));
+  ref.onDispose(router.dispose);
+  return router;
+});
