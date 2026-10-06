@@ -206,6 +206,39 @@ describe("catalogue and configuration", () => {
   });
 });
 
+describe("launch interest", () => {
+  const request = (uid: string) => ({
+    userId: uid,
+    phone: "+919000000001",
+    lat: 26.99,
+    lng: 75.85,
+    createdAt: serverTimestamp(),
+  });
+
+  it("lets a buyer ask to be notified, for themselves only", async () => {
+    await assertSucceeds(setDoc(doc(asUser("alice"), "launchInterest/r1"), request("alice")));
+    await assertFails(setDoc(doc(asUser("alice"), "launchInterest/r2"), request("bob")));
+    await assertFails(setDoc(doc(signedOut(), "launchInterest/r3"), request("alice")));
+    await assertFails(
+      setDoc(doc(asUser("alice"), "launchInterest/r4"), {...request("alice"), lat: "26.99"}),
+    );
+    await assertFails(
+      setDoc(doc(asUser("alice"), "launchInterest/r5"), {...request("alice"), priority: true}),
+    );
+  });
+
+  it("keeps requests readable by admins only, and unchangeable", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "launchInterest/r1"), {userId: "alice", lat: 26.99, lng: 75.85}),
+    );
+    await assertSucceeds(getDoc(doc(asAdmin(), "launchInterest/r1")));
+    await assertFails(getDoc(doc(asUser("alice"), "launchInterest/r1")));
+    await assertFails(getDocs(collection(asUser("bob"), "launchInterest")));
+    await assertFails(updateDoc(doc(asUser("alice"), "launchInterest/r1"), {lat: 0}));
+    await assertFails(deleteDoc(doc(asUser("alice"), "launchInterest/r1")));
+  });
+});
+
 describe("carts", () => {
   const cart = {items: [{productId: "p1", qty: 2}], updatedAt: null};
 
