@@ -174,7 +174,17 @@ reference list):
   - [ ] Run slice 1 on a real Android device against `the-mart-app-dev`
         (no phone or emulator was available when it was built). This is
         also the outstanding signed-in check from Phase 2
-  - [ ] Slice 2: Home, categories, product listing, product detail
+  - [x] Slice 2: Home (banners, categories, deals), Categories (rail +
+        sub-category chips + grid), product list with filter and sort,
+        product detail, a working cart (add/remove, badge) behind
+        placeholder Cart/Orders tabs, and a minimal Account tab. Prices
+        are fetched in batches and cached per signed-in shopper
+  - Sample data only: `the-mart-app-dev` holds a made-up catalogue (44
+    products, 20 categories, 2 banners, sample checkout fees), defined in
+    `firebase/functions/src/scripts/sampleCatalogue.ts`. Every such
+    document has `sample: true`. Products have no images. Replace it
+    with the real catalogue before launch
+  - Not built yet in the Customer App: the Home search box (slice 4)
   - [ ] Slice 3: cart, checkout (Cash on Delivery only), order confirmed
   - [ ] Slice 4: order tracking, rate order, account, order history,
         search, offers
