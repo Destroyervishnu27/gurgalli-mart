@@ -188,6 +188,29 @@ class CouponRepository extends FirestoreRepository<CouponModel> {
   }
 }
 
+/// Requests to be told when delivery reaches an area that is currently
+/// outside every zone (the "Notify me" button on the Out of Service Area
+/// screen). Buyers can only add a request; admins read them.
+class LaunchInterestRepository {
+  LaunchInterestRepository({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  Future<void> register({
+    required String userId,
+    required String phone,
+    required double lat,
+    required double lng,
+  }) => _firestore.collection(FirestoreCollections.launchInterest).add({
+    'userId': userId,
+    'phone': phone,
+    'lat': lat,
+    'lng': lng,
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+}
+
 /// Zone documents, for the Admin apps' zone management screens. Buyer apps
 /// check serviceability through `ServiceabilityService`, not by reading
 /// zones.
