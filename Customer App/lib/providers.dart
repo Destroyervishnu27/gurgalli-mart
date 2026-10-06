@@ -44,6 +44,21 @@ final priceResolverServiceProvider = Provider<PriceResolverService>(
   (ref) => PriceResolverService(),
 );
 
+final orderRepositoryProvider = Provider<OrderRepository>(
+  (ref) => OrderRepository(),
+);
+
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(),
+);
+
+final zoneRepositoryProvider = Provider<ZoneRepository>(
+  (ref) => ZoneRepository(),
+);
+
+/// The current time. A provider so tests can fix the clock.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 final locationServiceProvider = Provider<LocationService>(
   (ref) => DeviceLocationService(),
 );

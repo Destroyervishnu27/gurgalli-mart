@@ -10,8 +10,10 @@ import 'package:the_mart_customer/location/location_service.dart';
 import 'package:the_mart_customer/providers.dart';
 
 import 'catalogue_fakes.dart';
+import 'checkout_fakes.dart';
 
 export 'catalogue_fakes.dart';
+export 'checkout_fakes.dart';
 
 class FakeUser extends Fake implements User {
   FakeUser(this.uid, this.phoneNumber);
@@ -220,6 +222,13 @@ class TestBackend {
   final banners = FakeBannerRepository();
   final carts = FakeCartRepository();
   final prices = FakePriceResolverService();
+  final settings = FakeSettingsRepository();
+  final zones = FakeZoneRepository();
+  late final orders = FakeOrderRepository(
+    prices: prices,
+    carts: carts,
+    settings: settings,
+  );
 
   /// Puts a customer with the given saved addresses in the user store and
   /// returns the signed-in user to start the app with.
@@ -262,6 +271,10 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
         bannerRepositoryProvider.overrideWithValue(backend.banners),
         cartRepositoryProvider.overrideWithValue(backend.carts),
         priceResolverServiceProvider.overrideWithValue(backend.prices),
+        settingsRepositoryProvider.overrideWithValue(backend.settings),
+        zoneRepositoryProvider.overrideWithValue(backend.zones),
+        orderRepositoryProvider.overrideWithValue(backend.orders),
+        clockProvider.overrideWithValue(() => testNow),
         // A real map needs the Google Maps platform view; show where it is
         // centred instead.
         deliveryMapBuilderProvider.overrideWithValue(

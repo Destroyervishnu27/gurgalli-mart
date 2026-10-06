@@ -156,6 +156,13 @@ class FakeCartRepository extends Fake implements CartRepository {
     }
   }
 
+  /// Changes a cart from the server's side, as onOrderCreate does when it
+  /// empties the cart of a confirmed order.
+  void replace(String id, CartModel value) {
+    carts[id] = value;
+    _changes.add(id);
+  }
+
   @override
   Future<void> set(String id, CartModel value) async {
     final error = saveError;

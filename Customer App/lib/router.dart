@@ -9,6 +9,9 @@ import 'features/cart/cart_screen.dart';
 import 'features/catalogue/categories_screen.dart';
 import 'features/catalogue/product_detail_screen.dart';
 import 'features/catalogue/product_list_screen.dart';
+import 'features/checkout/checkout_screen.dart';
+import 'features/checkout/fulfilment_screen.dart';
+import 'features/checkout/order_confirmed_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/location/out_of_service_screen.dart';
 import 'features/location/set_location_screen.dart';
@@ -33,6 +36,10 @@ abstract final class Routes {
   static const account = '/account';
 
   static const deals = '/products/deals';
+  static const fulfilment = '/checkout/fulfilment';
+  static const checkout = '/checkout';
+
+  static String orderConfirmed(String orderId) => '/order-confirmed/$orderId';
 
   /// The Categories tab with [categoryId] selected in the rail.
   static String categoriesFor(String categoryId) =>
@@ -54,7 +61,9 @@ bool _isShoppingRoute(String location) =>
       Routes.orders,
       Routes.account,
     }.contains(location) ||
-    location.startsWith('/product');
+    location.startsWith('/product') ||
+    location.startsWith('/checkout') ||
+    location.startsWith('/order-confirmed');
 
 /// Where each session state is allowed to be, and where it is sent if it is
 /// somewhere else. This is the onboarding flow from the Requirements doc
@@ -175,6 +184,19 @@ GoRouter buildRouter(SessionController session) => GoRouter(
         subCategoryId: state.pathParameters['subCategoryId']!,
         title: state.uri.queryParameters['title'] ?? 'Products',
       ),
+    ),
+    GoRoute(
+      path: Routes.fulfilment,
+      builder: (context, state) => const FulfilmentScreen(),
+    ),
+    GoRoute(
+      path: Routes.checkout,
+      builder: (context, state) => const CheckoutScreen(),
+    ),
+    GoRoute(
+      path: '/order-confirmed/:orderId',
+      builder: (context, state) =>
+          OrderConfirmedScreen(orderId: state.pathParameters['orderId']!),
     ),
     GoRoute(
       path: '/product/:productId',

@@ -51,6 +51,20 @@ class SessionController extends ChangeNotifier {
   /// The address orders are delivered to; set only while [status] is ready.
   AddressModel? get deliveryAddress => _deliveryAddress;
 
+  /// Zone ids by location, from the server's serviceability answers.
+  final Map<String, String> _zoneIds = {};
+
+  static String _locationKey(double lat, double lng) => '$lat,$lng';
+
+  /// The zone that serves [deliveryAddress]; its store is also where the
+  /// shopper can collect a Pickup Point order.
+  String? get deliveryZoneId {
+    final address = _deliveryAddress;
+    return address == null
+        ? null
+        : _zoneIds[_locationKey(address.lat, address.lng)];
+  }
+
   void start() {
     _authSubscription ??= _auth.authStateChanges.listen(_load);
   }
@@ -75,6 +89,12 @@ class SessionController extends ChangeNotifier {
   /// Asks the server whether a location is inside an active delivery zone.
   Future<bool> isServiceable({required double lat, required double lng}) async {
     final result = await _serviceability.check(lat: lat, lng: lng);
+    final zoneId = result.zoneId;
+    if (result.serviceable && zoneId != null) {
+      _zoneIds[_locationKey(lat, lng)] = zoneId;
+    } else {
+      _zoneIds.remove(_locationKey(lat, lng));
+    }
     return result.serviceable;
   }
 

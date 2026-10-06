@@ -111,7 +111,7 @@ void main() {
       expect(_inCard('Whole Wheat Atta', find.text('1')), findsOneWidget);
 
       await tapVisible(tester, find.text('Cart'));
-      expect(find.textContaining('1 item in your cart'), findsOneWidget);
+      expect(find.text('Cart (1 item)'), findsOneWidget);
     });
 
     testWidgets('the stepper changes the quantity and removes at zero', (
@@ -332,7 +332,7 @@ void main() {
       expect(find.text('2 in cart'), findsOneWidget);
 
       await tapVisible(tester, find.text('View Cart'));
-      expect(find.textContaining('2 items in your cart'), findsOneWidget);
+      expect(find.text('Cart (2 items)'), findsOneWidget);
     });
 
     testWidgets('an out-of-stock product cannot be added', (tester) async {
