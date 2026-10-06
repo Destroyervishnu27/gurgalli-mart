@@ -133,8 +133,10 @@ reference list):
         `ProductModel` into the admin-only `ProductPricingModel`)
   - [x] Pricing model confirmed with the business owner and implemented
         (see "Pricing model" above)
-  - [ ] Real store locations seeded as zones (only sample data exists, and
-        only in the emulator — needs the actual store coordinates and radii)
+  - [ ] Real store zones created in `the-mart-app-dev`. The first store
+        (Mahesh Nagar, Jaipur, 5 km) is recorded in
+        `firebase/functions/src/scripts/zones.ts`; run `npm run seed-zones`
+        once the dev database exists
   - [ ] Rules and functions deployed to `the-mart-app-dev` (needs the Blaze
         plan and the Firestore/Storage location confirmed)
   - Not built yet: the payment gateway (so `processRefund` refuses orders
