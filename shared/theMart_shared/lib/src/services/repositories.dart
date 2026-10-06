@@ -4,9 +4,11 @@ import '../models/address_model.dart';
 import '../models/banner_model.dart';
 import '../models/cart_model.dart';
 import '../models/category_model.dart';
+import '../models/checkout_settings.dart';
 import '../models/coupon_model.dart';
 import '../models/delivery_model.dart';
 import '../models/delivery_partner_model.dart';
+import '../models/enums.dart';
 import '../models/order_model.dart';
 import '../models/payment_model.dart';
 import '../models/product_model.dart';
@@ -135,6 +137,37 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
         toMap: (order) => order.toMap(),
       );
 
+  /// Places an order and returns its id.
+  ///
+  /// Only what the buyer chose is sent: product ids, quantities, where and
+  /// when they want it. The `onOrderCreate` Cloud Function then prices the
+  /// order, checks it, and turns its status from `placed` into `confirmed`
+  /// or `cancelled`, so watch the order to learn the outcome. Payment is
+  /// Cash on Delivery.
+  Future<String> place({
+    required String userId,
+    required List<CartItem> items,
+    required FulfilmentType fulfilmentType,
+    AddressModel? address,
+    String? pickupZoneId,
+    OrderSlot? slot,
+  }) async {
+    final document = await collection.firestore
+        .collection(FirestoreCollections.orders)
+        .add({
+          'userId': userId,
+          'items': [for (final item in items) item.toMap()],
+          'status': OrderStatus.placed.name,
+          'fulfilmentType': fulfilmentType.name,
+          'address': ?address?.toMap(),
+          'pickupZoneId': ?pickupZoneId,
+          'slot': ?slot?.toMap(),
+          'paymentMethod': PaymentMethod.cod.name,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+    return document.id;
+  }
+
   /// A user's orders, newest first.
   Stream<List<OrderModel>> watchForUser(String userId) =>
       watchQuery(collection.where('userId', isEqualTo: userId)).map(
@@ -206,6 +239,21 @@ class CouponRepository extends FirestoreRepository<CouponModel> {
         .get();
     return snapshot.docs.isEmpty ? null : snapshot.docs.first.data();
   }
+}
+
+/// Admin-set configuration documents under `settings/`.
+class SettingsRepository {
+  SettingsRepository({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
+
+  /// Checkout fees and slot hours; defaults apply until an admin sets them.
+  Stream<CheckoutSettings> watchCheckout() => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('checkout')
+      .snapshots()
+      .map((snapshot) => CheckoutSettings.fromMap(snapshot.data() ?? const {}));
 }
 
 /// Requests to be told when delivery reaches an area that is currently

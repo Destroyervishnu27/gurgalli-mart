@@ -296,6 +296,14 @@ void main() {
       'status': 'outForDelivery',
       'fulfilmentType': 'homeDelivery',
       'address': addressMap,
+      'pickupZoneId': null,
+      'slot': {
+        'start': Timestamp.fromDate(DateTime.utc(2026, 10, 5, 10, 30)),
+        'end': Timestamp.fromDate(DateTime.utc(2026, 10, 5, 12, 30)),
+      },
+      'zoneId': 'z1',
+      'storeId': 'store1',
+      'paymentMethod': 'cod',
       'paymentId': 'pay1',
       'deliveryPartnerId': 'dp1',
       'deliveryId': 'd1',
@@ -321,6 +329,8 @@ void main() {
       expect(order.items.single.qty, 12);
       expect(order.totals.grandTotal, 2145.0);
       expect(order.address?.city, 'Jaipur');
+      expect(order.paymentMethod, PaymentMethod.cod);
+      expect(order.slot!.end.difference(order.slot!.start).inHours, 2);
       expect(order.createdAt!.isAtSameMomentAs(placedAt), isTrue);
       expect(order.toMap(), map);
     });
@@ -334,6 +344,13 @@ void main() {
 
       expect(order.fulfilmentType, FulfilmentType.pickupPoint);
       expect(order.address, isNull);
+    });
+
+    test('an order with no slot is wanted as soon as possible', () {
+      final order = OrderModel.fromMap('o3', {...map, 'slot': null});
+
+      expect(order.slot, isNull);
+      expect(order.toMap()['slot'], isNull);
     });
 
     test('isActive is false once delivered, cancelled, or refunded', () {
@@ -468,6 +485,7 @@ void main() {
       final map = <String, dynamic>{
         'name': 'Malviya Nagar Zone',
         'storeId': 'store1',
+        'storeAddress': '92, 80 Feet Rd, Mahesh Nagar, Jaipur',
         'centerLat': 26.8549,
         'centerLng': 75.8243,
         'radiusKm': 3.0,
@@ -487,6 +505,31 @@ void main() {
 
       expect(zone.active, isFalse);
       expect(zone.radiusKm, 3.0);
+    });
+  });
+
+  group('CheckoutSettings', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'deliveryFee': 20.0,
+        'handlingFee': 5.0,
+        'slotStartHour': 9,
+        'slotEndHour': 21,
+        'slotHours': 3,
+        'banner': 'Minimum 7% off MRP, every day',
+      };
+      expect(CheckoutSettings.fromMap(map).toMap(), map);
+    });
+
+    test('an unset document means no fees and default slot hours', () {
+      final settings = CheckoutSettings.fromMap(const {});
+
+      expect(settings.deliveryFee, 0);
+      expect(settings.handlingFee, 0);
+      expect(settings.slotStartHour, 8);
+      expect(settings.slotEndHour, 22);
+      expect(settings.slotHours, 2);
+      expect(settings.banner, isNull);
     });
   });
 

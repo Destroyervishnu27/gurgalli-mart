@@ -17,4 +17,5 @@ abstract final class FirestoreCollections {
   static const String zones = 'zones';
   static const String launchInterest = 'launchInterest';
   static const String banners = 'banners';
+  static const String settings = 'settings';
 }

@@ -77,6 +77,30 @@ class OrderTotals {
   };
 }
 
+/// A delivery or pickup window the buyer chose. An order with no slot is
+/// wanted as soon as possible.
+class OrderSlot {
+  const OrderSlot({required this.start, required this.end});
+
+  /// Reads a stored slot, or returns null if there is none.
+  static OrderSlot? fromMap(Object? value) {
+    final map = toStringMap(value);
+    final start = toDateTime(map['start']);
+    final end = toDateTime(map['end']);
+    return start == null || end == null
+        ? null
+        : OrderSlot(start: start, end: end);
+  }
+
+  final DateTime start;
+  final DateTime end;
+
+  Map<String, dynamic> toMap() => {
+    'start': toTimestamp(start),
+    'end': toTimestamp(end),
+  };
+}
+
 class OrderModel {
   const OrderModel({
     required this.id,
@@ -86,6 +110,11 @@ class OrderModel {
     this.status = OrderStatus.placed,
     this.fulfilmentType = FulfilmentType.homeDelivery,
     this.address,
+    this.pickupZoneId,
+    this.slot,
+    this.zoneId,
+    this.storeId,
+    this.paymentMethod,
     this.paymentId,
     this.deliveryPartnerId,
     this.deliveryId,
@@ -116,6 +145,11 @@ class OrderModel {
     address: map['address'] == null
         ? null
         : AddressModel.fromMap(toStringMap(map['address'])),
+    pickupZoneId: map['pickupZoneId'] as String?,
+    slot: OrderSlot.fromMap(map['slot']),
+    zoneId: map['zoneId'] as String?,
+    storeId: map['storeId'] as String?,
+    paymentMethod: enumByNameOrNull(PaymentMethod.values, map['paymentMethod']),
     paymentId: map['paymentId'] as String?,
     deliveryPartnerId: map['deliveryPartnerId'] as String?,
     deliveryId: map['deliveryId'] as String?,
@@ -134,6 +168,19 @@ class OrderModel {
 
   /// Delivery address; null for a Pickup Point order.
   final AddressModel? address;
+
+  /// For a Pickup Point order, the zone whose store the buyer collects
+  /// from.
+  final String? pickupZoneId;
+
+  /// The chosen delivery or pickup window; null means as soon as possible.
+  final OrderSlot? slot;
+
+  /// Set by the backend: the zone and store fulfilling the order.
+  final String? zoneId;
+  final String? storeId;
+
+  final PaymentMethod? paymentMethod;
   final String? paymentId;
 
   /// Set by the backend once a delivery partner has been offered the order.
@@ -159,6 +206,11 @@ class OrderModel {
     'status': status.name,
     'fulfilmentType': fulfilmentType.name,
     'address': address?.toMap(),
+    'pickupZoneId': pickupZoneId,
+    'slot': slot?.toMap(),
+    'zoneId': zoneId,
+    'storeId': storeId,
+    'paymentMethod': paymentMethod?.name,
     'paymentId': paymentId,
     'deliveryPartnerId': deliveryPartnerId,
     'deliveryId': deliveryId,
