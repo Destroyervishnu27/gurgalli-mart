@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/address_model.dart';
+import '../models/banner_model.dart';
 import '../models/cart_model.dart';
 import '../models/category_model.dart';
 import '../models/coupon_model.dart';
@@ -53,6 +54,10 @@ class ProductRepository extends FirestoreRepository<ProductModel> {
       watchQuery(collection.where('subCategory', isEqualTo: subCategoryId))
           .map(_byName);
 
+  /// The products the admin has picked for "Best Deals" on Home.
+  Stream<List<ProductModel>> watchFeatured() =>
+      watchQuery(collection.where('isFeatured', isEqualTo: true)).map(_byName);
+
   static List<ProductModel> _byName(List<ProductModel> products) =>
       products..sort((a, b) => a.name.compareTo(b.name));
 
@@ -93,6 +98,21 @@ class CategoryRepository extends FirestoreRepository<CategoryModel> {
 
   static List<CategoryModel> _byName(List<CategoryModel> categories) =>
       categories..sort((a, b) => a.name.compareTo(b.name));
+}
+
+class BannerRepository extends FirestoreRepository<BannerModel> {
+  BannerRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.banners,
+        fromMap: BannerModel.fromMap,
+        toMap: (banner) => banner.toMap(),
+      );
+
+  /// The banners to show on Home, in display order.
+  Stream<List<BannerModel>> watchActive() => watchQuery(
+    collection.where('active', isEqualTo: true),
+  ).map((banners) => banners..sort((a, b) => a.order.compareTo(b.order)));
 }
 
 /// Carts are keyed by user id: `carts/{userId}`.

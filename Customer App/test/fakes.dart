@@ -9,6 +9,10 @@ import 'package:the_mart_customer/app.dart';
 import 'package:the_mart_customer/location/location_service.dart';
 import 'package:the_mart_customer/providers.dart';
 
+import 'catalogue_fakes.dart';
+
+export 'catalogue_fakes.dart';
+
 class FakeUser extends Fake implements User {
   FakeUser(this.uid, this.phoneNumber);
 
@@ -211,6 +215,11 @@ class TestBackend {
   final serviceability = FakeServiceabilityService();
   final launchInterest = FakeLaunchInterestRepository();
   final location = FakeLocationService();
+  final categories = FakeCategoryRepository();
+  final products = FakeProductRepository();
+  final banners = FakeBannerRepository();
+  final carts = FakeCartRepository();
+  final prices = FakePriceResolverService();
 
   /// Puts a customer with the given saved addresses in the user store and
   /// returns the signed-in user to start the app with.
@@ -248,6 +257,11 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
           backend.launchInterest,
         ),
         locationServiceProvider.overrideWithValue(backend.location),
+        categoryRepositoryProvider.overrideWithValue(backend.categories),
+        productRepositoryProvider.overrideWithValue(backend.products),
+        bannerRepositoryProvider.overrideWithValue(backend.banners),
+        cartRepositoryProvider.overrideWithValue(backend.carts),
+        priceResolverServiceProvider.overrideWithValue(backend.prices),
         // A real map needs the Google Maps platform view; show where it is
         // centred instead.
         deliveryMapBuilderProvider.overrideWithValue(
@@ -269,4 +283,14 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 150));
   }
+}
+
+/// Scrolls [finder] into view, then taps it. Rows and lists in the app
+/// scroll, and the test font is wider than a real one, so a target can
+/// start off-screen.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  await tester.tap(finder);
+  await settle(tester);
 }

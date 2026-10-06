@@ -24,6 +24,26 @@ final launchInterestRepositoryProvider = Provider<LaunchInterestRepository>(
   (ref) => LaunchInterestRepository(),
 );
 
+final categoryRepositoryProvider = Provider<CategoryRepository>(
+  (ref) => CategoryRepository(),
+);
+
+final productRepositoryProvider = Provider<ProductRepository>(
+  (ref) => ProductRepository(),
+);
+
+final bannerRepositoryProvider = Provider<BannerRepository>(
+  (ref) => BannerRepository(),
+);
+
+final cartRepositoryProvider = Provider<CartRepository>(
+  (ref) => CartRepository(),
+);
+
+final priceResolverServiceProvider = Provider<PriceResolverService>(
+  (ref) => PriceResolverService(),
+);
+
 final locationServiceProvider = Provider<LocationService>(
   (ref) => DeviceLocationService(),
 );

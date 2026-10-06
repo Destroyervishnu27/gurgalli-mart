@@ -15,6 +15,7 @@ class ProductModel {
     this.subCategory,
     this.packSize,
     this.stock = 0,
+    this.isFeatured = false,
   });
 
   factory ProductModel.fromMap(String id, Map<String, dynamic> map) =>
@@ -27,6 +28,7 @@ class ProductModel {
         subCategory: map['subCategory'] as String?,
         packSize: map['packSize'] as String?,
         stock: toInt(map['stock']),
+        isFeatured: map['isFeatured'] as bool? ?? false,
       );
 
   final String id;
@@ -45,6 +47,9 @@ class ProductModel {
 
   final int stock;
 
+  /// Picked by the admin to appear under "Best Deals" on the Home screen.
+  final bool isFeatured;
+
   bool get inStock => stock > 0;
 
   String? get primaryImage => images.isEmpty ? null : images.first;
@@ -57,5 +62,6 @@ class ProductModel {
     'subCategory': subCategory,
     'packSize': packSize,
     'stock': stock,
+    'isFeatured': isFeatured,
   };
 }
