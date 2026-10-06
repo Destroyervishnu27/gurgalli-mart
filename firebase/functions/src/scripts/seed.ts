@@ -1,13 +1,15 @@
-// Seeds sample data for local development: one delivery zone, a few
-// categories and products (with their pricing), and checkout fees.
+// Seeds data for local development: the real store zones from zones.ts,
+// plus sample categories, products (with their pricing), and checkout fees.
 //
 //   npm run seed            (with the emulators running)
 //
-// The data is made up. It only writes to the Firestore emulator, and refuses
-// to run against a real project.
+// The catalogue and fees are made up. It only writes to the Firestore
+// emulator, and refuses to run against a real project.
 
 import {initializeApp} from "firebase-admin/app";
 import {getFirestore} from "firebase-admin/firestore";
+
+import {storeZones} from "./zones";
 
 interface SeedProduct {
   id: string;
@@ -93,14 +95,9 @@ async function main(): Promise<void> {
   const db = getFirestore();
   const batch = db.batch();
 
-  batch.set(db.doc("zones/malviya-nagar"), {
-    name: "Malviya Nagar Zone",
-    storeId: "store-malviya-nagar",
-    centerLat: 26.8549,
-    centerLng: 75.8243,
-    radiusKm: 3,
-    active: true,
-  });
+  for (const {id, ...zone} of storeZones) {
+    batch.set(db.doc(`zones/${id}`), zone);
+  }
   batch.set(db.doc("settings/checkout"), {deliveryFee: 25, handlingFee: 5});
 
   for (const {id, ...category} of categories) {
@@ -113,7 +110,7 @@ async function main(): Promise<void> {
 
   await batch.commit();
   console.log(
-    `Seeded 1 zone, ${categories.length} categories, and ` +
+    `Seeded ${storeZones.length} zone(s), ${categories.length} categories, and ` +
       `${products.length} products into the emulator.`,
   );
 }

@@ -11,6 +11,7 @@
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --project demo-the-mart",
     "seed": "npm run build && node lib/scripts/seed.js",
+    "seed-zones": "npm run build && node lib/scripts/seedZones.js",
     "set-admin": "npm run build && node lib/scripts/setAdmin.js",
     "test": "npm run build && npm run test:unit && npm run test:emulator",
     "test:unit": "vitest run test/unit",
