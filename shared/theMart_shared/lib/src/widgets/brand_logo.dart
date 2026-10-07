@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+
+import '../theme/app_colors.dart';
 
 /// Stand-in for The Mart's logo until the real artwork exists.
 class BrandLogo extends StatelessWidget {

@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
-import '../../widgets/dark_status_bar.dart';
-
 import '../../catalogue/product_tile.dart';
 import '../../checkout/bill_summary.dart';
 import '../../checkout/slots.dart';

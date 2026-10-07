@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
-import '../../widgets/dark_status_bar.dart';
-
 import '../../buyer_config.dart';
 import '../../providers.dart';
 import '../../session/session_controller.dart';
-import '../../widgets/brand_logo.dart';
 
 /// Shown while the session loads (Requirements doc, wireframe 1). If loading
 /// fails it offers a retry instead of leaving the shopper stuck.

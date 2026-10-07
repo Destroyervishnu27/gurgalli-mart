@@ -200,6 +200,7 @@ void main() {
         userId: 'uid-1',
         partnerName: 'Ravi Kumar',
         partnerPhone: '+919812345678',
+        status: DeliveryStatus.accepted,
       );
       await pumpApp(tester, backend);
       await _openOrder(tester);
@@ -207,6 +208,27 @@ void main() {
       await tapVisible(tester, find.text('CALL'));
 
       expect(find.text('Call +919812345678'), findsOneWidget);
+    });
+
+    testWidgets('keeps the partner back until they accept the order', (
+      tester,
+    ) async {
+      final backend = _shopperWithOrder(deliveryId: 'd1');
+      backend.deliveries.deliveries['d1'] = const DeliveryModel(
+        id: 'd1',
+        orderId: 'order-xyz789',
+        partnerId: 'partner-1',
+        userId: 'uid-1',
+        partnerName: 'Ravi Kumar',
+        partnerPhone: '+919812345678',
+        currentLocation: GeoPoint(26.87, 75.79),
+      );
+      await pumpApp(tester, backend);
+      await _openOrder(tester);
+
+      expect(find.text('Ravi Kumar'), findsNothing);
+      expect(find.text('CALL'), findsNothing);
+      expect(find.text('tracking map'), findsOneWidget);
     });
 
     testWidgets('a pickup order has pickup steps, a slot, and no map', (

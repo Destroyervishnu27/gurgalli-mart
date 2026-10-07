@@ -56,9 +56,14 @@ class _OrderDetails extends ConsumerWidget {
         order.status == OrderStatus.refunded;
     final address = order.address;
     final deliveryId = order.deliveryId;
-    final delivery = deliveryId == null
+    // An offer the partner has not answered yet may still go to someone
+    // else, so the partner is shown only once they have accepted.
+    final offer = deliveryId == null
         ? null
         : ref.watch(deliveryProvider(deliveryId)).value;
+    final delivery = offer == null || offer.status == DeliveryStatus.assigned
+        ? null
+        : offer;
     final handoverCode = order.isActive
         ? ref.watch(handoverCodeProvider(order.id)).value
         : null;

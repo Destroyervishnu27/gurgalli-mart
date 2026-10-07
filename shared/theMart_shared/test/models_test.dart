@@ -460,31 +460,90 @@ void main() {
   });
 
   group('DeliveryPartnerModel', () {
-    test('round-trips through a map', () {
-      final map = <String, dynamic>{
-        'name': 'Ravi Kumar',
-        'phone': '+919812345678',
-        'kycStatus': 'approved',
-        'vehicleType': 'bike',
-        'isOnline': true,
-        'currentLocation': const GeoPoint(26.85, 75.82),
-      };
-      final partner = DeliveryPartnerModel.fromMap('dp1', map);
+    final profile = <String, dynamic>{
+      'name': 'Ravi Kumar',
+      'phone': '+919812345678',
+      'kycStatus': 'approved',
+      'vehicleType': 'bike',
+      'vehicleNumber': 'RJ14 AB 1234',
+      'kycDocs': {
+        'idProofUrl': 'https://example.com/id.jpg',
+        'vehicleDocUrl': 'https://example.com/licence.jpg',
+      },
+      'bank': {
+        'accountHolder': 'Ravi Kumar',
+        'accountNumber': '123456789012',
+        'ifsc': 'SBIN0001234',
+      },
+    };
+
+    test('round-trips the profile a partner may write', () {
+      final partner = DeliveryPartnerModel.fromMap('dp1', profile);
 
       expect(partner.kycStatus, KycStatus.approved);
-      expect(partner.currentLocation?.latitude, 26.85);
-      expect(partner.toMap(), map);
+      expect(partner.isApproved, isTrue);
+      expect(partner.hasKycDetails, isTrue);
+      expect(partner.bank!.maskedAccountNumber, '••••••••9012');
+      expect(partner.toMap(), profile);
     });
 
-    test('a new partner is pending KYC with no location', () {
+    test('reads the fields the backend keeps, and never writes them', () {
+      final partner = DeliveryPartnerModel.fromMap('dp1', {
+        ...profile,
+        'isOnline': true,
+        'currentLocation': const GeoPoint(26.85, 75.82),
+        'activeDeliveryId': 'd1',
+        'balance': 840,
+        'cashInHand': 1250.5,
+        'deliveredCount': 12,
+        'rejectionReason': 'Photo is blurred',
+      });
+
+      expect(partner.isOnline, isTrue);
+      expect(partner.currentLocation?.latitude, 26.85);
+      expect(partner.activeDeliveryId, 'd1');
+      expect(partner.balance, 840.0);
+      expect(partner.cashInHand, 1250.5);
+      expect(partner.deliveredCount, 12);
+      expect(partner.rejectionReason, 'Photo is blurred');
+      expect(partner.toMap(), profile);
+    });
+
+    test('a new partner is pending, off duty, and has sent nothing in', () {
       final partner = DeliveryPartnerModel.fromMap('dp2', {
-        'name': 'Ravi Kumar',
+        'name': '',
         'phone': '+919812345678',
       });
 
       expect(partner.kycStatus, KycStatus.pending);
       expect(partner.isOnline, isFalse);
       expect(partner.currentLocation, isNull);
+      expect(partner.bank, isNull);
+      expect(partner.balance, 0);
+      expect(partner.hasKycDetails, isFalse);
+    });
+
+    test('KYC is incomplete without an identity proof or bank details', () {
+      final partner = DeliveryPartnerModel.fromMap('dp1', profile);
+      final noProof = DeliveryPartnerModel.fromMap('dp1', {
+        ...profile,
+        'kycDocs': {'idProofUrl': null},
+      });
+      final halfBank = DeliveryPartnerModel.fromMap('dp1', {
+        ...profile,
+        'bank': {
+          'accountHolder': 'Ravi Kumar',
+          'accountNumber': '',
+          'ifsc': '',
+        },
+      });
+
+      expect(noProof.hasKycDetails, isFalse);
+      expect(halfBank.hasKycDetails, isFalse);
+      expect(
+        partner.copyWith(kycStatus: KycStatus.rejected).hasKycDetails,
+        isTrue,
+      );
     });
   });
 
@@ -497,26 +556,91 @@ void main() {
         'partnerName': 'Ravi Kumar',
         'partnerPhone': '+919812345678',
         'status': 'delivered',
+        'earning': 38.0,
+        'distanceKm': 2.6,
+        'cashToCollect': 421.0,
+        'itemCount': 3,
+        'storeName': 'Mahesh Nagar',
+        'storeAddress': '92, 80 Feet Rd',
+        'storeLat': 26.88,
+        'storeLng': 75.78,
+        'dropAddress': '12 Shanti Path, Jaipur, 302017',
+        'dropLat': 26.85,
+        'dropLng': 75.82,
+        'customerName': 'Asha',
+        'customerPhone': '+919876543210',
         'currentLocation': const GeoPoint(26.85, 75.82),
+        'createdAt': Timestamp.fromDate(placedAt),
         'deliveredAt': Timestamp.fromDate(placedAt),
       };
       final delivery = DeliveryModel.fromMap('d1', map);
 
       expect(delivery.status, DeliveryStatus.delivered);
+      expect(delivery.isOpen, isFalse);
+      expect(delivery.storeLocation?.latitude, 26.88);
+      expect(delivery.dropLocation?.longitude, 75.82);
       expect(delivery.deliveredAt!.isAtSameMomentAs(placedAt), isTrue);
       expect(delivery.toMap(), map);
     });
 
-    test('a newly assigned delivery has no location or delivery time', () {
+    test('a new offer is open, with no location or delivery time', () {
       final delivery = DeliveryModel.fromMap('d2', {
         'orderId': 'o1',
         'partnerId': 'dp1',
         'userId': 'uid1',
+        'earning': 35,
+        'cashToCollect': 455,
       });
 
       expect(delivery.status, DeliveryStatus.assigned);
+      expect(delivery.isOpen, isTrue);
+      expect(delivery.earning, 35.0);
+      expect(delivery.cashToCollect, 455.0);
       expect(delivery.currentLocation, isNull);
+      expect(delivery.dropLocation, isNull);
       expect(delivery.deliveredAt, isNull);
+    });
+
+    test('a rejected or cancelled delivery is no longer open', () {
+      for (final status in ['rejected', 'cancelled', 'delivered']) {
+        final delivery = DeliveryModel.fromMap('d3', {'status': status});
+        expect(delivery.isOpen, isFalse, reason: status);
+      }
+    });
+  });
+
+  group('WithdrawalModel', () {
+    test('round-trips through a map', () {
+      final map = <String, dynamic>{
+        'partnerId': 'dp1',
+        'amount': 300.0,
+        'status': 'paid',
+        'createdAt': Timestamp.fromDate(placedAt),
+      };
+      final withdrawal = WithdrawalModel.fromMap('w1', map);
+
+      expect(withdrawal.status, WithdrawalStatus.paid);
+      expect(withdrawal.toMap(), map);
+    });
+
+    test('starts out requested', () {
+      final withdrawal = WithdrawalModel.fromMap('w2', {
+        'partnerId': 'dp1',
+        'amount': 300,
+      });
+
+      expect(withdrawal.status, WithdrawalStatus.requested);
+      expect(withdrawal.amount, 300.0);
+    });
+  });
+
+  group('distanceKm', () {
+    test('is zero between a point and itself', () {
+      expect(distanceKm(26.88, 75.78, 26.88, 75.78), 0);
+    });
+
+    test('measures a degree of latitude as about 111 km', () {
+      expect(distanceKm(26, 75.78, 27, 75.78), closeTo(111.19, 0.05));
     });
   });
 

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
-/// A document the wholesaler chose to upload: a photo or a PDF.
+/// A document the user chose to upload: a photo or a PDF.
 class PickedDocument {
   const PickedDocument({
     required this.name,

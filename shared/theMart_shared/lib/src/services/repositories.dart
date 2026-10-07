@@ -14,6 +14,7 @@ import '../models/payment_model.dart';
 import '../models/product_model.dart';
 import '../models/product_pricing_model.dart';
 import '../models/user_model.dart';
+import '../models/withdrawal_model.dart';
 import '../models/zone_model.dart';
 import '../utils/search_words.dart';
 import 'firebase_config.dart';
@@ -268,6 +269,30 @@ class DeliveryPartnerRepository
         toMap: (partner) => partner.toMap(),
       );
 
+  /// Saves a partner's KYC details for the admin to review. Set
+  /// [resubmitting] when sending them again after a rejection: it puts the
+  /// application back to pending, the one status change the rules allow.
+  /// The rules refuse any of this once the partner is approved.
+  Future<void> submitKyc(
+    String partnerId, {
+    required String name,
+    required String vehicleType,
+    required String? vehicleNumber,
+    required String idProofUrl,
+    required String? vehicleDocUrl,
+    required PartnerBankDetails bank,
+    bool resubmitting = false,
+  }) => collection.doc(partnerId).update({
+    'name': name,
+    'vehicleType': vehicleType,
+    'vehicleNumber': vehicleNumber,
+    'kycDocs': {'idProofUrl': idProofUrl, 'vehicleDocUrl': vehicleDocUrl},
+    'bank': bank.toMap(),
+    if (resubmitting) 'kycStatus': KycStatus.pending.name,
+  });
+
+  /// Where the partner is, while on duty. Orders are offered to the
+  /// partner nearest the store.
   Future<void> updateLocation(String partnerId, GeoPoint location) =>
       collection.doc(partnerId).update({'currentLocation': location});
 }
@@ -281,13 +306,49 @@ class DeliveryRepository extends FirestoreRepository<DeliveryModel> {
         toMap: (delivery) => delivery.toMap(),
       );
 
+  /// Every delivery ever offered to a partner, newest first.
   Stream<List<DeliveryModel>> watchForPartner(String partnerId) =>
-      watchQuery(collection.where('partnerId', isEqualTo: partnerId));
+      watchQuery(collection.where('partnerId', isEqualTo: partnerId)).map(
+        (deliveries) => deliveries
+          ..sort((a, b) {
+            final aTime = a.createdAt ?? DateTime(0);
+            final bTime = b.createdAt ?? DateTime(0);
+            return bTime.compareTo(aTime);
+          }),
+      );
 
   /// The delivery for an order, or null if no partner is assigned yet.
   Stream<DeliveryModel?> watchForOrder(String orderId) =>
       watchQuery(collection.where('orderId', isEqualTo: orderId).limit(1))
           .map((deliveries) => deliveries.isEmpty ? null : deliveries.first);
+
+  /// The partner's position during a delivery; the buyer's tracking map
+  /// follows it.
+  Future<void> updateLocation(String deliveryId, GeoPoint location) =>
+      collection.doc(deliveryId).update({'currentLocation': location});
+}
+
+/// A partner's payout requests. They are created by
+/// `DeliveryService.requestWithdrawal`, never written from an app.
+class WithdrawalRepository extends FirestoreRepository<WithdrawalModel> {
+  WithdrawalRepository({FirebaseFirestore? firestore})
+    : super(
+        firestore ?? FirebaseFirestore.instance,
+        FirestoreCollections.withdrawals,
+        fromMap: WithdrawalModel.fromMap,
+        toMap: (withdrawal) => withdrawal.toMap(),
+      );
+
+  /// A partner's requests, newest first.
+  Stream<List<WithdrawalModel>> watchForPartner(String partnerId) =>
+      watchQuery(collection.where('partnerId', isEqualTo: partnerId)).map(
+        (withdrawals) => withdrawals
+          ..sort((a, b) {
+            final aTime = a.createdAt ?? DateTime(0);
+            final bTime = b.createdAt ?? DateTime(0);
+            return bTime.compareTo(aTime);
+          }),
+      );
 }
 
 class CouponRepository extends FirestoreRepository<CouponModel> {

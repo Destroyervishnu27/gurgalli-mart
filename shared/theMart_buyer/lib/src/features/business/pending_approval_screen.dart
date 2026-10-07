@@ -4,7 +4,6 @@ import 'package:theMart_shared/the_mart_shared.dart';
 
 import '../../orders/order_providers.dart';
 import '../../providers.dart';
-import '../../widgets/dark_status_bar.dart';
 
 /// The number wholesalers can call for help, once the admin has set one.
 final supportPhoneProvider = StreamProvider<String?>(
