@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
-import 'package:the_mart_customer/checkout/slots.dart';
+import 'package:theMart_buyer/src/checkout/slots.dart';
 
 void main() {
   const settings = CheckoutSettings(); // 8 AM to 10 PM, two-hour slots.

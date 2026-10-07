@@ -36,14 +36,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   theMart_shared:
     path: ../shared/theMart_shared
+  theMart_buyer:
+    path: ../shared/theMart_buyer
   firebase_core: ^4.15.0
-  firebase_auth: ^6.7.0
   flutter_riverpod: ^3.4.3
-  go_router: ^18.0.2
-  geolocator: ^14.1.1
-  geocoding: ^5.0.0
-  google_maps_flutter: ^2.18.2
-  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

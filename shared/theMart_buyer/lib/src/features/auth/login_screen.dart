@@ -6,6 +6,7 @@ import 'package:theMart_shared/the_mart_shared.dart';
 
 import '../../widgets/dark_status_bar.dart';
 
+import '../../buyer_config.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../../widgets/brand_logo.dart';
@@ -13,7 +14,7 @@ import 'auth_errors.dart';
 import 'otp_screen.dart';
 
 /// Login with a mobile number (Requirements doc, wireframe 2). There is no
-/// account-type choice: everyone who signs in here is a retail customer.
+/// account-type choice: everyone who signs in gets this app's account type.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -141,7 +142,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   ),
                   child: Text(
-                    'Buying in bulk? Get “The Mart Wholesaler” app.',
+                    ref.watch(buyerConfigProvider).otherAppHint,
                     style: textTheme.titleSmall,
                   ),
                 ),

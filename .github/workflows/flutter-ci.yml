@@ -1,9 +1,9 @@
 name: Flutter CI
 
 # Runs pub get / analyze / test on every pull request to develop or main,
-# only for the Dart projects the PR actually touches. A change to the shared
-# package (or to this workflow) re-checks every project, since all five apps
-# depend on shared/theMart_shared.
+# only for the Dart projects the PR actually touches. A change to a shared
+# package (or to this workflow) re-checks every project, since the apps
+# depend on the packages under shared/.
 
 on:
   pull_request:
@@ -36,6 +36,7 @@ jobs:
 
           projects=(
             "shared/theMart_shared"
+            "shared/theMart_buyer"
             "Customer App"
             "Wholesaler App"
             "Delivery Boy App"
@@ -54,7 +55,7 @@ jobs:
           }
 
           run_all=false
-          if touches "shared/theMart_shared/" || touches ".github/workflows/flutter-ci.yml"; then
+          if touches "shared/" || touches ".github/workflows/flutter-ci.yml"; then
             run_all=true
           fi
 

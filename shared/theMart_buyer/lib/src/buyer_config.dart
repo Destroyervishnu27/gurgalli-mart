@@ -1,0 +1,55 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:theMart_shared/the_mart_shared.dart';
+
+/// Everything that differs between the Customer App and the Wholesaler App.
+///
+/// The two are separate, independently installed apps built from this one
+/// package. Each passes its own config at start-up; nothing in the running
+/// app can switch between them.
+class BuyerAppConfig {
+  const BuyerAppConfig({
+    required this.accountType,
+    required this.appTitle,
+    required this.tagline,
+    required this.otherAppHint,
+    required this.wrongAccountTitle,
+    required this.wrongAccountMessage,
+  });
+
+  /// The retail Customer App.
+  static const customer = BuyerAppConfig(
+    accountType: AccountType.customer,
+    appTitle: 'The Mart',
+    tagline: 'Groceries & daily essentials, delivered fast',
+    otherAppHint: 'Buying in bulk? Get “The Mart Wholesaler” app.',
+    wrongAccountTitle: 'This number is a wholesale account',
+    wrongAccountMessage:
+        'Please use “The Mart Wholesaler” app to shop with this number, or '
+        'sign in here with a different number.',
+  );
+
+  /// The only kind of account this app serves. A new sign-in is created as
+  /// this type, and an existing account of the other type is turned away,
+  /// because the server prices by account type.
+  final AccountType accountType;
+
+  /// The app's name in the task switcher.
+  final String appTitle;
+
+  /// The line under the logo on the splash screen.
+  final String tagline;
+
+  /// Points a shopper who wants the other app to it, on the login screen.
+  final String otherAppHint;
+
+  /// Shown when the number that signed in belongs to the other app.
+  final String wrongAccountTitle;
+  final String wrongAccountMessage;
+}
+
+/// The running app's config. Each app's `main` must override this.
+final buyerConfigProvider = Provider<BuyerAppConfig>(
+  (ref) => throw UnimplementedError(
+    'Override buyerConfigProvider with the app\'s BuyerAppConfig in main().',
+  ),
+);

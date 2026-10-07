@@ -11,7 +11,7 @@ import '../../router.dart';
 
 /// Home (Requirements doc, wireframe 5): the delivery address, promo
 /// banners, the top-level categories, and the admin's picked deals. This app
-/// only ever shows retail prices, so there is no mode toggle.
+/// only ever shows its own kind of price, so there is no mode toggle.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 

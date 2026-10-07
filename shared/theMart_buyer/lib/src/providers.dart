@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
+import 'buyer_config.dart';
 import 'location/delivery_map.dart';
 import 'location/location_service.dart';
 import 'orders/order_providers.dart';
@@ -86,6 +87,7 @@ final sessionProvider = Provider<SessionController>((ref) {
     auth: ref.watch(authServiceProvider),
     users: ref.watch(userRepositoryProvider),
     serviceability: ref.watch(serviceabilityServiceProvider),
+    accountType: ref.watch(buyerConfigProvider).accountType,
   )..start();
   ref.onDispose(session.dispose);
   return session;
