@@ -67,6 +67,14 @@ const shampooProduct = ProductModel(
   stock: 50,
 );
 
+const productNames = <String, String>{
+  'atta-5kg': 'Whole Wheat Atta',
+  'maida-1kg': 'Maida',
+  'basmati-5kg': 'Basmati Rice',
+  'soap-4': 'Bathing Soap',
+  'shampoo-340': 'Shampoo',
+};
+
 /// What the server would resolve for a retail customer.
 const retailPrices = <String, ResolvedPrice>{
   'atta-5kg': ResolvedPrice(mrp: 250, finalPrice: 212.5),

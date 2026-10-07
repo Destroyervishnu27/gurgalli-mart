@@ -32,6 +32,13 @@ class FakeZoneRepository extends Fake implements ZoneRepository {
   Future<ZoneModel?> get(String id) async => zone?.id == id ? zone : null;
 }
 
+class FakeDeliveryRepository extends Fake implements DeliveryRepository {
+  final Map<String, DeliveryModel> deliveries = {};
+
+  @override
+  Stream<DeliveryModel?> watch(String id) => Stream.value(deliveries[id]);
+}
+
 /// What a buyer app sent when it placed an order.
 class PlacedOrder {
   const PlacedOrder({
@@ -67,6 +74,7 @@ class FakeOrderRepository extends Fake implements OrderRepository {
 
   final List<PlacedOrder> placed = [];
   final Map<String, OrderModel> orders = {};
+  final List<({String orderId, int stars, String comment})> ratings = [];
   final _changes = StreamController<String>.broadcast();
 
   /// When set, the server cancels the order with this message.
@@ -77,6 +85,71 @@ class FakeOrderRepository extends Fake implements OrderRepository {
 
   /// When set, sending the order fails with it.
   Object? placeError;
+
+  /// When set, saving a rating fails with it.
+  Object? rateError;
+
+  /// Adds or replaces an order, as the server or an admin would.
+  void put(OrderModel order) {
+    orders[order.id] = order;
+    _changes.add(order.id);
+  }
+
+  /// Changes fields of an existing order, as the server or an admin would.
+  void update(String id, Map<String, dynamic> fields) =>
+      put(OrderModel.fromMap(id, {...orders[id]!.toMap(), ...fields}));
+
+  /// A stream that emits [read] now and again after every change.
+  ///
+  /// Built on a controller whose cancel completes at once. With `async*`, or
+  /// by returning the inner subscription's cancel future, cancellation only
+  /// finishes on the real event loop, which a widget test's fake clock never
+  /// runs; anything awaiting `.first` on the stream would then hang.
+  Stream<T> _live<T>(T Function() read) {
+    late final StreamController<T> controller;
+    StreamSubscription<String>? changes;
+    controller = StreamController<T>(
+      onListen: () {
+        controller.add(read());
+        changes = _changes.stream.listen((_) => controller.add(read()));
+      },
+      onCancel: () {
+        changes?.cancel();
+      },
+    );
+    return controller.stream;
+  }
+
+  @override
+  Stream<OrderModel?> watch(String id) => _live(() => orders[id]);
+
+  @override
+  Stream<List<OrderModel>> watchForUser(String userId) => _live(
+    () => [
+      for (final order in orders.values.toList().reversed)
+        if (order.userId == userId) order,
+    ],
+  );
+
+  @override
+  Stream<String?> watchHandoverCode(String orderId) => _live(() {
+    final order = orders[orderId];
+    return order == null || order.status == OrderStatus.placed ? null : '4821';
+  });
+
+  @override
+  Future<void> rate(
+    String orderId, {
+    required int stars,
+    String comment = '',
+  }) async {
+    final error = rateError;
+    if (error != null) throw error;
+    ratings.add((orderId: orderId, stars: stars, comment: comment));
+    update(orderId, {
+      'rating': {'stars': stars, 'comment': comment, 'ratedAt': null},
+    });
+  }
 
   @override
   Future<String> place({
@@ -99,15 +172,18 @@ class FakeOrderRepository extends Fake implements OrderRepository {
     );
     placed.add(request);
     final id = 'order-abc12${placed.length}';
-    orders[id] = OrderModel(
-      id: id,
-      userId: userId,
-      accountTypeAtOrder: AccountType.customer,
-      fulfilmentType: fulfilmentType,
-      address: address,
-      pickupZoneId: pickupZoneId,
-      slot: slot,
-      totals: const OrderTotals(itemTotal: 0, grandTotal: 0),
+    put(
+      OrderModel(
+        id: id,
+        userId: userId,
+        accountTypeAtOrder: AccountType.customer,
+        fulfilmentType: fulfilmentType,
+        address: address,
+        pickupZoneId: pickupZoneId,
+        slot: slot,
+        totals: const OrderTotals(itemTotal: 0, grandTotal: 0),
+        createdAt: testNow,
+      ),
     );
     if (!neverAnswers) {
       Future<void>.delayed(
@@ -120,76 +196,77 @@ class FakeOrderRepository extends Fake implements OrderRepository {
 
   void _answer(String id, PlacedOrder request) {
     final rejection = rejectWith;
-    final homeDelivery = request.fulfilmentType == FulfilmentType.homeDelivery;
     if (rejection != null) {
-      orders[id] = OrderModel(
+      update(id, {
+        'status': OrderStatus.cancelled.name,
+        'cancelReason': 'out-of-stock',
+        'cancelMessage': rejection,
+      });
+      return;
+    }
+    carts.replace(request.userId, CartModel(userId: request.userId));
+    put(
+      confirmedOrder(
         id: id,
         userId: request.userId,
-        accountTypeAtOrder: AccountType.customer,
-        status: OrderStatus.cancelled,
-        cancelReason: 'out-of-stock',
-        cancelMessage: rejection,
-        totals: const OrderTotals(itemTotal: 0, grandTotal: 0),
-      );
-    } else {
-      final items = [
-        for (final item in request.items)
-          OrderItem(
-            productId: item.productId,
-            name: item.productId,
-            qty: item.qty,
-            mrp: prices.prices[item.productId]!.mrp,
-            unitPrice: prices.prices[item.productId]!.finalPrice,
-          ),
-      ];
-      final itemTotal = items.fold<double>(
-        0,
-        (total, item) => total + item.unitPrice * item.qty,
-      );
-      final deliveryFee = homeDelivery ? settings.settings.deliveryFee : 0.0;
-      final handlingFee = settings.settings.handlingFee;
-      orders[id] = OrderModel(
-        id: id,
-        userId: request.userId,
-        accountTypeAtOrder: AccountType.customer,
-        items: items,
-        status: OrderStatus.confirmed,
+        items: request.items,
         fulfilmentType: request.fulfilmentType,
         address: request.address,
         pickupZoneId: request.pickupZoneId,
         slot: request.slot,
-        paymentMethod: PaymentMethod.cod,
-        totals: OrderTotals(
-          itemTotal: itemTotal,
-          deliveryFee: deliveryFee,
-          handlingFee: handlingFee,
-          grandTotal: itemTotal + deliveryFee + handlingFee,
-        ),
-      );
-      carts.replace(request.userId, CartModel(userId: request.userId));
-    }
-    _changes.add(id);
+      ),
+    );
   }
 
-  // Built on a controller whose cancel completes at once. With `async*`, or
-  // by returning the inner subscription's cancel future, cancellation only
-  // finishes on the real event loop, which a widget test's fake clock never
-  // runs; anything awaiting `watch(id).first` would then hang.
-  @override
-  Stream<OrderModel?> watch(String id) {
-    late final StreamController<OrderModel?> controller;
-    StreamSubscription<String>? changes;
-    controller = StreamController<OrderModel?>(
-      onListen: () {
-        controller.add(orders[id]);
-        changes = _changes.stream
-            .where((changed) => changed == id)
-            .listen((_) => controller.add(orders[id]));
-      },
-      onCancel: () {
-        changes?.cancel();
-      },
+  /// An order as the server would confirm it: priced from the resolver's
+  /// prices, with the checkout fees applied.
+  OrderModel confirmedOrder({
+    required String id,
+    required String userId,
+    required List<CartItem> items,
+    FulfilmentType fulfilmentType = FulfilmentType.homeDelivery,
+    AddressModel? address,
+    String? pickupZoneId,
+    OrderSlot? slot,
+    OrderStatus status = OrderStatus.confirmed,
+    String? deliveryId,
+  }) {
+    final homeDelivery = fulfilmentType == FulfilmentType.homeDelivery;
+    final lines = [
+      for (final item in items)
+        OrderItem(
+          productId: item.productId,
+          name: productNames[item.productId] ?? item.productId,
+          qty: item.qty,
+          mrp: prices.prices[item.productId]!.mrp,
+          unitPrice: prices.prices[item.productId]!.finalPrice,
+        ),
+    ];
+    final itemTotal = lines.fold<double>(
+      0,
+      (total, line) => total + line.unitPrice * line.qty,
     );
-    return controller.stream;
+    final deliveryFee = homeDelivery ? settings.settings.deliveryFee : 0.0;
+    final handlingFee = settings.settings.handlingFee;
+    return OrderModel(
+      id: id,
+      userId: userId,
+      accountTypeAtOrder: AccountType.customer,
+      items: lines,
+      status: status,
+      fulfilmentType: fulfilmentType,
+      address: address,
+      pickupZoneId: pickupZoneId,
+      slot: slot,
+      paymentMethod: PaymentMethod.cod,
+      deliveryId: deliveryId,
+      totals: OrderTotals(
+        itemTotal: itemTotal,
+        deliveryFee: deliveryFee,
+        handlingFee: handlingFee,
+        grandTotal: itemTotal + deliveryFee + handlingFee,
+      ),
+      createdAt: testNow,
+    );
   }
 }

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 import 'package:the_mart_customer/app.dart';
 import 'package:the_mart_customer/location/location_service.dart';
+import 'package:the_mart_customer/orders/order_providers.dart';
 import 'package:the_mart_customer/providers.dart';
 
 import 'catalogue_fakes.dart';
@@ -105,6 +106,20 @@ class FakeUserRepository extends Fake implements UserRepository {
 
   @override
   Future<void> set(String id, UserModel value) async => users[id] = value;
+
+  @override
+  Future<void> updateName(String uid, String name) async {
+    final user = users[uid]!;
+    users[uid] = UserModel(
+      uid: user.uid,
+      phone: user.phone,
+      name: name,
+      accountType: user.accountType,
+      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
+      businessDocUrl: user.businessDocUrl,
+      addresses: user.addresses,
+    );
+  }
 
   @override
   Future<void> updateAddresses(String uid, List<AddressModel> addresses) async {
@@ -224,6 +239,11 @@ class TestBackend {
   final prices = FakePriceResolverService();
   final settings = FakeSettingsRepository();
   final zones = FakeZoneRepository();
+  final deliveries = FakeDeliveryRepository();
+
+  /// Numbers the app tried to dial; [canDial] is what the dialler reports.
+  final List<String> dialled = [];
+  bool canDial = true;
   late final orders = FakeOrderRepository(
     prices: prices,
     carts: carts,
@@ -274,6 +294,20 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
         settingsRepositoryProvider.overrideWithValue(backend.settings),
         zoneRepositoryProvider.overrideWithValue(backend.zones),
         orderRepositoryProvider.overrideWithValue(backend.orders),
+        deliveryRepositoryProvider.overrideWithValue(backend.deliveries),
+        dialerProvider.overrideWithValue((phone) async {
+          backend.dialled.add(phone);
+          return backend.canDial;
+        }),
+        trackingMapBuilderProvider.overrideWithValue(
+          ({required destination, partner}) => Text(
+            partner == null
+                ? 'tracking map'
+                : 'tracking map, partner@'
+                      '${partner.lat.toStringAsFixed(2)},'
+                      '${partner.lng.toStringAsFixed(2)}',
+          ),
+        ),
         clockProvider.overrideWithValue(() => testNow),
         // A real map needs the Google Maps platform view; show where it is
         // centred instead.
