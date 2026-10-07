@@ -219,7 +219,27 @@ reference list):
     post-launch), invoice download, in-app support chat, address-search
     suggestions, and push-notification handling in the app (the server
     sends them; the app does not yet register a device token)
-- [ ] Phase 4 — Wholesaler App MVP
+- [ ] Phase 4 — Wholesaler App MVP (app id `com.themart.wholesaler`, Dart
+      package `the_mart_wholesaler`; see `Wholesaler App/README.md`)
+  - [x] The shopping app moved out of `Customer App/` into
+        `shared/theMart_buyer`, so both buyer apps run the same code with
+        their own `BuyerAppConfig`
+  - [x] Wholesaler onboarding: Business Details with a document upload,
+        Pending Approval (moves on by itself when approved; shows the
+        reason and allows resubmission when rejected)
+  - [x] Wholesale shopping: per-unit price, minimum order quantity, typed
+        quantity on the product page, minimums enforced in the cart, and a
+        business account screen. Checkout, orders, and tracking are the
+        shared ones
+  - [x] Each app turns away the other's accounts: one phone number has one
+        account type
+  - [ ] Phase 4 exit check: on a real phone, sign up as a wholesaler,
+        get approved, and place a bulk order against `the-mart-app-dev`
+  - Until the Admin panel exists (Phase 6), a wholesaler is approved by
+    setting `wholesaleApprovalStatus` to `approved` on their `users`
+    document in the Firebase console
+  - "Contact Support" appears only when `settings/support.phone` is set;
+    no support number has been provided yet
 - [ ] Phase 5 — Delivery Boy App MVP
 - [ ] Phase 6 — Admin Web Panel MVP
 - [ ] Phase 7 — Admin Mobile App
