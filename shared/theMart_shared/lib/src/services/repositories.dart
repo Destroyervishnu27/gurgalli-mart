@@ -31,6 +31,25 @@ class UserRepository extends FirestoreRepository<UserModel> {
         toMap: (user) => user.toMap(),
       );
 
+  /// Saves a wholesaler's business details for the admin to review. Set
+  /// [resubmitting] when sending them again after a rejection: it puts the
+  /// account back to pending, the one status change the rules allow.
+  Future<void> submitBusinessDetails(
+    String uid, {
+    required String businessName,
+    required String? gstin,
+    required String businessAddress,
+    required String businessDocUrl,
+    bool resubmitting = false,
+  }) => collection.doc(uid).update({
+    'businessName': businessName,
+    'gstin': gstin,
+    'businessAddress': businessAddress,
+    'businessDocUrl': businessDocUrl,
+    if (resubmitting)
+      'wholesaleApprovalStatus': WholesaleApprovalStatus.pending.name,
+  });
+
   Future<void> updateName(String uid, String name) =>
       collection.doc(uid).update({'name': name});
 
@@ -313,6 +332,17 @@ class SettingsRepository {
             .whereType<String>()
             .toList(),
       );
+
+  /// The number buyers can call for help, or null until the admin sets
+  /// one in `settings/support`.
+  Stream<String?> watchSupportPhone() => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('support')
+      .snapshots()
+      .map((snapshot) {
+        final phone = snapshot.data()?['phone'];
+        return phone is String && phone.trim().isNotEmpty ? phone.trim() : null;
+      });
 
   /// Checkout fees and slot hours; defaults apply until an admin sets them.
   Stream<CheckoutSettings> watchCheckout() => _firestore
