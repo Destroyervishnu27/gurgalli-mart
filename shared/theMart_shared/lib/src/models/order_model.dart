@@ -101,6 +101,33 @@ class OrderSlot {
   };
 }
 
+/// The buyer's rating of a delivered order.
+class OrderRating {
+  const OrderRating({required this.stars, this.comment = '', this.ratedAt});
+
+  /// Reads a stored rating, or returns null if the order is not rated.
+  static OrderRating? fromMap(Object? value) {
+    if (value is! Map) return null;
+    final map = toStringMap(value);
+    return OrderRating(
+      stars: toInt(map['stars']),
+      comment: map['comment'] as String? ?? '',
+      ratedAt: toDateTime(map['ratedAt']),
+    );
+  }
+
+  /// 1 to 5.
+  final int stars;
+  final String comment;
+  final DateTime? ratedAt;
+
+  Map<String, dynamic> toMap() => {
+    'stars': stars,
+    'comment': comment,
+    'ratedAt': toTimestamp(ratedAt),
+  };
+}
+
 class OrderModel {
   const OrderModel({
     required this.id,
@@ -120,6 +147,7 @@ class OrderModel {
     this.deliveryId,
     this.cancelReason,
     this.cancelMessage,
+    this.rating,
     required this.totals,
     this.createdAt,
   });
@@ -155,6 +183,7 @@ class OrderModel {
     deliveryId: map['deliveryId'] as String?,
     cancelReason: map['cancelReason'] as String?,
     cancelMessage: map['cancelMessage'] as String?,
+    rating: OrderRating.fromMap(map['rating']),
     totals: OrderTotals.fromMap(toStringMap(map['totals'])),
     createdAt: toDateTime(map['createdAt']),
   );
@@ -191,6 +220,9 @@ class OrderModel {
   /// "out-of-stock", "not-serviceable") and a sentence to show the buyer.
   final String? cancelReason;
   final String? cancelMessage;
+
+  /// Null until the buyer rates the delivered order.
+  final OrderRating? rating;
   final OrderTotals totals;
   final DateTime? createdAt;
 
@@ -216,6 +248,7 @@ class OrderModel {
     'deliveryId': deliveryId,
     'cancelReason': cancelReason,
     'cancelMessage': cancelMessage,
+    'rating': rating?.toMap(),
     'totals': totals.toMap(),
     'createdAt': toTimestamp(createdAt),
   };
