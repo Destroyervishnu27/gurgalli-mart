@@ -51,6 +51,23 @@ void main() {
       );
     });
 
+    test('drops a map plus code', () {
+      expect(
+        areaFromGeocoder(
+          street:
+              'WQ6P+XW7, Ganpati Nagar, Jaipur Nagar Nigam Area, Jaipur, '
+              'Rajasthan 302006, India',
+          city: 'Jaipur',
+          state: 'Rajasthan',
+          pincode: '302006',
+          country: 'India',
+        ),
+        'Ganpati Nagar, Jaipur Nagar Nigam Area',
+      );
+      // A house number with a plus sign in it is not a plus code.
+      expect(areaFromGeocoder(street: 'A+B Tower'), 'A+B Tower');
+    });
+
     test('is empty when the geocoder knows nothing', () {
       expect(areaFromGeocoder(), '');
       expect(areaFromGeocoder(street: '  ', city: 'Jaipur'), '');

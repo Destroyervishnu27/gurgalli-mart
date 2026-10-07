@@ -42,12 +42,20 @@ class LocationException implements Exception {
   final LocationFailure reason;
 }
 
+/// A Google Maps "plus code" such as `WQ6P+XW7`.
+final _plusCode = RegExp(
+  r'^[23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,3}$',
+  caseSensitive: false,
+);
+
 /// The street-and-locality part of a geocoded address.
 ///
 /// Android's geocoder puts the whole formatted address in `street`
 /// ("E-18, Chayadeep Colony, Mahesh Nagar, Jaipur, Rajasthan 302015, India").
 /// The city and pincode are stored separately, so they, the state, and the
-/// country are dropped here rather than shown twice.
+/// country are dropped here rather than shown twice. Where it has no house
+/// number it starts with a map code ("WQ6P+XW7"), which means nothing to a
+/// shopper or a delivery partner, so that goes too.
 String areaFromGeocoder({
   String? street,
   String? thoroughfare,
@@ -64,7 +72,7 @@ String areaFromGeocoder({
   final parts = <String>[];
   for (final raw in (street ?? '').split(',')) {
     final part = raw.trim();
-    if (part.isEmpty) continue;
+    if (part.isEmpty || _plusCode.hasMatch(part)) continue;
     if (same(part, city) || same(part, state) || same(part, country)) continue;
     if (present(pincode) && part.contains(pincode!.trim())) continue;
     if (!parts.any((kept) => kept.toLowerCase() == part.toLowerCase())) {
