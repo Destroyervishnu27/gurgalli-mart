@@ -3,6 +3,24 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../models/model_utils.dart';
 import 'firebase_config.dart';
 
+/// A sentence to show the partner when a [DeliveryService] request fails:
+/// the backend's own reason where it gave one, such as a wrong delivery
+/// code, and a general message for network and server faults.
+String deliveryErrorMessage(Object error) {
+  const explained = {
+    'invalid-argument',
+    'failed-precondition',
+    'not-found',
+    'resource-exhausted',
+  };
+  if (error is FirebaseFunctionsException &&
+      explained.contains(error.code) &&
+      (error.message ?? '').isNotEmpty) {
+    return error.message!;
+  }
+  return 'Something went wrong. Check your internet and try again.';
+}
+
 /// What a delivery partner's app asks the backend to do. Every step of a
 /// delivery, the duty toggle, and withdrawals go through Cloud Functions,
 /// so none of them can be faked by writing to Firestore.
