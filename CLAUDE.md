@@ -219,7 +219,7 @@ reference list):
     post-launch), invoice download, in-app support chat, address-search
     suggestions, and push-notification handling in the app (the server
     sends them; the app does not yet register a device token)
-- [ ] Phase 4 — Wholesaler App MVP (app id `com.themart.wholesaler`, Dart
+- [x] Phase 4 — Wholesaler App MVP (app id `com.themart.wholesaler`, Dart
       package `the_mart_wholesaler`; see `Wholesaler App/README.md`)
   - [x] The shopping app moved out of `Customer App/` into
         `shared/theMart_buyer`, so both buyer apps run the same code with
@@ -233,8 +233,14 @@ reference list):
         shared ones
   - [x] Each app turns away the other's accounts: one phone number has one
         account type
-  - [ ] Phase 4 exit check: on a real phone, sign up as a wholesaler,
-        get approved, and place a bulk order against `the-mart-app-dev`
+  - [x] Phase 4 exit check (2026-10-07): on the owner's Android phone,
+        against `the-mart-app-dev`, the owner signed up as a wholesaler and
+        sent business details with a document; the account was approved
+        from the server side and the app moved on by itself; a bulk order
+        (10 and 12 units, minimums enforced, wholesale prices) was placed
+        with Cash on Delivery and confirmed by `onOrderCreate`. Not tried
+        on the device: rejection and resubmission, and one app turning
+        away the other's account (both are covered by automated tests)
   - Until the Admin panel exists (Phase 6), a wholesaler is approved by
     setting `wholesaleApprovalStatus` to `approved` on their `users`
     document in the Firebase console
