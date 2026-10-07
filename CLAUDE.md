@@ -28,7 +28,8 @@ the-mart/
 │   ├── firebase.json
 │   └── functions/             Cloud Functions (Node.js/TypeScript)
 ├── shared/
-│   └── theMart_shared/        Shared Dart package: models, Firebase services, theme, widgets
+│   ├── theMart_shared/        Shared Dart package: models, Firebase services, theme, widgets
+│   └── theMart_buyer/         The shopping app itself, shared by the Customer and Wholesaler apps
 ├── Admin App/
 │   ├── Mobile app/            Flutter app — Android + iOS (Admin)
 │   └── Web/                   Flutter web build of the Admin panel
@@ -37,7 +38,12 @@ the-mart/
 └── Wholesaler App/            Flutter app — Android + iOS (wholesale/bulk buyers only, separate from Customer App)
 ```
 
-Five Flutter apps, one shared Dart package, one Firebase backend. The
+Five Flutter apps, two shared Dart packages, one Firebase backend.
+`theMart_shared` is used by every app. `theMart_buyer` holds every screen
+of the shopping app; the Customer App and Wholesaler App folders are thin
+shells that run it with their own `BuyerAppConfig` (account type and
+wording), so buyer screens are written once. Change buyer behaviour in
+`shared/theMart_buyer`, never by copying code into an app folder. The
 Customer App and the Wholesaler App are **separate, independently installable
 apps** — not a mode switch inside one app. Never build a Customer/Wholesaler
 toggle; that was an earlier design that was deliberately replaced.

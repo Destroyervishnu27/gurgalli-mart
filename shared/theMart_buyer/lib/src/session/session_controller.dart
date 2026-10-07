@@ -12,8 +12,8 @@ enum SessionStatus {
   failed,
   signedOut,
 
-  /// Signed in with a number that belongs to a wholesaler account. This app
-  /// is retail-only, so that account must use the Wholesaler app.
+  /// Signed in with a number whose account belongs to the other app (a
+  /// wholesaler in the Customer App, or a customer in the Wholesaler App).
   wrongAccountType,
 
   /// Signed in, but with no delivery address inside an active zone yet.
@@ -30,11 +30,15 @@ class SessionController extends ChangeNotifier {
     required this._auth,
     required this._users,
     required this._serviceability,
+    required this._accountType,
   });
 
   final AuthService _auth;
   final UserRepository _users;
   final ServiceabilityService _serviceability;
+
+  /// The only account type this app serves.
+  final AccountType _accountType;
 
   StreamSubscription<User?>? _authSubscription;
   int _loadGeneration = 0;
@@ -157,19 +161,19 @@ class SessionController extends ChangeNotifier {
       if (superseded()) return;
 
       if (profile == null) {
-        // First sign-in from this app: the account is a retail customer,
-        // and stays one.
+        // First sign-in from this app: the account takes this app's type,
+        // and keeps it.
         profile = UserModel(
           uid: firebaseUser.uid,
           phone: firebaseUser.phoneNumber ?? '',
-          accountType: AccountType.customer,
+          accountType: _accountType,
         );
         await _users.set(profile.uid, profile);
         if (superseded()) return;
       }
       _user = profile;
 
-      if (profile.accountType != AccountType.customer) {
+      if (profile.accountType != _accountType) {
         _setStatus(SessionStatus.wrongAccountType);
         return;
       }

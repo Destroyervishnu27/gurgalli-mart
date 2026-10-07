@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
-import 'package:the_mart_customer/location/location_service.dart';
+import 'package:theMart_buyer/src/location/location_service.dart';
 
 import 'fakes.dart';
 

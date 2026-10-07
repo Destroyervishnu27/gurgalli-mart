@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
-import 'package:the_mart_customer/app.dart';
-import 'package:the_mart_customer/location/location_service.dart';
-import 'package:the_mart_customer/orders/order_providers.dart';
-import 'package:the_mart_customer/providers.dart';
+import 'package:theMart_buyer/src/app.dart';
+import 'package:theMart_buyer/src/buyer_config.dart';
+import 'package:theMart_buyer/src/location/location_service.dart';
+import 'package:theMart_buyer/src/orders/order_providers.dart';
+import 'package:theMart_buyer/src/providers.dart';
 
 import 'catalogue_fakes.dart';
 import 'checkout_fakes.dart';
@@ -228,6 +229,9 @@ class TestBackend {
     : auth = FakeAuthService(signedInAs: signedInAs);
 
   final FakeAuthService auth;
+
+  /// Which app is under test; the Customer App unless a test says otherwise.
+  BuyerAppConfig config = BuyerAppConfig.customer;
   final users = FakeUserRepository();
   final serviceability = FakeServiceabilityService();
   final launchInterest = FakeLaunchInterestRepository();
@@ -281,6 +285,7 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        buyerConfigProvider.overrideWithValue(backend.config),
         authServiceProvider.overrideWithValue(backend.auth),
         userRepositoryProvider.overrideWithValue(backend.users),
         serviceabilityServiceProvider.overrideWithValue(backend.serviceability),
@@ -321,7 +326,7 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
           ),
         ),
       ],
-      child: const CustomerApp(),
+      child: const BuyerApp(),
     ),
   );
   await settle(tester);

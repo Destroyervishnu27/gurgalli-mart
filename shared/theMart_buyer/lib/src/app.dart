@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
+import 'buyer_config.dart';
 import 'providers.dart';
 
-/// The Mart's retail customer app. There is no account-type choice and no
-/// wholesale pricing anywhere in it.
-class CustomerApp extends ConsumerWidget {
-  const CustomerApp({super.key});
+/// The whole shopping app. Which app it is, Customer or Wholesaler, comes
+/// from [buyerConfigProvider]; there is no switch between them at run time.
+class BuyerApp extends ConsumerWidget {
+  const BuyerApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'The Mart',
+      title: ref.watch(buyerConfigProvider).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),

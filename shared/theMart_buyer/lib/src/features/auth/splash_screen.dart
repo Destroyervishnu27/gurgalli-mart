@@ -4,6 +4,7 @@ import 'package:theMart_shared/the_mart_shared.dart';
 
 import '../../widgets/dark_status_bar.dart';
 
+import '../../buyer_config.dart';
 import '../../providers.dart';
 import '../../session/session_controller.dart';
 import '../../widgets/brand_logo.dart';
@@ -37,7 +38,7 @@ class SplashScreen extends ConsumerWidget {
                       Text('THE MART', style: textTheme.headlineMedium),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Groceries & daily essentials, delivered fast',
+                        ref.watch(buyerConfigProvider).tagline,
                         textAlign: TextAlign.center,
                         style: textTheme.bodyMedium?.copyWith(
                           color: AppColors.textSecondary,

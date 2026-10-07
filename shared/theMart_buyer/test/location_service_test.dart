@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:the_mart_customer/location/location_service.dart';
+import 'package:theMart_buyer/src/location/location_service.dart';
 
 void main() {
   group('areaFromGeocoder', () {
