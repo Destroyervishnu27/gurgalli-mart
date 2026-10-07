@@ -309,6 +309,24 @@ void main() {
       expect(backend.partnerLocations, [const GeoPoint(26.895, 75.788)]);
     });
 
+    testWidgets('a partner standing still is shown to the buyer at once', (
+      tester,
+    ) async {
+      final backend = _onDuty();
+      await pumpApp(tester, backend);
+      backend.offer();
+      await settle(tester);
+      expect(backend.deliveries.single.currentLocation, isNull);
+
+      // No new position arrives: the partner has not moved.
+      await tapVisible(tester, find.textContaining('Accept'));
+
+      expect(
+        backend.deliveries.single.currentLocation,
+        const GeoPoint(26.881, 75.786),
+      );
+    });
+
     testWidgets('an unanswered offer is not shared with the buyer', (
       tester,
     ) async {

@@ -30,6 +30,9 @@ class LocationReporter {
 
   StreamSubscription<GeoPoint>? _positions;
 
+  /// The delivery whose document already has a position from this app.
+  String? _sharedDeliveryId;
+
   /// The partner's latest known position, for the maps in the app.
   final ValueNotifier<GeoPoint?> position = ValueNotifier(null);
 
@@ -55,6 +58,24 @@ class LocationReporter {
       _positions?.cancel();
       _positions = null;
     }
+    _shareWithNewDelivery();
+  }
+
+  /// A new position only comes when the partner moves, so a delivery that
+  /// has just started is given the last known one straight away. Otherwise
+  /// the buyer's map would show nothing until the partner set off.
+  void _shareWithNewDelivery() {
+    final delivering = _delivering;
+    if (delivering == null) {
+      _sharedDeliveryId = null;
+      return;
+    }
+    final known = position.value ?? _session.partner?.currentLocation;
+    if (delivering.id == _sharedDeliveryId || known == null) return;
+    _sharedDeliveryId = delivering.id;
+    _deliveries.updateLocation(delivering.id, known).catchError((Object error) {
+      debugPrint('Location report failed: $error');
+    });
   }
 
   /// Records a position found another way, such as when going on duty.
@@ -68,6 +89,7 @@ class LocationReporter {
       await _partners.updateLocation(partner.id, point);
       final delivering = _delivering;
       if (delivering != null) {
+        _sharedDeliveryId = delivering.id;
         await _deliveries.updateLocation(delivering.id, point);
       }
     } catch (error) {
