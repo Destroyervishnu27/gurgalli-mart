@@ -9,6 +9,7 @@ import {
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 
+import {offerOrder} from "./lib/delivery";
 import {
   db,
   getActiveZones,
@@ -17,13 +18,7 @@ import {
   pricingRef,
   productRef,
 } from "./lib/firestore";
-import {
-  findServingZone,
-  haversineKm,
-  isValidCoordinate,
-  Zone,
-} from "./lib/geo";
-import {notify} from "./lib/notify";
+import {findServingZone, isValidCoordinate, Zone} from "./lib/geo";
 import {parsePricing, resolvePrice, round2} from "./lib/pricing";
 
 const MAX_ORDER_LINES = 50;
@@ -166,13 +161,12 @@ async function getCheckoutFees(): Promise<{
 /**
  * Validates and prices the order on the server, reserves stock, records the
  * payment, empties the buyer's cart, and marks the order confirmed. Returns
- * the zone a home-delivery order is delivered from, so a partner can be
- * assigned; null for a pickup order.
+ * whether it is a home delivery, which needs a delivery partner.
  */
 async function confirmOrder(
   orderRef: DocumentReference,
   order: DocumentData,
-): Promise<Zone | null> {
+): Promise<boolean> {
   const userId: unknown = order.userId;
   const buyer = isDocId(userId) ? await getBuyer(userId) : null;
   if (!isDocId(userId) || !buyer) {
@@ -318,6 +312,8 @@ async function confirmOrder(
       storeId: zone.storeId,
       paymentMethod: "cod",
       paymentId: paymentRef.id,
+      // A home delivery waits here until a partner is offered it.
+      awaitingPartner: homeDelivery,
       couponCode: coupon ? String(coupon.get("code")) : null,
       totals: {
         itemTotal,
@@ -342,72 +338,7 @@ async function confirmOrder(
     });
   });
 
-  return homeDelivery ? zone : null;
-}
-
-/**
- * Offers the order to the approved, online delivery partner nearest the
- * store. If nobody is online the order stays unassigned for an admin to
- * assign by hand.
- */
-async function assignDeliveryPartner(
-  orderRef: DocumentReference,
-  userId: string,
-  zone: Zone,
-): Promise<void> {
-  const partners = await db
-    .collection("deliveryPartners")
-    .where("kycStatus", "==", "approved")
-    .where("isOnline", "==", true)
-    .get();
-
-  let nearest: {ref: DocumentReference; data: DocumentData; km: number} | null =
-    null;
-  for (const partner of partners.docs) {
-    const location = partner.get("currentLocation");
-    if (!isValidCoordinate(location?.latitude, location?.longitude)) continue;
-    const km = haversineKm(
-      location.latitude,
-      location.longitude,
-      zone.centerLat,
-      zone.centerLng,
-    );
-    if (nearest === null || km < nearest.km) {
-      nearest = {ref: partner.ref, data: partner.data(), km};
-    }
-  }
-  if (nearest === null) {
-    logger.warn("No delivery partner online", {order: orderRef.id});
-    return;
-  }
-
-  const deliveryRef = db.collection("deliveries").doc();
-  const batch = db.batch();
-  batch.set(deliveryRef, {
-    orderId: orderRef.id,
-    partnerId: nearest.ref.id,
-    userId,
-    partnerName: nearest.data.name ?? "",
-    partnerPhone: nearest.data.phone ?? "",
-    status: "assigned",
-    deliveredAt: null,
-    createdAt: FieldValue.serverTimestamp(),
-  });
-  batch.update(orderRef, {
-    deliveryPartnerId: nearest.ref.id,
-    deliveryId: deliveryRef.id,
-  });
-  await batch.commit();
-
-  await notify(nearest.ref, {
-    title: "New delivery request",
-    body: "Open the app to accept this order.",
-    data: {
-      type: "deliveryRequest",
-      orderId: orderRef.id,
-      deliveryId: deliveryRef.id,
-    },
-  });
+  return homeDelivery;
 }
 
 /**
@@ -419,8 +350,9 @@ async function assignDeliveryPartner(
  * account type, enforces minimum quantities, reserves stock, writes the
  * totals (less any valid coupon) and a Cash on Delivery payment record,
  * empties the cart, and then
- * offers a home delivery to the nearest online partner. An order that fails
- * any check is cancelled with a reason.
+ * offers a home delivery to the nearest free partner. If nobody is on duty
+ * the order waits and is offered as soon as a partner becomes free. An
+ * order that fails any check is cancelled with a reason.
  */
 export const onOrderCreate = onDocumentCreated(
   "orders/{orderId}",
@@ -430,22 +362,27 @@ export const onOrderCreate = onDocumentCreated(
     const order = snapshot.data();
     if (order.status !== "placed") return;
 
-    let deliveryZone: Zone | null;
+    let homeDelivery: boolean;
     try {
-      deliveryZone = await confirmOrder(snapshot.ref, order);
+      homeDelivery = await confirmOrder(snapshot.ref, order);
     } catch (error) {
       if (!(error instanceof OrderRejection)) throw error;
       logger.info("Order rejected", {order: snapshot.id, code: error.code});
-      await snapshot.ref.update({
-        status: "cancelled",
-        cancelReason: error.code,
-        cancelMessage: error.message,
+      const rejection = error;
+      // In a transaction so that an order deleted in the meantime is left
+      // alone rather than failing the function.
+      await db.runTransaction(async (transaction) => {
+        const current = await transaction.get(snapshot.ref);
+        if (!current.exists) return;
+        transaction.update(snapshot.ref, {
+          status: "cancelled",
+          cancelReason: rejection.code,
+          cancelMessage: rejection.message,
+        });
       });
       return;
     }
 
-    if (deliveryZone) {
-      await assignDeliveryPartner(snapshot.ref, order.userId, deliveryZone);
-    }
+    if (homeDelivery) await offerOrder(snapshot.ref);
   },
 );

@@ -199,30 +199,45 @@ service cloud.firestore {
     }
 
     // ---- delivery partners: deliveryPartners/{uid} -------------------------
-    // A partner registers as "pending" and can never change their own KYC
-    // status.
+    // A partner registers as "pending" and off duty, and can never approve
+    // their own KYC. Going on or off duty is done by the setPartnerOnline
+    // function, and the earnings fields are written only by functions.
     function validNewPartner() {
       let data = request.resource.data;
       return data.keys().hasOnly(['name', 'phone', 'kycStatus', 'vehicleType',
-               'currentLocation', 'isOnline', 'kycDocs', 'fcmTokens'])
+               'vehicleNumber', 'kycDocs', 'bank', 'isOnline', 'currentLocation',
+               'fcmTokens'])
         && data.phone == request.auth.token.phone_number
-        && data.kycStatus == 'pending';
+        && data.kycStatus == 'pending'
+        && data.get('isOnline', false) == false;
+    }
+
+    // A partner may always report their location and device tokens. Their
+    // KYC details can be changed only until an admin approves them; after a
+    // rejection, sending them again puts the application back to "pending".
+    function validOwnPartnerUpdate() {
+      let always = ['currentLocation', 'fcmTokens'];
+      let kyc = always.concat(['name', 'vehicleType', 'vehicleNumber', 'kycDocs',
+                               'bank']);
+      return changesOnly(always)
+        || (resource.data.kycStatus != 'approved' && changesOnly(kyc))
+        || (resource.data.kycStatus == 'rejected'
+            && request.resource.data.kycStatus == 'pending'
+            && changesOnly(kyc.concat(['kycStatus'])));
     }
 
     match /deliveryPartners/{partnerId} {
       allow read: if isOwner(partnerId) || isAdmin();
       allow create: if isOwner(partnerId) && validNewPartner();
-      allow update: if isAdmin()
-        || (isOwner(partnerId)
-            && changesOnly(['name', 'vehicleType', 'currentLocation', 'isOnline',
-                            'kycDocs', 'fcmTokens']));
+      allow update: if isAdmin() || (isOwner(partnerId) && validOwnPartnerUpdate());
       allow delete: if false;
     }
 
     // ---- deliveries ------------------------------------------------------
-    // The assigned partner can move a delivery forward and report their
-    // location. Marking it delivered needs the buyer's handover code, which
-    // is checked by a Cloud Function, so "delivered" cannot be set from here.
+    // Created and moved forward only by Cloud Functions (accepting, picking
+    // up, and delivering go through updateDeliveryStatus, which checks the
+    // buyer's handover code). The assigned partner may only report where
+    // they are.
     match /deliveries/{deliveryId} {
       allow read: if isAdmin()
         || (signedIn() && resource.data.partnerId == request.auth.uid)
@@ -231,9 +246,17 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn()
             && resource.data.partnerId == request.auth.uid
-            && changesOnly(['status', 'currentLocation'])
-            && request.resource.data.status in ['assigned', 'accepted', 'pickedUp']);
+            && changesOnly(['currentLocation']));
       allow delete: if false;
+    }
+
+    // ---- withdrawals: a partner's payout requests ---------------------------
+    // Created by the requestWithdrawal function; an admin marks them paid.
+    match /withdrawals/{withdrawalId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.partnerId == request.auth.uid);
+      allow create, delete: if false;
+      allow update: if isAdmin();
     }
   }
 }

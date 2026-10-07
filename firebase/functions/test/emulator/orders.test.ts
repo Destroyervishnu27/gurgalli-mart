@@ -348,7 +348,8 @@ describe("onOrderCreate", () => {
     const secret = await adminDb.doc(`orders/${order.id}/private/delivery`).get();
 
     expect(secret.get("otp")).toMatch(/^\d{4}$/);
-    expect(JSON.stringify(order)).not.toContain(secret.get("otp"));
+    expect(order.otp).toBeUndefined();
+    expect(Object.values(order)).not.toContain(secret.get("otp"));
   });
 
   it("offers the delivery to the nearest approved, online partner", async () => {

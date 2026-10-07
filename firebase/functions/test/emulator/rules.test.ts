@@ -528,34 +528,130 @@ describe("delivery partners and deliveries", () => {
     );
   });
 
-  it("lets a partner go online and report location, but not approve their own KYC", async () => {
+  it("registers a partner off duty", async () => {
+    await assertFails(
+      setDoc(doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1"), {
+        ...profile,
+        isOnline: true,
+      }),
+    );
+    await assertFails(
+      setDoc(doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1"), {
+        ...profile,
+        balance: 5000,
+      }),
+    );
+    await assertSucceeds(
+      setDoc(doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1"), {
+        ...profile,
+        isOnline: false,
+        vehicleNumber: "RJ14 AB 1234",
+        kycDocs: {idProofUrl: "https://example.com/id.png"},
+        bank: {accountHolder: "Ravi", accountNumber: "123", ifsc: "SBIN0001234"},
+      }),
+    );
+  });
+
+  it("lets a partner send KYC details, but not approve them or go on duty", async () => {
     await arrange((db) => setDoc(doc(db, "deliveryPartners/partner1"), profile));
     const own = doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1");
 
-    await assertSucceeds(updateDoc(own, {isOnline: true, vehicleType: "scooter"}));
+    await assertSucceeds(
+      updateDoc(own, {
+        name: "Ravi Kumar",
+        vehicleType: "scooter",
+        kycDocs: {idProofUrl: "https://example.com/id.png"},
+        bank: {accountHolder: "Ravi", accountNumber: "123", ifsc: "SBIN0001234"},
+      }),
+    );
     await assertFails(updateDoc(own, {kycStatus: "approved"}));
+    await assertFails(updateDoc(own, {isOnline: true}));
     await assertFails(getDoc(doc(asUser("alice"), "deliveryPartners/partner1")));
     await assertSucceeds(
       updateDoc(doc(asAdmin(), "deliveryPartners/partner1"), {kycStatus: "approved"}),
     );
   });
 
-  it("lets the assigned partner progress a delivery, but never mark it delivered", async () => {
+  it("freezes an approved partner's details, leaving location and device tokens", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "deliveryPartners/partner1"), {
+        ...profile,
+        kycStatus: "approved",
+        balance: 100,
+        cashInHand: 0,
+      }),
+    );
+    const own = doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1");
+
+    await assertSucceeds(updateDoc(own, {currentLocation: {lat: 26.9, lng: 75.8}}));
+    await assertSucceeds(updateDoc(own, {fcmTokens: ["token-1"]}));
+    await assertFails(updateDoc(own, {bank: {accountNumber: "999"}}));
+    await assertFails(updateDoc(own, {name: "Someone Else"}));
+    await assertFails(updateDoc(own, {isOnline: true}));
+    await assertFails(updateDoc(own, {balance: 5000}));
+    await assertFails(updateDoc(own, {cashInHand: -1, fcmTokens: ["token-2"]}));
+    await assertFails(updateDoc(own, {activeDeliveryId: "d9"}));
+  });
+
+  it("lets a rejected partner send their details again, which returns them to pending", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "deliveryPartners/partner1"), {...profile, kycStatus: "rejected"}),
+    );
+    const own = doc(asUser("partner1", partnerPhone), "deliveryPartners/partner1");
+
+    await assertFails(updateDoc(own, {kycStatus: "approved"}));
+    await assertSucceeds(
+      updateDoc(own, {
+        kycStatus: "pending",
+        kycDocs: {idProofUrl: "https://example.com/id2.png"},
+      }),
+    );
+    await assertFails(updateDoc(own, {kycStatus: "rejected"}));
+  });
+
+  it("lets the assigned partner report their location, and nothing else", async () => {
     await arrange((db) =>
       setDoc(doc(db, "deliveries/d1"), {
         orderId: "o1",
         partnerId: "partner1",
         userId: "alice",
         status: "assigned",
+        earning: 35,
       }),
     );
     const own = doc(asUser("partner1", partnerPhone), "deliveries/d1");
 
-    await assertSucceeds(updateDoc(own, {status: "accepted"}));
-    await assertSucceeds(updateDoc(own, {status: "pickedUp"}));
+    await assertSucceeds(updateDoc(own, {currentLocation: {lat: 26.9, lng: 75.8}}));
+    await assertFails(updateDoc(own, {status: "accepted"}));
     await assertFails(updateDoc(own, {status: "delivered"}));
+    await assertFails(updateDoc(own, {earning: 3500}));
     await assertFails(updateDoc(own, {partnerId: "partner2"}));
     await assertFails(updateDoc(own, {orderId: "o2"}));
+    await assertFails(
+      setDoc(doc(asUser("partner1", partnerPhone), "deliveries/d2"), {
+        orderId: "o1",
+        partnerId: "partner1",
+        status: "assigned",
+      }),
+    );
+  });
+
+  it("shows a payout request to its partner and admins, who alone can settle it", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "withdrawals/w1"), {partnerId: "partner1", amount: 300, status: "requested"}),
+    );
+
+    await assertSucceeds(getDoc(doc(asUser("partner1"), "withdrawals/w1")));
+    await assertFails(getDoc(doc(asUser("partner2"), "withdrawals/w1")));
+    await assertFails(updateDoc(doc(asUser("partner1"), "withdrawals/w1"), {status: "paid"}));
+    await assertFails(
+      setDoc(doc(asUser("partner1"), "withdrawals/w2"), {
+        partnerId: "partner1",
+        amount: 99999,
+        status: "requested",
+      }),
+    );
+    await assertSucceeds(updateDoc(doc(asAdmin(), "withdrawals/w1"), {status: "paid"}));
   });
 
   it("shows a delivery to its partner and buyer only", async () => {
