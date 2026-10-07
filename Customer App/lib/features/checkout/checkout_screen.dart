@@ -158,6 +158,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           heading('Bill Details'),
           BillSummary(
             itemTotal: bill.itemTotal,
+            discount: bill.discount,
+            couponCode: choice.coupon?.code,
             deliveryFee: bill.deliveryFee,
             handlingFee: bill.handlingFee,
             toPay: bill.toPay,

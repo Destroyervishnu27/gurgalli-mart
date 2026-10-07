@@ -100,6 +100,8 @@ class _Confirmation extends ConsumerWidget {
         const SizedBox(height: AppSpacing.sm),
         BillSummary(
           itemTotal: totals.itemTotal,
+          discount: totals.discount,
+          couponCode: order.couponCode,
           deliveryFee: totals.deliveryFee,
           handlingFee: totals.handlingFee,
           toPay: totals.grandTotal,

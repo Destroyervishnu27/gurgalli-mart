@@ -18,8 +18,53 @@ const pickupZone = ZoneModel(
   radiusKm: 5,
 );
 
+/// Two usable coupons, one that has expired, and one switched off.
+final testCoupons = <CouponModel>[
+  const CouponModel(
+    id: 'welcome50',
+    code: 'WELCOME50',
+    description: '₹50 off orders above ₹300',
+    type: DiscountType.fixed,
+    value: 50,
+    minOrderValue: 300,
+  ),
+  const CouponModel(
+    id: 'save10',
+    code: 'SAVE10',
+    description: '10% off your order',
+    type: DiscountType.percent,
+    value: 10,
+  ),
+  CouponModel(
+    id: 'old',
+    code: 'DIWALI25',
+    description: 'Last year\'s offer',
+    type: DiscountType.fixed,
+    value: 25,
+    validTo: DateTime(2025, 11, 1),
+  ),
+  const CouponModel(
+    id: 'off',
+    code: 'STAFF',
+    type: DiscountType.percent,
+    value: 50,
+    active: false,
+  ),
+];
+
+class FakeCouponRepository extends Fake implements CouponRepository {
+  List<CouponModel> coupons = testCoupons;
+
+  @override
+  Stream<List<CouponModel>> watchAll() => Stream.value(coupons);
+}
+
 class FakeSettingsRepository extends Fake implements SettingsRepository {
   CheckoutSettings settings = const CheckoutSettings(deliveryFee: 20);
+  List<String> trending = const ['Atta', 'Rice'];
+
+  @override
+  Stream<List<String>> watchTrendingSearches() => Stream.value(trending);
 
   @override
   Stream<CheckoutSettings> watchCheckout() => Stream.value(settings);
@@ -48,6 +93,7 @@ class PlacedOrder {
     required this.address,
     required this.pickupZoneId,
     required this.slot,
+    required this.couponCode,
   });
 
   final String userId;
@@ -56,6 +102,7 @@ class PlacedOrder {
   final AddressModel? address;
   final String? pickupZoneId;
   final OrderSlot? slot;
+  final String? couponCode;
 }
 
 /// Orders in memory, with a stand-in for the `onOrderCreate` Cloud
@@ -66,11 +113,13 @@ class FakeOrderRepository extends Fake implements OrderRepository {
     required this.prices,
     required this.carts,
     required this.settings,
+    required this.coupons,
   });
 
   final FakePriceResolverService prices;
   final FakeCartRepository carts;
   final FakeSettingsRepository settings;
+  final FakeCouponRepository coupons;
 
   final List<PlacedOrder> placed = [];
   final Map<String, OrderModel> orders = {};
@@ -159,6 +208,7 @@ class FakeOrderRepository extends Fake implements OrderRepository {
     AddressModel? address,
     String? pickupZoneId,
     OrderSlot? slot,
+    String? couponCode,
   }) async {
     final error = placeError;
     if (error != null) throw error;
@@ -169,6 +219,7 @@ class FakeOrderRepository extends Fake implements OrderRepository {
       address: address,
       pickupZoneId: pickupZoneId,
       slot: slot,
+      couponCode: couponCode,
     );
     placed.add(request);
     final id = 'order-abc12${placed.length}';
@@ -214,6 +265,7 @@ class FakeOrderRepository extends Fake implements OrderRepository {
         address: request.address,
         pickupZoneId: request.pickupZoneId,
         slot: request.slot,
+        couponCode: request.couponCode,
       ),
     );
   }
@@ -228,6 +280,7 @@ class FakeOrderRepository extends Fake implements OrderRepository {
     AddressModel? address,
     String? pickupZoneId,
     OrderSlot? slot,
+    String? couponCode,
     OrderStatus status = OrderStatus.confirmed,
     String? deliveryId,
   }) {
@@ -248,6 +301,10 @@ class FakeOrderRepository extends Fake implements OrderRepository {
     );
     final deliveryFee = homeDelivery ? settings.settings.deliveryFee : 0.0;
     final handlingFee = settings.settings.handlingFee;
+    final coupon = coupons.coupons
+        .where((candidate) => candidate.code == couponCode)
+        .firstOrNull;
+    final discount = coupon?.previewDiscount(itemTotal) ?? 0.0;
     return OrderModel(
       id: id,
       userId: userId,
@@ -259,12 +316,14 @@ class FakeOrderRepository extends Fake implements OrderRepository {
       pickupZoneId: pickupZoneId,
       slot: slot,
       paymentMethod: PaymentMethod.cod,
+      couponCode: coupon?.code,
       deliveryId: deliveryId,
       totals: OrderTotals(
         itemTotal: itemTotal,
         deliveryFee: deliveryFee,
         handlingFee: handlingFee,
-        grandTotal: itemTotal + deliveryFee + handlingFee,
+        discount: discount,
+        grandTotal: itemTotal - discount + deliveryFee + handlingFee,
       ),
       createdAt: testNow,
     );

@@ -15,8 +15,10 @@ import 'features/checkout/order_confirmed_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/location/out_of_service_screen.dart';
 import 'features/location/set_location_screen.dart';
+import 'features/offers/offers_screen.dart';
 import 'features/orders/order_detail_screen.dart';
 import 'features/orders/orders_screen.dart';
+import 'features/search/search_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'location/location_service.dart';
 import 'session/session_controller.dart';
@@ -39,6 +41,8 @@ abstract final class Routes {
   static const deals = '/products/deals';
   static const fulfilment = '/checkout/fulfilment';
   static const checkout = '/checkout';
+  static const search = '/search';
+  static const offers = '/offers';
 
   static String orderConfirmed(String orderId) => '/order-confirmed/$orderId';
 
@@ -67,7 +71,9 @@ bool _isShoppingRoute(String location) =>
     location.startsWith('/product') ||
     location.startsWith('/checkout') ||
     location.startsWith('/order-confirmed') ||
-    location.startsWith('/order/');
+    location.startsWith('/order/') ||
+    location == Routes.search ||
+    location == Routes.offers;
 
 /// Where each session state is allowed to be, and where it is sent if it is
 /// somewhere else. This is the onboarding flow from the Requirements doc
@@ -206,6 +212,14 @@ GoRouter buildRouter(SessionController session) => GoRouter(
       path: '/order/:orderId',
       builder: (context, state) =>
           OrderDetailScreen(orderId: state.pathParameters['orderId']!),
+    ),
+    GoRoute(
+      path: Routes.search,
+      builder: (context, state) => const SearchScreen(),
+    ),
+    GoRoute(
+      path: Routes.offers,
+      builder: (context, state) => const OffersScreen(),
     ),
     GoRoute(
       path: '/product/:productId',

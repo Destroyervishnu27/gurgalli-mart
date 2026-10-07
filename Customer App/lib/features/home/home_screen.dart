@@ -74,6 +74,22 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              0,
+            ),
+            child: TextField(
+              readOnly: true,
+              onTap: () => context.push(Routes.search),
+              decoration: const InputDecoration(
+                hintText: 'Search for atta, milk, fruits...',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+          ),
           const _Banners(),
           SectionHeader(
             title: 'Shop by Category',

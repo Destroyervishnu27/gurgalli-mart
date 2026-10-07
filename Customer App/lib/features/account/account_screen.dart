@@ -158,6 +158,13 @@ class AccountScreen extends ConsumerWidget {
               ),
               const Divider(height: 1),
               ListTile(
+                leading: const Icon(Icons.local_offer_outlined),
+                title: const Text('Offers & coupons'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.offers),
+              ),
+              const Divider(height: 1),
+              ListTile(
                 leading: const Icon(Icons.receipt_long_outlined),
                 title: const Text('My orders'),
                 trailing: const Icon(Icons.chevron_right),

@@ -239,6 +239,7 @@ class TestBackend {
   final prices = FakePriceResolverService();
   final settings = FakeSettingsRepository();
   final zones = FakeZoneRepository();
+  final coupons = FakeCouponRepository();
   final deliveries = FakeDeliveryRepository();
 
   /// Numbers the app tried to dial; [canDial] is what the dialler reports.
@@ -248,6 +249,7 @@ class TestBackend {
     prices: prices,
     carts: carts,
     settings: settings,
+    coupons: coupons,
   );
 
   /// Puts a customer with the given saved addresses in the user store and
@@ -294,6 +296,7 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
         settingsRepositoryProvider.overrideWithValue(backend.settings),
         zoneRepositoryProvider.overrideWithValue(backend.zones),
         orderRepositoryProvider.overrideWithValue(backend.orders),
+        couponRepositoryProvider.overrideWithValue(backend.coupons),
         deliveryRepositoryProvider.overrideWithValue(backend.deliveries),
         dialerProvider.overrideWithValue((phone) async {
           backend.dialled.add(phone);

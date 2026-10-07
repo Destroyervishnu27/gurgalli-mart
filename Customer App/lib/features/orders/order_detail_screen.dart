@@ -168,6 +168,8 @@ class _OrderDetails extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         BillSummary(
           itemTotal: totals.itemTotal,
+          discount: totals.discount,
+          couponCode: order.couponCode,
           deliveryFee: totals.deliveryFee,
           handlingFee: totals.handlingFee,
           toPay: totals.grandTotal,

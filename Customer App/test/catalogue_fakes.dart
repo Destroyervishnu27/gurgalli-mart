@@ -108,6 +108,9 @@ class FakeCategoryRepository extends Fake implements CategoryRepository {
 }
 
 class FakeProductRepository extends Fake implements ProductRepository {
+  /// When set, searching fails with it.
+  Object? searchError;
+
   List<ProductModel> products = const [
     attaProduct,
     maidaProduct,
@@ -122,6 +125,25 @@ class FakeProductRepository extends Fake implements ProductRepository {
         for (final product in products)
           if (product.subCategory == subCategoryId) product,
       ]);
+
+  /// Matches the way the real search does: every typed word must be the
+  /// start of some word in the product's name.
+  @override
+  Future<List<ProductModel>> search(String query, {int limit = 60}) async {
+    final error = searchError;
+    if (error != null) throw error;
+    final typed = searchWords(query);
+    if (typed.isEmpty) return const [];
+    return [
+      for (final product in products)
+        if (typed.every(
+          (word) =>
+              searchWords(product.name)
+                  .any((nameWord) => nameWord.startsWith(word)),
+        ))
+          product,
+    ];
+  }
 
   @override
   Stream<List<ProductModel>> watchFeatured() => Stream.value([
