@@ -143,6 +143,7 @@ class OrderModel {
     this.storeId,
     this.paymentMethod,
     this.paymentId,
+    this.couponCode,
     this.deliveryPartnerId,
     this.deliveryId,
     this.cancelReason,
@@ -179,6 +180,7 @@ class OrderModel {
     storeId: map['storeId'] as String?,
     paymentMethod: enumByNameOrNull(PaymentMethod.values, map['paymentMethod']),
     paymentId: map['paymentId'] as String?,
+    couponCode: map['couponCode'] as String?,
     deliveryPartnerId: map['deliveryPartnerId'] as String?,
     deliveryId: map['deliveryId'] as String?,
     cancelReason: map['cancelReason'] as String?,
@@ -212,6 +214,10 @@ class OrderModel {
   final PaymentMethod? paymentMethod;
   final String? paymentId;
 
+  /// The coupon the server applied, if any; its saving is in
+  /// `totals.discount`.
+  final String? couponCode;
+
   /// Set by the backend once a delivery partner has been offered the order.
   final String? deliveryPartnerId;
   final String? deliveryId;
@@ -244,6 +250,7 @@ class OrderModel {
     'storeId': storeId,
     'paymentMethod': paymentMethod?.name,
     'paymentId': paymentId,
+    'couponCode': couponCode,
     'deliveryPartnerId': deliveryPartnerId,
     'deliveryId': deliveryId,
     'cancelReason': cancelReason,
