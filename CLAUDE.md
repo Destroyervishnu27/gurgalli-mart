@@ -194,8 +194,11 @@ reference list):
   - Assumed, not confirmed by the owner: slots run 8 AM-10 PM in two-hour
     windows (`settings/checkout`), and the Pickup Point is the store that
     serves the shopper's delivery address
-  - [ ] Slice 4: order tracking, rate order, account, order history,
-        search, offers
+  - [x] Slice 4a: order history, order tracking (status steps, map,
+        delivery partner, handover code), rate order, and the Account
+        screen with reorder. Tracking shows a partner and their position
+        only once the Delivery Boy App (Phase 5) assigns and reports one
+  - [ ] Slice 4b: search, offers and coupons
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
 - [ ] Phase 6 — Admin Web Panel MVP
