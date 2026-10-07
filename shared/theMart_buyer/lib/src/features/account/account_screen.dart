@@ -3,14 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
+import '../../buyer_config.dart';
 import '../../cart/cart_controller.dart';
 import '../../orders/order_providers.dart';
 import '../../providers.dart';
 import '../../router.dart';
 import '../orders/orders_screen.dart';
 
-/// Account / Profile (Requirements doc, wireframe 13): who is signed in,
-/// their recent orders with one-tap reorder, and account actions.
+/// Account / Profile (Requirements doc, Customer wireframe 13 and Wholesaler
+/// wireframe 10): who is signed in, their recent orders with one-tap
+/// reorder, and account actions. In the Wholesaler App it leads with the
+/// business and its approval status.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
@@ -91,6 +94,7 @@ class AccountScreen extends ConsumerWidget {
           final user = session.user;
           if (user == null) return const SizedBox.shrink();
           final address = session.deliveryAddress;
+          final wholesale = ref.watch(buyerConfigProvider).isWholesale;
           final recent =
               ref.watch(ordersForUserProvider(user.uid)).value ??
               const <OrderModel>[];
@@ -104,7 +108,9 @@ class AccountScreen extends ConsumerWidget {
                   child: Icon(Icons.person, size: 32),
                 ),
                 title: Text(
-                  user.name.isEmpty ? 'Add your name' : user.name,
+                  wholesale && (user.businessName ?? '').isNotEmpty
+                      ? user.businessName!
+                      : (user.name.isEmpty ? 'Add your name' : user.name),
                   style: textTheme.titleMedium,
                 ),
                 subtitle: Text(user.phone),
@@ -114,6 +120,26 @@ class AccountScreen extends ConsumerWidget {
                   onPressed: () => _editName(context, ref, user.name),
                 ),
               ),
+              if (wholesale)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Card(
+                    child: ListTile(
+                      title: const Text('Approval Status'),
+                      subtitle: (user.gstin ?? '').isEmpty
+                          ? null
+                          : Text('GSTIN ${user.gstin}'),
+                      trailing: Chip(
+                        label: Text(
+                          user.isApprovedWholesaler ? 'Approved' : 'Pending',
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ),
+                ),
               if (recent.isNotEmpty) ...[
                 SectionHeader(
                   title: 'Recent Orders',
@@ -139,7 +165,15 @@ class AccountScreen extends ConsumerWidget {
                     ),
                   ),
               ],
-              const SectionHeader(title: 'Account'),
+              SectionHeader(title: wholesale ? 'Business Account' : 'Account'),
+              if (wholesale && (user.businessAddress ?? '').isNotEmpty) ...[
+                ListTile(
+                  leading: const Icon(Icons.storefront_outlined),
+                  title: const Text('Business address'),
+                  subtitle: Text(user.businessAddress!),
+                ),
+                const Divider(height: 1),
+              ],
               ListTile(
                 leading: const Icon(Icons.location_on_outlined),
                 title: const Text('Delivery address'),

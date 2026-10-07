@@ -5,6 +5,8 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/otp_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/auth/wrong_app_screen.dart';
+import 'features/business/business_details_screen.dart';
+import 'features/business/pending_approval_screen.dart';
 import 'features/cart/cart_screen.dart';
 import 'features/catalogue/categories_screen.dart';
 import 'features/catalogue/product_detail_screen.dart';
@@ -28,6 +30,8 @@ abstract final class Routes {
   static const login = '/login';
   static const otp = '/otp';
   static const wrongApp = '/wrong-app';
+  static const businessDetails = '/business-details';
+  static const pendingApproval = '/pending-approval';
   static const location = '/location';
   static const outOfService = '/out-of-service';
 
@@ -77,7 +81,8 @@ bool _isShoppingRoute(String location) =>
 
 /// Where each session state is allowed to be, and where it is sent if it is
 /// somewhere else. This is the onboarding flow from the Requirements doc
-/// (section 20.1): Splash, Login, OTP, Set Delivery Location, Home.
+/// (sections 20.1 and 20.3): Splash, Login, OTP, then for a wholesaler
+/// Business Details and Pending Approval, then Set Delivery Location, Home.
 String? _redirect(SessionStatus status, String location) {
   String? keepOrGo(Set<String> allowed, String fallback) =>
       allowed.contains(location) ? null : fallback;
@@ -92,6 +97,12 @@ String? _redirect(SessionStatus status, String location) {
     SessionStatus.wrongAccountType => keepOrGo({
       Routes.wrongApp,
     }, Routes.wrongApp),
+    SessionStatus.needsBusinessDetails => keepOrGo({
+      Routes.businessDetails,
+    }, Routes.businessDetails),
+    SessionStatus.awaitingApproval => keepOrGo({
+      Routes.pendingApproval,
+    }, Routes.pendingApproval),
     SessionStatus.needsLocation => keepOrGo({
       Routes.location,
       Routes.outOfService,
@@ -124,6 +135,14 @@ GoRouter buildRouter(SessionController session) => GoRouter(
     GoRoute(
       path: Routes.wrongApp,
       builder: (context, state) => const WrongAppScreen(),
+    ),
+    GoRoute(
+      path: Routes.businessDetails,
+      builder: (context, state) => const BusinessDetailsScreen(),
+    ),
+    GoRoute(
+      path: Routes.pendingApproval,
+      builder: (context, state) => const PendingApprovalScreen(),
     ),
     GoRoute(
       path: Routes.location,

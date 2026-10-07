@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 import 'package:theMart_buyer/src/app.dart';
+import 'package:theMart_buyer/src/business/document_picker.dart';
 import 'package:theMart_buyer/src/buyer_config.dart';
 import 'package:theMart_buyer/src/location/location_service.dart';
 import 'package:theMart_buyer/src/orders/order_providers.dart';
@@ -91,9 +93,17 @@ class FakeAuthService extends Fake implements AuthService {
 
 class FakeUserRepository extends Fake implements UserRepository {
   final Map<String, UserModel> users = {};
+  final _changes = StreamController<String>.broadcast();
 
   /// When set, the next [get] throws it once.
   Object? getError;
+
+  /// Changes a profile from the server's side, as an admin approving or
+  /// rejecting a wholesaler does.
+  void put(UserModel user) {
+    users[user.uid] = user;
+    _changes.add(user.uid);
+  }
 
   @override
   Future<UserModel?> get(String id) async {
@@ -105,35 +115,81 @@ class FakeUserRepository extends Fake implements UserRepository {
     return users[id];
   }
 
+  // A controller whose cancel completes at once; see FakeOrderRepository.
+  @override
+  Stream<UserModel?> watch(String id) {
+    late final StreamController<UserModel?> controller;
+    StreamSubscription<String>? changes;
+    controller = StreamController<UserModel?>(
+      onListen: () {
+        controller.add(users[id]);
+        changes = _changes.stream
+            .where((changed) => changed == id)
+            .listen((_) => controller.add(users[id]));
+      },
+      onCancel: () {
+        changes?.cancel();
+      },
+    );
+    return controller.stream;
+  }
+
   @override
   Future<void> set(String id, UserModel value) async => users[id] = value;
 
   @override
-  Future<void> updateName(String uid, String name) async {
-    final user = users[uid]!;
-    users[uid] = UserModel(
-      uid: user.uid,
-      phone: user.phone,
-      name: name,
-      accountType: user.accountType,
-      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
-      businessDocUrl: user.businessDocUrl,
-      addresses: user.addresses,
+  Future<void> updateName(String uid, String name) async =>
+      users[uid] = users[uid]!.copyWith(name: name);
+
+  @override
+  Future<void> updateAddresses(
+    String uid,
+    List<AddressModel> addresses,
+  ) async => users[uid] = users[uid]!.copyWith(addresses: addresses);
+
+  @override
+  Future<void> submitBusinessDetails(
+    String uid, {
+    required String businessName,
+    required String? gstin,
+    required String businessAddress,
+    required String businessDocUrl,
+    bool resubmitting = false,
+  }) async {
+    final error = submitError;
+    if (error != null) throw error;
+    submissions.add((uid: uid, resubmitting: resubmitting));
+    users[uid] = users[uid]!.copyWith(
+      businessName: businessName,
+      gstin: gstin,
+      businessAddress: businessAddress,
+      businessDocUrl: businessDocUrl,
+      wholesaleApprovalStatus: resubmitting
+          ? WholesaleApprovalStatus.pending
+          : null,
     );
   }
 
+  /// When set, sending business details fails with it.
+  Object? submitError;
+  final List<({String uid, bool resubmitting})> submissions = [];
+}
+
+/// Records uploads instead of sending them to Cloud Storage.
+class FakeStorageService extends Fake implements StorageService {
+  final List<({String path, int bytes, String? contentType})> uploads = [];
+  Object? error;
+
   @override
-  Future<void> updateAddresses(String uid, List<AddressModel> addresses) async {
-    final user = users[uid]!;
-    users[uid] = UserModel(
-      uid: user.uid,
-      phone: user.phone,
-      name: user.name,
-      accountType: user.accountType,
-      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
-      businessDocUrl: user.businessDocUrl,
-      addresses: addresses,
-    );
+  Future<String> uploadBytes({
+    required String path,
+    required Uint8List bytes,
+    String? contentType,
+  }) async {
+    final failure = error;
+    if (failure != null) throw failure;
+    uploads.add((path: path, bytes: bytes.length, contentType: contentType));
+    return 'https://storage.test/$path';
   }
 }
 
@@ -233,6 +289,10 @@ class TestBackend {
   /// Which app is under test; the Customer App unless a test says otherwise.
   BuyerAppConfig config = BuyerAppConfig.customer;
   final users = FakeUserRepository();
+  final storage = FakeStorageService();
+
+  /// What the file picker hands back; null means the user cancelled.
+  PickedDocument? pickedDocument;
   final serviceability = FakeServiceabilityService();
   final launchInterest = FakeLaunchInterestRepository();
   final location = FakeLocationService();
@@ -276,6 +336,39 @@ class TestBackend {
   }
 }
 
+/// A wholesaler signed in to the Wholesaler App, with business details on
+/// file unless [withDetails] is false.
+TestBackend wholesalerBackend({
+  WholesaleApprovalStatus status = WholesaleApprovalStatus.approved,
+  bool withDetails = true,
+  List<AddressModel> addresses = const [],
+  String? rejectionReason,
+}) {
+  final backend = TestBackend(signedInAs: FakeUser('uid-1', '+919876543210'))
+    ..config = BuyerAppConfig.wholesaler;
+  backend.users.users['uid-1'] = UserModel(
+    uid: 'uid-1',
+    phone: '+919876543210',
+    accountType: AccountType.wholesaler,
+    wholesaleApprovalStatus: status,
+    businessName: withDetails ? 'Sharma Kirana Store' : null,
+    gstin: withDetails ? '08ABCDE1234F1Z5' : null,
+    businessAddress: withDetails ? '12 Shanti Path, Jaipur' : null,
+    businessDocUrl: withDetails ? 'https://storage.test/old-licence.pdf' : null,
+    rejectionReason: rejectionReason,
+    addresses: addresses,
+  );
+  // What the server resolves for an approved wholesaler.
+  backend.prices.prices = const {
+    'atta-5kg': ResolvedPrice(mrp: 250, finalPrice: 200, minQty: 12),
+    'maida-1kg': ResolvedPrice(mrp: 52, finalPrice: 42),
+    'basmati-5kg': ResolvedPrice(mrp: 650, finalPrice: 520, minQty: 6),
+    'soap-4': ResolvedPrice(mrp: 180, finalPrice: 144, minQty: 24),
+    'shampoo-340': ResolvedPrice(mrp: 250, finalPrice: 200, minQty: 24),
+  };
+  return backend;
+}
+
 /// Starts the whole app on a phone-sized screen against [backend].
 Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -288,6 +381,10 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
         buyerConfigProvider.overrideWithValue(backend.config),
         authServiceProvider.overrideWithValue(backend.auth),
         userRepositoryProvider.overrideWithValue(backend.users),
+        storageServiceProvider.overrideWithValue(backend.storage),
+        documentPickerProvider.overrideWithValue(
+          () async => backend.pickedDocument,
+        ),
         serviceabilityServiceProvider.overrideWithValue(backend.serviceability),
         launchInterestRepositoryProvider.overrideWithValue(
           backend.launchInterest,
