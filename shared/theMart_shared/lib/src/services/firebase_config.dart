@@ -13,6 +13,7 @@ abstract final class FirestoreCollections {
   static const String payments = 'payments';
   static const String deliveryPartners = 'deliveryPartners';
   static const String deliveries = 'deliveries';
+  static const String withdrawals = 'withdrawals';
   static const String coupons = 'coupons';
   static const String zones = 'zones';
   static const String launchInterest = 'launchInterest';

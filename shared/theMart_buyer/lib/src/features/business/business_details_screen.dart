@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
-import '../../business/document_picker.dart';
 import '../../providers.dart';
 
 /// Business Details & Document Upload (Requirements doc, Wholesaler

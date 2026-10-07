@@ -24,4 +24,15 @@ enum PaymentMethod { upi, card, netBanking, wallet, cod }
 
 enum KycStatus { pending, approved, rejected }
 
-enum DeliveryStatus { assigned, accepted, pickedUp, delivered, cancelled }
+/// `assigned` is an offer the partner has not answered yet. A `rejected`
+/// offer is finished: the order goes to another partner as a new delivery.
+enum DeliveryStatus {
+  assigned,
+  accepted,
+  pickedUp,
+  delivered,
+  rejected,
+  cancelled,
+}
+
+enum WithdrawalStatus { requested, paid, rejected }

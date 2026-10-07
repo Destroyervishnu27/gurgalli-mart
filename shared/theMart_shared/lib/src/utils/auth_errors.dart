@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// A message a shopper can act on, for a phone sign-in failure.
+/// A message the user can act on, for a phone sign-in failure.
 String authErrorMessage(Object error) {
   if (error is! FirebaseAuthException) {
     return 'Something went wrong. Please try again.';

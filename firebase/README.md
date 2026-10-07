@@ -23,11 +23,14 @@ All run in `asia-south1` (Mumbai).
 |---|---|---|
 | `resolveProductPrice` | callable | Returns `{ mrp, finalPrice, minQty }` for the caller's own account type. Takes `{ productId }` or `{ productIds }` (up to 50). |
 | `checkServiceability` | callable | Returns `{ serviceable, zoneId, storeId }` for `{ lat, lng }`, by Haversine distance to every active zone. |
-| `onOrderCreate` | Firestore trigger | Validates and prices a new order, reserves stock, writes totals, and offers it to the nearest online delivery partner. Cancels it with a reason if any check fails. |
+| `onOrderCreate` | Firestore trigger | Validates and prices a new order, reserves stock, writes totals, and offers a home delivery to the nearest free delivery partner. Cancels it with a reason if any check fails. |
 | `onOrderStatusUpdate` | Firestore trigger | Pushes a notification to the buyer when an order's status changes. |
 | `onProductWrite` | Firestore trigger | Keeps a product's search `keywords` in step with its name. |
 | `approveWholesaler` | callable, admin | Approves or rejects a wholesaler and records who decided. |
 | `processRefund` | callable, admin | Refunds an order. Orders paid online are refused until a payment gateway is integrated. |
+| `setPartnerOnline` | callable, partner | The duty toggle: `{ online, lat, lng }`. Going on duty needs approved KYC and offers the partner the oldest waiting order. |
+| `updateDeliveryStatus` | callable, partner | Moves the caller's delivery forward: `{ deliveryId, action }` with `accept`, `reject`, `pickedUp`, or `deliver` (which needs `otp`, the buyer's handover code). |
+| `requestWithdrawal` | callable, partner | Moves `{ amount }` from the partner's balance into a `withdrawals` request for an admin to pay. |
 
 ## Data layout decisions
 
@@ -76,6 +79,43 @@ document, and the apps rely on them:
   both refuse any other `paymentMethod`.
 - **The delivery handover code** is at `orders/{id}/private/delivery`,
   readable only by the buyer, not on the delivery document.
+- **Deliveries.** A confirmed home-delivery order has
+  `awaitingPartner: true` until it is offered to a partner. An offer is a
+  `deliveries/{id}` document with `status: "assigned"`, which carries
+  everything the partner's app shows: the store, the drop address, the
+  buyer's name and phone, `distanceKm`, `earning`, and `cashToCollect`. The
+  order gets `deliveryPartnerId` and `deliveryId`, and the partner gets
+  `activeDeliveryId`: a partner holds one order at a time. The status then
+  moves `accepted`, `pickedUp` (the order becomes `outForDelivery`),
+  `delivered`, only through `updateDeliveryStatus`; a rejected offer becomes
+  `rejected` and the order goes to the next nearest free partner, never
+  back to one in its `declinedBy` list. With nobody free the order waits,
+  and is offered when a partner goes on duty or finishes a delivery. An
+  offer the partner never answers is not withdrawn automatically: their app
+  rejects it when its countdown ends, and going off duty hands it back.
+- **Confirming a delivery.** `deliver` checks the 4-digit code in
+  `orders/{id}/private/delivery`. Five wrong codes lock it
+  (`otpAttempts`), and an admin has to step in. A correct code marks the
+  order and delivery delivered, marks the Cash on Delivery payment
+  `success` with `collectedBy`, and on the partner adds `earning` to
+  `balance`, the bill to `cashInHand`, and one to `deliveredCount`.
+- **Partner pay** is `basePay + perKmPay x km` from the store to the
+  buyer, in whole rupees, from `settings/delivery` (defaults 25 and 5).
+- **Delivery partners.** `deliveryPartners/{uid}` holds `name`, `phone`,
+  `vehicleType`, `vehicleNumber`, `kycDocs` (`idProofUrl`,
+  `vehicleDocUrl`), `bank` (`accountHolder`, `accountNumber`, `ifsc`),
+  `kycStatus` (`pending`, `approved`, `rejected`) and `rejectionReason`.
+  The documents are uploaded to `deliveryPartners/{uid}/kyc/` in Storage. A
+  partner can edit these only until an admin approves them; after a
+  rejection, sending them again returns the application to `pending`.
+  `isOnline`, `balance`, `cashInHand`, `deliveredCount`, and
+  `activeDeliveryId` are written only by functions. The partner's app
+  writes `currentLocation` there while on duty, and on the delivery
+  document during a delivery, which is what the buyer's tracking map
+  follows. The same phone number may be both a buyer and a partner.
+- **Withdrawals.** `withdrawals/{id}`: `partnerId`, `partnerName`,
+  `amount`, `status` (`requested`, then `paid` or `rejected` by an admin),
+  and a copy of the `bank` details. No money is moved by the backend.
 - **Checkout fees** come from `settings/checkout` (`deliveryFee`,
   `handlingFee`); both default to 0 if the document is missing.
 - **Wholesaler sign-up.** A wholesaler's `users` document also holds
@@ -95,7 +135,7 @@ document, and the apps rely on them:
   be told when delivery reaches a location outside every zone.
 - **Admins** are accounts with the custom claim `admin: true`.
 - Users and delivery partners keep device push tokens in an `fcmTokens`
-  array; delivery partners have an `isOnline` duty flag.
+  array.
 
 ## Working locally
 

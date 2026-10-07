@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
 /// A row of boxes for typing a one-time code. One invisible text field sits
 /// on top of the boxes, so pasting and SMS autofill work as usual.

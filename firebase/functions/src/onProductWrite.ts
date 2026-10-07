@@ -1,5 +1,6 @@
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 
+import {db} from "./lib/firestore";
 import {buildKeywords} from "./lib/search";
 
 /**
@@ -19,7 +20,12 @@ export const onProductWrite = onDocumentWritten(
       Array.isArray(current) &&
       current.length === wanted.length &&
       current.every((keyword, index) => keyword === wanted[index]);
+    if (unchanged) return;
     // This write triggers the function again; that run finds nothing to do.
-    if (!unchanged) await product.ref.update({keywords: wanted});
+    // A product deleted since the event is left alone.
+    await db.runTransaction(async (transaction) => {
+      if (!(await transaction.get(product.ref)).exists) return;
+      transaction.update(product.ref, {keywords: wanted});
+    });
   },
 );
