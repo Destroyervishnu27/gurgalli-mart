@@ -140,12 +140,30 @@ service cloud.firestore {
         && data.items.size() <= 50;
     }
 
+    // The only change a buyer may make to an order: rating it, once, after
+    // it has been delivered.
+    function isFirstRatingByBuyer() {
+      let rating = request.resource.data.rating;
+      return signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'delivered'
+        && resource.data.get('rating', null) == null
+        && changesOnly(['rating'])
+        && rating.keys().hasOnly(['stars', 'comment', 'ratedAt'])
+        && rating.stars is int
+        && rating.stars >= 1
+        && rating.stars <= 5
+        && rating.get('comment', '') is string
+        && rating.get('comment', '').size() <= 500
+        && rating.ratedAt == request.time;
+    }
+
     match /orders/{orderId} {
       allow read: if isAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid)
         || (signedIn() && resource.data.get('deliveryPartnerId', null) == request.auth.uid);
       allow create: if signedIn() && validNewOrder();
-      allow update: if isAdmin();
+      allow update: if isAdmin() || isFirstRatingByBuyer();
       allow delete: if false;
 
       // Holds the delivery handover code. Only the buyer can read it.

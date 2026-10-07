@@ -49,6 +49,8 @@ document, and the apps rely on them:
   `address`, `pickupZoneId`, `slot: {start, end}`, `paymentMethod: "cod"`).
   Everything else on the order is written by `onOrderCreate`, which also
   creates a pending `payments` document and empties `carts/{uid}`.
+- **Ratings.** The one change a buyer may make to an order is adding
+  `rating: {stars, comment, ratedAt}`, once, after it is delivered.
 - **Pickup orders** name a zone in `pickupZoneId`; the buyer collects from
   that zone's store. It only has to be an active zone.
 - **Slots.** No `slot` means as soon as possible. A slot must not have
