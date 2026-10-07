@@ -163,7 +163,7 @@ reference list):
     confirmation with the handover code (Phase 5). There is no payment
     gateway by design in version 1, so `processRefund` refuses orders paid
     online and handles Cash on Delivery only.
-- [ ] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
+- [x] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
       package `the_mart_customer`; see `Customer App/README.md` for setup,
       test phone numbers, and the two untracked files it needs). Built in
       four slices:
@@ -203,11 +203,16 @@ reference list):
         to date by a seventh Cloud Function, `onProductWrite`. Coupons
         are validated and counted by `onOrderCreate`. The wallet in the
         wireframe is deliberately not built (post-launch, and COD only)
-  - [ ] Phase 3 exit check still to do: place an order from a real phone
-        against `the-mart-app-dev` and follow it to Delivered. Nothing in
-        the apps moves an order past Confirmed yet (that is the Delivery
-        Boy App and Admin panel), so until then an order's status has to
-        be changed by hand in the Firebase console to test tracking
+  - [x] Phase 3 exit check (2026-10-07): on the owner's Android phone, against
+        `the-mart-app-dev`, an order was searched for, added, discounted with
+        a coupon, placed with Cash on Delivery, followed live to Delivered,
+        and rated. The order's status was moved by hand from the server side,
+        because nothing in the apps moves an order past Confirmed until the
+        Delivery Boy App and Admin panel exist
+  - Not built in the Customer App: wallet, loyalty and referrals (planned
+    post-launch), invoice download, in-app support chat, address-search
+    suggestions, and push-notification handling in the app (the server
+    sends them; the app does not yet register a device token)
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
 - [ ] Phase 6 — Admin Web Panel MVP
