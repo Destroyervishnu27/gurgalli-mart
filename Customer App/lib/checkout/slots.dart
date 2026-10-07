@@ -72,3 +72,7 @@ String slotLabel(OrderSlot slot, DateTime now) {
   return '$day, ${_hour(start, withPeriod: !samePeriod)}–'
       '${_hour(end, withPeriod: true)}';
 }
+
+/// "7 Oct, 3:10 PM", for order lists.
+String shortDateTime(DateTime time) =>
+    '${time.day} ${_months[time.month - 1]}, ${_hour(time, withPeriod: true)}';

@@ -53,6 +53,30 @@ class CartController extends Notifier<CartModel> {
     return CartModel(userId: uid ?? '');
   }
 
+  /// Adds every item of a past order to the cart, on top of what is
+  /// already there. Only ids and quantities are copied: the prices are
+  /// resolved afresh, so a reorder is charged today's price.
+  Future<void> addAll(Iterable<({String productId, int qty})> items) async {
+    final uid = _uid;
+    if (uid == null) return;
+    final previous = state;
+    var updated = previous;
+    for (final item in items) {
+      updated = updated.withQuantity(
+        item.productId,
+        updated.quantityOf(item.productId) + item.qty,
+      );
+    }
+    state = updated;
+    try {
+      await _repository.set(uid, updated);
+    } catch (error) {
+      debugPrint('Cart save failed: $error');
+      if (ref.mounted && identical(state, updated)) state = previous;
+      rethrow;
+    }
+  }
+
   /// Sets how many of a product are in the cart; zero removes it. The
   /// screen updates at once and the change is then saved.
   Future<void> setQuantity(String productId, int quantity) async {

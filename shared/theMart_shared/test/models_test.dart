@@ -309,6 +309,11 @@ void main() {
       'deliveryId': 'd1',
       'cancelReason': null,
       'cancelMessage': null,
+      'rating': {
+        'stars': 4,
+        'comment': 'Quick delivery',
+        'ratedAt': Timestamp.fromDate(DateTime.utc(2026, 10, 5, 13)),
+      },
       'totals': {
         'itemTotal': 2160.0,
         'deliveryFee': 30.0,
@@ -344,6 +349,13 @@ void main() {
 
       expect(order.fulfilmentType, FulfilmentType.pickupPoint);
       expect(order.address, isNull);
+    });
+
+    test('an order is unrated until the buyer rates it', () {
+      final order = OrderModel.fromMap('o4', {...map, 'rating': null});
+
+      expect(order.rating, isNull);
+      expect(OrderModel.fromMap('o1', map).rating!.stars, 4);
     });
 
     test('an order with no slot is wanted as soon as possible', () {

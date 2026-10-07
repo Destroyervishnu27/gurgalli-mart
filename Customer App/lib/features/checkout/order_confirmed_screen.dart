@@ -6,22 +6,9 @@ import 'package:theMart_shared/the_mart_shared.dart';
 import '../../catalogue/product_tile.dart';
 import '../../checkout/bill_summary.dart';
 import '../../checkout/slots.dart';
+import '../../orders/order_providers.dart';
 import '../../providers.dart';
 import '../../router.dart';
-
-/// One order, live. Everything on this screen comes from the order the
-/// server confirmed, including the bill.
-final orderProvider = StreamProvider.family<OrderModel?, String>(
-  (ref, orderId) => ref.watch(orderRepositoryProvider).watch(orderId),
-);
-
-/// A short reference the shopper can quote, e.g. "#4F9K2A".
-String orderReference(String orderId) {
-  final tail = orderId.length <= 6
-      ? orderId
-      : orderId.substring(orderId.length - 6);
-  return '#${tail.toUpperCase()}';
-}
 
 /// Order Confirmed: shown once the server has accepted and priced the order.
 class OrderConfirmedScreen extends ConsumerWidget {
@@ -121,9 +108,9 @@ class _Confirmation extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
         AppButton(
-          label: 'View my orders',
+          label: 'Track order',
           expand: true,
-          onPressed: () => context.go(Routes.orders),
+          onPressed: () => context.push(Routes.order(order.id)),
         ),
         const SizedBox(height: AppSpacing.sm),
         AppButton(

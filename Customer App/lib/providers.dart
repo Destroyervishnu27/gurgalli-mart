@@ -4,6 +4,8 @@ import 'package:theMart_shared/the_mart_shared.dart';
 
 import 'location/delivery_map.dart';
 import 'location/location_service.dart';
+import 'orders/order_providers.dart';
+import 'orders/tracking_map.dart';
 import 'router.dart';
 import 'session/session_controller.dart';
 
@@ -46,6 +48,14 @@ final priceResolverServiceProvider = Provider<PriceResolverService>(
 
 final orderRepositoryProvider = Provider<OrderRepository>(
   (ref) => OrderRepository(),
+);
+
+final deliveryRepositoryProvider = Provider<DeliveryRepository>(
+  (ref) => DeliveryRepository(),
+);
+
+final trackingMapBuilderProvider = Provider<TrackingMapBuilder>(
+  (ref) => buildGoogleTrackingMap,
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

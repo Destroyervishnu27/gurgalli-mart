@@ -340,7 +340,8 @@ void main() {
 
       expect(backend.orders.placed, hasLength(1));
       expect(find.textContaining('taking longer than usual'), findsOneWidget);
-      expect(find.text('Your orders will appear here.'), findsOneWidget);
+      expect(find.text('Order #ABC121'), findsOneWidget);
+      expect(find.text('Placing order'), findsOneWidget);
     });
 
     testWidgets('"Change" goes to pick another delivery address', (

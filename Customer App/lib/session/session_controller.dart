@@ -98,6 +98,23 @@ class SessionController extends ChangeNotifier {
     return result.serviceable;
   }
 
+  /// Saves the shopper's name.
+  Future<void> updateName(String name) async {
+    final user = _user;
+    if (user == null) return;
+    await _users.updateName(user.uid, name);
+    _user = UserModel(
+      uid: user.uid,
+      phone: user.phone,
+      name: name,
+      accountType: user.accountType,
+      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
+      businessDocUrl: user.businessDocUrl,
+      addresses: user.addresses,
+    );
+    if (!_disposed) notifyListeners();
+  }
+
   /// Makes [address] the delivery address and saves it first in the user's
   /// address list. Call only for an address the server said is serviceable;
   /// the server checks again when an order is placed.

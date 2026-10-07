@@ -15,6 +15,7 @@ import 'features/checkout/order_confirmed_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/location/out_of_service_screen.dart';
 import 'features/location/set_location_screen.dart';
+import 'features/orders/order_detail_screen.dart';
 import 'features/orders/orders_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'location/location_service.dart';
@@ -41,6 +42,8 @@ abstract final class Routes {
 
   static String orderConfirmed(String orderId) => '/order-confirmed/$orderId';
 
+  static String order(String orderId) => '/order/$orderId';
+
   /// The Categories tab with [categoryId] selected in the rail.
   static String categoriesFor(String categoryId) =>
       '$categories?category=$categoryId';
@@ -63,7 +66,8 @@ bool _isShoppingRoute(String location) =>
     }.contains(location) ||
     location.startsWith('/product') ||
     location.startsWith('/checkout') ||
-    location.startsWith('/order-confirmed');
+    location.startsWith('/order-confirmed') ||
+    location.startsWith('/order/');
 
 /// Where each session state is allowed to be, and where it is sent if it is
 /// somewhere else. This is the onboarding flow from the Requirements doc
@@ -197,6 +201,11 @@ GoRouter buildRouter(SessionController session) => GoRouter(
       path: '/order-confirmed/:orderId',
       builder: (context, state) =>
           OrderConfirmedScreen(orderId: state.pathParameters['orderId']!),
+    ),
+    GoRoute(
+      path: '/order/:orderId',
+      builder: (context, state) =>
+          OrderDetailScreen(orderId: state.pathParameters['orderId']!),
     ),
     GoRoute(
       path: '/product/:productId',

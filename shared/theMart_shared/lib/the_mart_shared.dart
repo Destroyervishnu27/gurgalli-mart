@@ -1,6 +1,9 @@
 /// Shared models, Firebase services, theme, and widgets for The Mart apps.
 library;
 
+// Firestore's coordinate type appears in the models' public API.
+export 'package:cloud_firestore/cloud_firestore.dart' show GeoPoint;
+
 export 'src/models/address_model.dart';
 export 'src/models/banner_model.dart';
 export 'src/models/cart_model.dart';

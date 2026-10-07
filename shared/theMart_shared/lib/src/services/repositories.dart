@@ -168,6 +168,31 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
     return document.id;
   }
 
+  /// Records the buyer's rating of a delivered order. Security rules allow
+  /// this once per order, and only after delivery.
+  Future<void> rate(
+    String orderId, {
+    required int stars,
+    String comment = '',
+  }) => collection.doc(orderId).update({
+    'rating': {
+      'stars': stars,
+      'comment': comment,
+      'ratedAt': FieldValue.serverTimestamp(),
+    },
+  });
+
+  /// The code the buyer gives the delivery partner (or the pickup counter)
+  /// to confirm the handover. Only the buyer can read it; null until the
+  /// order is confirmed.
+  Stream<String?> watchHandoverCode(String orderId) => collection.firestore
+      .collection(FirestoreCollections.orders)
+      .doc(orderId)
+      .collection('private')
+      .doc('delivery')
+      .snapshots()
+      .map((snapshot) => snapshot.data()?['otp'] as String?);
+
   /// A user's orders, newest first.
   Stream<List<OrderModel>> watchForUser(String userId) =>
       watchQuery(collection.where('userId', isEqualTo: userId)).map(

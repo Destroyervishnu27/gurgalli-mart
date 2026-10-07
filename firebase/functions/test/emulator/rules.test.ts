@@ -346,6 +346,55 @@ describe("orders", () => {
     );
   });
 
+  describe("rating", () => {
+    const delivered = {userId: "alice", status: "delivered", totals: {grandTotal: 421}};
+    const rating = (stars: unknown, extra = {}) => ({
+      rating: {stars, comment: "Quick delivery", ratedAt: serverTimestamp(), ...extra},
+    });
+
+    it("lets the buyer rate a delivered order once", async () => {
+      await arrange((db) => setDoc(doc(db, "orders/o1"), delivered));
+      const own = doc(asUser("alice"), "orders/o1");
+
+      await assertSucceeds(updateDoc(own, rating(5)));
+      await assertFails(updateDoc(own, rating(1)));
+    });
+
+    it("refuses a rating on an order that is not delivered yet", async () => {
+      await arrange((db) => setDoc(doc(db, "orders/o1"), {...delivered, status: "outForDelivery"}));
+      await assertFails(updateDoc(doc(asUser("alice"), "orders/o1"), rating(5)));
+    });
+
+    it("refuses a rating from anyone but the buyer", async () => {
+      await arrange((db) => setDoc(doc(db, "orders/o1"), {...delivered, deliveryPartnerId: "partner1"}));
+      await assertFails(updateDoc(doc(asUser("bob"), "orders/o1"), rating(1)));
+      await assertFails(updateDoc(doc(asUser("partner1"), "orders/o1"), rating(5)));
+    });
+
+    it("refuses out-of-range stars, extra fields, and a backdated time", async () => {
+      await arrange((db) => setDoc(doc(db, "orders/o1"), delivered));
+      const own = doc(asUser("alice"), "orders/o1");
+
+      await assertFails(updateDoc(own, rating(0)));
+      await assertFails(updateDoc(own, rating(6)));
+      await assertFails(updateDoc(own, rating(4.5)));
+      await assertFails(updateDoc(own, rating("5")));
+      await assertFails(updateDoc(own, rating(5, {refund: true})));
+      await assertFails(updateDoc(own, rating(5, {ratedAt: new Date(2020, 0, 1)})));
+      await assertFails(updateDoc(own, rating(5, {comment: "x".repeat(501)})));
+    });
+
+    it("does not let a rating smuggle in another change", async () => {
+      await arrange((db) => setDoc(doc(db, "orders/o1"), delivered));
+      await assertFails(
+        updateDoc(doc(asUser("alice"), "orders/o1"), {...rating(5), status: "refunded"}),
+      );
+      await assertFails(
+        updateDoc(doc(asUser("alice"), "orders/o1"), {...rating(5), "totals.grandTotal": 1}),
+      );
+    });
+  });
+
   it("lets an admin update an order", async () => {
     await arrange((db) => setDoc(doc(db, "orders/o1"), confirmed));
     await assertSucceeds(updateDoc(doc(asAdmin(), "orders/o1"), {status: "packed"}));
