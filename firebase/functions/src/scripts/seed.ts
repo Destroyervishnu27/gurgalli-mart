@@ -13,7 +13,9 @@ import {
   sampleBanners,
   sampleCategories,
   sampleCheckoutSettings,
+  sampleCoupons,
   sampleProducts,
+  sampleSearchSettings,
 } from "./sampleCatalogue";
 import {storeZones} from "./zones";
 
@@ -46,6 +48,10 @@ async function main(): Promise<void> {
   for (const {id, ...banner} of sampleBanners) {
     batch.set(db.doc(`banners/${id}`), banner);
   }
+  for (const {id, ...coupon} of sampleCoupons) {
+    batch.set(db.doc(`coupons/${id}`), coupon);
+  }
+  batch.set(db.doc("settings/search"), sampleSearchSettings);
 
   await batch.commit();
   console.log(

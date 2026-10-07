@@ -403,6 +403,189 @@ describe("onOrderCreate", () => {
   });
 });
 
+describe("coupons", () => {
+  const at = (days: number) =>
+    Timestamp.fromMillis(Date.now() + days * 24 * 60 * 60 * 1000);
+  const coupon = (fields: DocumentData = {}) =>
+    adminDb.doc("coupons/k1").set({
+      code: "WELCOME50",
+      type: "fixed",
+      value: 50,
+      usedCount: 0,
+      ...fields,
+    });
+  const order = (couponCode: unknown, qty = 2) =>
+    placeOrder({
+      userId: USERS.customer,
+      couponCode,
+      items: [{productId: "p1", qty}],
+    });
+  const usedCount = async () =>
+    (await adminDb.doc("coupons/k1").get()).get("usedCount");
+
+  it("takes a fixed coupon off the total and counts it as used", async () => {
+    await coupon();
+    const placed = await order("WELCOME50");
+
+    expect(placed.status).toBe("confirmed");
+    expect(placed.couponCode).toBe("WELCOME50");
+    expect(placed.totals).toMatchObject({
+      itemTotal: 425,
+      discount: 50,
+      grandTotal: 405, // 425 - 50 + 25 delivery + 5 handling
+    });
+    expect(await usedCount()).toBe(1);
+    const payment = await adminDb.doc(`payments/${placed.paymentId}`).get();
+    expect(payment.get("amount")).toBe(405);
+  });
+
+  it("applies a percentage coupon to the item total only", async () => {
+    await coupon({type: "percent", value: 10});
+    const placed = await order("WELCOME50");
+
+    expect(placed.totals.discount).toBe(42.5);
+    expect(placed.totals.grandTotal).toBe(412.5);
+  });
+
+  it("accepts the code in any case, with stray spaces", async () => {
+    await coupon();
+    const placed = await order("  welcome50 ");
+    expect(placed.totals.discount).toBe(50);
+  });
+
+  it("never discounts more than the items are worth", async () => {
+    await coupon({value: 5000});
+    const placed = await order("WELCOME50", 1);
+
+    expect(placed.totals.discount).toBe(RETAIL_PRICE);
+    expect(placed.totals.grandTotal).toBe(30); // fees only
+  });
+
+  it("ignores a discount the client claims for itself", async () => {
+    await coupon();
+    const placed = await placeOrder({
+      userId: USERS.customer,
+      couponCode: "WELCOME50",
+      totals: {discount: 400, grandTotal: 1},
+      items: [{productId: "p1", qty: 2}],
+    });
+    expect(placed.totals.discount).toBe(50);
+    expect(placed.totals.grandTotal).toBe(405);
+  });
+
+  it("cancels the order for an unknown code, changing nothing", async () => {
+    await coupon();
+    const placed = await order("NOSUCHCODE");
+
+    expect(placed.status).toBe("cancelled");
+    expect(placed.cancelReason).toBe("coupon-invalid");
+    expect(await stockOf("p1")).toBe(40);
+    expect(await usedCount()).toBe(0);
+  });
+
+  it("cancels the order for an expired, future, or switched-off coupon", async () => {
+    for (const fields of [
+      {validTo: at(-1)},
+      {validFrom: at(1)},
+      {active: false},
+    ]) {
+      await coupon(fields);
+      const placed = await order("WELCOME50");
+      expect(placed.cancelReason).toBe("coupon-invalid");
+    }
+    expect(await stockOf("p1")).toBe(40);
+  });
+
+  it("accepts a coupon inside its validity window", async () => {
+    await coupon({validFrom: at(-1), validTo: at(1)});
+    expect((await order("WELCOME50")).status).toBe("confirmed");
+  });
+
+  it("stops at the usage limit", async () => {
+    await coupon({usageLimit: 1});
+
+    expect((await order("WELCOME50", 1)).status).toBe("confirmed");
+    const second = await order("WELCOME50", 1);
+
+    expect(second.cancelReason).toBe("coupon-invalid");
+    expect(second.cancelMessage).toBe("That coupon has been fully used.");
+    expect(await usedCount()).toBe(1);
+    expect(await stockOf("p1")).toBe(39);
+  });
+
+  it("enforces the minimum order value against the server's item total", async () => {
+    await coupon({minOrderValue: 300});
+
+    const small = await order("WELCOME50", 1); // 212.50 of items
+    expect(small.cancelReason).toBe("coupon-invalid");
+    expect(small.cancelMessage).toContain("at least ₹300");
+
+    const big = await order("WELCOME50", 2); // 425 of items
+    expect(big.status).toBe("confirmed");
+    expect(await usedCount()).toBe(1);
+  });
+
+  it("does not count a coupon as used when the order fails for another reason", async () => {
+    await coupon();
+    const placed = await order("WELCOME50", 41); // more than is in stock
+
+    expect(placed.cancelReason).toBe("out-of-stock");
+    expect(await usedCount()).toBe(0);
+  });
+
+  it("leaves an order without a coupon undiscounted", async () => {
+    await coupon();
+    const placed = await placeOrder({
+      userId: USERS.customer,
+      items: [{productId: "p1", qty: 2}],
+    });
+    expect(placed.totals.discount).toBe(0);
+    expect(placed.couponCode).toBeNull();
+    expect(await usedCount()).toBe(0);
+  });
+});
+
+describe("onProductWrite", () => {
+  const keywordsOf = (productId: string) =>
+    waitFor(async () => {
+      const keywords = (await adminDb.doc(`products/${productId}`).get()).get("keywords");
+      return Array.isArray(keywords) && keywords.length > 0 && (keywords as string[]);
+    });
+
+  it("gives a new product search keywords from its name", async () => {
+    // seedBackend already created p1, "Whole Wheat Atta".
+    const keywords = await keywordsOf("p1");
+    expect(keywords).toEqual(expect.arrayContaining(["at", "att", "atta", "wh", "wheat", "whole"]));
+    expect(keywords).not.toContain("tta");
+  });
+
+  it("updates the keywords when the product is renamed", async () => {
+    await keywordsOf("p1");
+    await adminDb.doc("products/p1").update({name: "Besan"});
+
+    const keywords = await waitFor(async () => {
+      const current = (await adminDb.doc("products/p1").get()).get("keywords") as string[];
+      return current.includes("besan") && current;
+    });
+    expect(keywords).toEqual(["be", "bes", "besa", "besan"]);
+  });
+
+  it("makes a product findable the way the apps search", async () => {
+    await keywordsOf("p1");
+    const found = await adminDb
+      .collection("products")
+      .where("keywords", "array-contains", "whe")
+      .get();
+    expect(found.docs.map((doc) => doc.id)).toEqual(["p1"]);
+  });
+
+  it("leaves the pricing document alone", async () => {
+    await keywordsOf("p1");
+    const pricing = await adminDb.doc("products/p1/private/pricing").get();
+    expect(pricing.get("keywords")).toBeUndefined();
+  });
+});
+
 describe("onOrderStatusUpdate", () => {
   const statusPushes = async (count: number): Promise<string[]> => {
     const pushes = await waitFor(async () => {

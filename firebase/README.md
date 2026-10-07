@@ -25,6 +25,7 @@ All run in `asia-south1` (Mumbai).
 | `checkServiceability` | callable | Returns `{ serviceable, zoneId, storeId }` for `{ lat, lng }`, by Haversine distance to every active zone. |
 | `onOrderCreate` | Firestore trigger | Validates and prices a new order, reserves stock, writes totals, and offers it to the nearest online delivery partner. Cancels it with a reason if any check fails. |
 | `onOrderStatusUpdate` | Firestore trigger | Pushes a notification to the buyer when an order's status changes. |
+| `onProductWrite` | Firestore trigger | Keeps a product's search `keywords` in step with its name. |
 | `approveWholesaler` | callable, admin | Approves or rejects a wholesaler and records who decided. |
 | `processRefund` | callable, admin | Refunds an order. Orders paid online are refused until a payment gateway is integrated. |
 
@@ -49,6 +50,20 @@ document, and the apps rely on them:
   `address`, `pickupZoneId`, `slot: {start, end}`, `paymentMethod: "cod"`).
   Everything else on the order is written by `onOrderCreate`, which also
   creates a pending `payments` document and empties `carts/{uid}`.
+- **Search.** Each product has `keywords`: the prefixes (two letters and
+  up) of every word in its name, written by `onProductWrite`. Apps search
+  with `array-contains` on the first typed word and narrow by the rest.
+  Never write `keywords` by hand. The word-splitting rule is duplicated in
+  `functions/src/lib/search.ts` and the shared package's
+  `search_words.dart`; change both together (their tests share cases).
+  `settings/search` holds `trending`, the suggested terms.
+- **Coupons.** `coupons/{id}`: `code` (upper-case), `description`, `type`
+  (`percent` or `fixed`), `value`, `minOrderValue`, `validFrom`, `validTo`,
+  `usageLimit`, `usedCount`, `active`. A buyer sends only `couponCode`
+  on the order. `onOrderCreate` checks it against the server's item
+  total, writes `totals.discount`, and increments `usedCount` in the same
+  transaction; an unusable coupon cancels the order with the reason.
+  There is no per-customer limit yet.
 - **Ratings.** The one change a buyer may make to an order is adding
   `rating: {stars, comment, ratedAt}`, once, after it is delivered.
 - **Pickup orders** name a zone in `pickupZoneId`; the buyer collects from

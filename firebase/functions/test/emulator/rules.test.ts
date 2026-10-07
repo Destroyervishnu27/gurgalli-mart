@@ -291,6 +291,27 @@ describe("orders", () => {
     );
   });
 
+  it("accepts a coupon code as text only; the discount is the server's job", async () => {
+    await assertSucceeds(
+      setDoc(doc(asUser("alice"), "orders/o1"), {...newOrder("alice"), couponCode: "WELCOME50"}),
+    );
+    await assertFails(
+      setDoc(doc(asUser("alice"), "orders/o2"), {...newOrder("alice"), couponCode: 50}),
+    );
+    await assertFails(
+      setDoc(doc(asUser("alice"), "orders/o3"), {...newOrder("alice"), discount: 50}),
+    );
+  });
+
+  it("stops a buyer changing a coupon's value or usage count", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "coupons/k1"), {code: "WELCOME50", type: "fixed", value: 50, usedCount: 0}),
+    );
+    await assertSucceeds(getDoc(doc(asUser("alice"), "coupons/k1")));
+    await assertFails(updateDoc(doc(asUser("alice"), "coupons/k1"), {value: 5000}));
+    await assertFails(updateDoc(doc(asUser("alice"), "coupons/k1"), {usedCount: 0}));
+  });
+
   it("refuses any payment method other than cash on delivery", async () => {
     await assertFails(
       setDoc(doc(asUser("alice"), "orders/o1"), {...newOrder("alice"), paymentMethod: "upi"}),
