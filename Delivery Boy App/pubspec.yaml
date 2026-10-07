@@ -1,0 +1,32 @@
+name: the_mart_delivery
+description: "The Mart Partner - deliver orders for The Mart."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  theMart_shared:
+    path: ../shared/theMart_shared
+  firebase_auth: ^6.7.0
+  firebase_core: ^4.15.0
+  flutter_riverpod: ^3.4.3
+  go_router: ^18.0.2
+  geolocator: ^14.1.1
+  google_maps_flutter: ^2.18.2
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  cloud_functions: ^6.5.0
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
