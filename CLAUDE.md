@@ -185,7 +185,6 @@ reference list):
     `firebase/functions/src/scripts/sampleCatalogue.ts`. Every such
     document has `sample: true`. Products have no images. Replace it
     with the real catalogue before launch
-  - Not built yet in the Customer App: the Home search box (slice 4)
   - [x] Slice 3: Cart with a bill, Choose Fulfilment (Home Delivery or
         Pickup Point, with time slots), Checkout (Cash on Delivery only),
         and Order Confirmed. The app sends a bare order and waits for
@@ -198,7 +197,17 @@ reference list):
         delivery partner, handover code), rate order, and the Account
         screen with reorder. Tracking shows a partner and their position
         only once the Delivery Boy App (Phase 5) assigns and reports one
-  - [ ] Slice 4b: search, offers and coupons
+  - [x] Slice 4b: search (Home search box, trending searches, results)
+        and offers (available coupons, apply at cart, discount on the
+        bill). Search is prefix matching on product-name words, kept up
+        to date by a seventh Cloud Function, `onProductWrite`. Coupons
+        are validated and counted by `onOrderCreate`. The wallet in the
+        wireframe is deliberately not built (post-launch, and COD only)
+  - [ ] Phase 3 exit check still to do: place an order from a real phone
+        against `the-mart-app-dev` and follow it to Delivered. Nothing in
+        the apps moves an order past Confirmed yet (that is the Delivery
+        Boy App and Admin panel), so until then an order's status has to
+        be changed by hand in the Firebase console to test tracking
 - [ ] Phase 4 — Wholesaler App MVP
 - [ ] Phase 5 — Delivery Boy App MVP
 - [ ] Phase 6 — Admin Web Panel MVP
