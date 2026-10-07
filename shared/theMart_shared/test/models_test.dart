@@ -305,6 +305,7 @@ void main() {
       'storeId': 'store1',
       'paymentMethod': 'cod',
       'paymentId': 'pay1',
+      'couponCode': 'WELCOME50',
       'deliveryPartnerId': 'dp1',
       'deliveryId': 'd1',
       'cancelReason': null,
@@ -458,12 +459,17 @@ void main() {
   group('CouponModel', () {
     final map = <String, dynamic>{
       'code': 'WELCOME50',
+      'description': '₹50 off orders above ₹300',
       'type': 'fixed',
       'value': 50.0,
+      'minOrderValue': 300.0,
       'validFrom': Timestamp.fromDate(DateTime.utc(2026, 10, 1)),
       'validTo': Timestamp.fromDate(DateTime.utc(2026, 10, 31)),
       'usageLimit': 1000,
+      'usedCount': 12,
+      'active': true,
     };
+    final midMonth = DateTime.utc(2026, 10, 15);
 
     test('round-trips through a map', () {
       final coupon = CouponModel.fromMap('c1', map);
@@ -477,18 +483,59 @@ void main() {
 
       expect(coupon.isValidAt(DateTime.utc(2026, 9, 30)), isFalse);
       expect(coupon.isValidAt(DateTime.utc(2026, 10, 1)), isTrue);
-      expect(coupon.isValidAt(DateTime.utc(2026, 10, 15)), isTrue);
+      expect(coupon.isValidAt(midMonth), isTrue);
       expect(coupon.isValidAt(DateTime.utc(2026, 10, 31)), isTrue);
       expect(coupon.isValidAt(DateTime.utc(2026, 11, 1)), isFalse);
     });
 
-    test('a coupon with no window is always valid', () {
+    test('a bare coupon is always valid, unlimited, and switched on', () {
       final coupon = CouponModel.fromMap('c2', {
         'code': 'ALWAYS',
         'type': 'percent',
         'value': 5,
       });
+
       expect(coupon.isValidAt(DateTime.utc(2030)), isTrue);
+      expect(coupon.isAvailableAt(DateTime.utc(2030)), isTrue);
+      expect(coupon.minOrderValue, 0);
+      expect(coupon.usedCount, 0);
+    });
+
+    test('is not offered when switched off, out of date, or used up', () {
+      CouponModel coupon(Map<String, dynamic> changes) =>
+          CouponModel.fromMap('c1', {...map, ...changes});
+
+      expect(coupon({}).isAvailableAt(midMonth), isTrue);
+      expect(coupon({'active': false}).isAvailableAt(midMonth), isFalse);
+      expect(coupon({}).isAvailableAt(DateTime.utc(2026, 11, 2)), isFalse);
+      expect(coupon({'usedCount': 1000}).isAvailableAt(midMonth), isFalse);
+      expect(coupon({'usedCount': 999}).isAvailableAt(midMonth), isTrue);
+    });
+
+    test('previews a fixed discount only from the minimum order value', () {
+      final coupon = CouponModel.fromMap('c1', map);
+
+      expect(coupon.previewDiscount(299), 0);
+      expect(coupon.previewDiscount(300), 50);
+      expect(coupon.previewDiscount(477), 50);
+    });
+
+    test('previews a percentage discount, never more than the items', () {
+      const tenPercent = CouponModel(
+        id: 'c3',
+        code: 'SAVE10',
+        type: DiscountType.percent,
+        value: 10,
+      );
+      const huge = CouponModel(
+        id: 'c4',
+        code: 'HUGE',
+        type: DiscountType.fixed,
+        value: 5000,
+      );
+
+      expect(tenPercent.previewDiscount(425), 42.5);
+      expect(huge.previewDiscount(212.5), 212.5);
     });
   });
 

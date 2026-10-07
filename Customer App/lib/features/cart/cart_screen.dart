@@ -64,6 +64,8 @@ class _CartContents extends ConsumerWidget {
         ref.watch(checkoutSettingsProvider).value ?? const CheckoutSettings();
     final textTheme = Theme.of(context).textTheme;
     final hasProblem = view.lines.any((line) => line.problem != null);
+    final coupon = ref.watch(checkoutChoiceProvider).coupon;
+    final discount = coupon?.previewDiscount(view.itemTotal) ?? 0;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -83,11 +85,19 @@ class _CartContents extends ConsumerWidget {
         const SizedBox(height: AppSpacing.lg),
         // Home Delivery is assumed here; choosing Pickup Point at the next
         // step removes the delivery fee.
+        _CouponRow(coupon: coupon, itemTotal: view.itemTotal),
+        const SizedBox(height: AppSpacing.sm),
         BillSummary(
           itemTotal: view.itemTotal,
+          discount: discount,
+          couponCode: coupon?.code,
           deliveryFee: settings.deliveryFee,
           handlingFee: settings.handlingFee,
-          toPay: view.itemTotal + settings.deliveryFee + settings.handlingFee,
+          toPay:
+              view.itemTotal -
+              discount +
+              settings.deliveryFee +
+              settings.handlingFee,
         ),
         if (hasProblem) ...[
           const SizedBox(height: AppSpacing.md),
@@ -199,6 +209,47 @@ class _CartLineTile extends ConsumerWidget {
             style: textTheme.titleSmall,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Apply coupon", or the applied coupon with what it saves and a way to
+/// remove it.
+class _CouponRow extends ConsumerWidget {
+  const _CouponRow({required this.coupon, required this.itemTotal});
+
+  final CouponModel? coupon;
+  final double itemTotal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final coupon = this.coupon;
+    if (coupon == null) {
+      return Card(
+        child: ListTile(
+          leading: const Icon(Icons.local_offer_outlined),
+          title: const Text('Apply coupon'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.offers),
+        ),
+      );
+    }
+    final shortfall = coupon.minOrderValue - itemTotal;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.local_offer, color: AppColors.success),
+        title: Text('${coupon.code} applied'),
+        subtitle: Text(
+          shortfall > 0
+              ? 'Add ${formatPrice(shortfall)} more to use this coupon'
+              : coupon.description,
+        ),
+        trailing: TextButton(
+          onPressed: () =>
+              ref.read(checkoutChoiceProvider.notifier).applyCoupon(null),
+          child: const Text('Remove'),
+        ),
       ),
     );
   }

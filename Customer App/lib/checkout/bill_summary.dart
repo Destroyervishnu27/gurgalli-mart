@@ -9,6 +9,8 @@ class BillSummary extends StatelessWidget {
     required this.deliveryFee,
     required this.handlingFee,
     required this.toPay,
+    this.discount = 0,
+    this.couponCode,
     this.totalLabel = 'To Pay',
     this.showDeliveryFee = true,
   });
@@ -17,6 +19,10 @@ class BillSummary extends StatelessWidget {
   final double deliveryFee;
   final double handlingFee;
   final double toPay;
+
+  /// What a coupon took off; the line is hidden when this is zero.
+  final double discount;
+  final String? couponCode;
   final String totalLabel;
 
   /// False for a Pickup Point order, which has no delivery fee line at all.
@@ -42,6 +48,11 @@ class BillSummary extends StatelessWidget {
         child: Column(
           children: [
             row('Item total', formatPrice(itemTotal)),
+            if (discount > 0)
+              row(
+                couponCode == null ? 'Coupon' : 'Coupon $couponCode',
+                '−${formatPrice(discount)}',
+              ),
             if (showDeliveryFee)
               row(
                 'Delivery fee',

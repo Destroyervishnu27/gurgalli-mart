@@ -95,6 +95,62 @@ function checkSlot(slot: unknown): void {
   }
 }
 
+/** The coupon document for a code the buyer entered, if they entered one. */
+async function findCoupon(code: unknown): Promise<DocumentReference | null> {
+  if (code === undefined || code === null) return null;
+  const normalised = typeof code === "string" ? code.trim().toUpperCase() : "";
+  const match =
+    normalised === ""
+      ? null
+      : await db
+          .collection("coupons")
+          .where("code", "==", normalised)
+          .limit(1)
+          .get();
+  if (!match || match.empty) {
+    throw new OrderRejection("coupon-invalid", "That coupon code is not valid.");
+  }
+  return match.docs[0].ref;
+}
+
+/**
+ * Checks a coupon against the order and returns the discount it gives.
+ * Throws an OrderRejection saying why if it cannot be used.
+ */
+function couponDiscount(coupon: DocumentData, itemTotal: number): number {
+  const now = Date.now();
+  const from: unknown = coupon.validFrom;
+  const to: unknown = coupon.validTo;
+  if (coupon.active === false) {
+    throw new OrderRejection("coupon-invalid", "That coupon is not available.");
+  }
+  if (from instanceof Timestamp && from.toMillis() > now) {
+    throw new OrderRejection("coupon-invalid", "That coupon is not active yet.");
+  }
+  if (to instanceof Timestamp && to.toMillis() < now) {
+    throw new OrderRejection("coupon-invalid", "That coupon has expired.");
+  }
+  const limit: unknown = coupon.usageLimit;
+  const used = typeof coupon.usedCount === "number" ? coupon.usedCount : 0;
+  if (typeof limit === "number" && used >= limit) {
+    throw new OrderRejection(
+      "coupon-invalid",
+      "That coupon has been fully used.",
+    );
+  }
+  const minimum =
+    typeof coupon.minOrderValue === "number" ? coupon.minOrderValue : 0;
+  if (itemTotal < minimum) {
+    throw new OrderRejection(
+      "coupon-invalid",
+      `That coupon needs items worth at least ₹${minimum}.`,
+    );
+  }
+  const value = typeof coupon.value === "number" && coupon.value > 0 ? coupon.value : 0;
+  const discount = coupon.type === "percent" ? (itemTotal * value) / 100 : value;
+  return round2(Math.min(discount, itemTotal));
+}
+
 async function getCheckoutFees(): Promise<{
   deliveryFee: number;
   handlingFee: number;
@@ -170,6 +226,7 @@ async function confirmOrder(
   }
 
   const fees = await getCheckoutFees();
+  const couponRef = await findCoupon(order.couponCode);
 
   await db.runTransaction(async (transaction) => {
     const current = await transaction.get(orderRef);
@@ -181,6 +238,7 @@ async function confirmOrder(
     const pricings = await transaction.getAll(
       ...lines.map((line) => pricingRef(line.productId)),
     );
+    const coupon = couponRef ? await transaction.get(couponRef) : null;
 
     let itemTotal = 0;
     const items = lines.map((line, index) => {
@@ -228,7 +286,15 @@ async function confirmOrder(
 
     itemTotal = round2(itemTotal);
     const deliveryFee = homeDelivery ? fees.deliveryFee : 0;
-    const grandTotal = round2(itemTotal + deliveryFee + fees.handlingFee);
+    // The coupon is checked against the server's item total, and counted
+    // as used in the same transaction that accepts the order.
+    const discount = coupon ? couponDiscount(coupon.data() ?? {}, itemTotal) : 0;
+    if (couponRef) {
+      transaction.update(couponRef, {usedCount: FieldValue.increment(1)});
+    }
+    const grandTotal = round2(
+      itemTotal - discount + deliveryFee + fees.handlingFee,
+    );
 
     // Cash is collected at the door or the counter, so the payment starts
     // out pending.
@@ -252,12 +318,13 @@ async function confirmOrder(
       storeId: zone.storeId,
       paymentMethod: "cod",
       paymentId: paymentRef.id,
+      couponCode: coupon ? String(coupon.get("code")) : null,
       totals: {
         itemTotal,
         deliveryFee,
         handlingFee: fees.handlingFee,
         taxes: 0,
-        discount: 0,
+        discount,
         grandTotal,
       },
     });
@@ -350,7 +417,8 @@ async function assignDeliveryPartner(
  * (home delivery to an address, or pickup), and an optional time slot. This
  * function checks serviceability, resolves every price for the buyer's
  * account type, enforces minimum quantities, reserves stock, writes the
- * totals and a Cash on Delivery payment record, empties the cart, and then
+ * totals (less any valid coupon) and a Cash on Delivery payment record,
+ * empties the cart, and then
  * offers a home delivery to the nearest online partner. An order that fails
  * any check is cancelled with a reason.
  */

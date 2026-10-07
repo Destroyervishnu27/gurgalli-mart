@@ -271,3 +271,41 @@ export const sampleCheckoutSettings = {
   slotHours: 2,
   sample: true,
 };
+
+/** Sample coupons. They have no end date so they keep working for testing. */
+export const sampleCoupons = [
+  {
+    id: "welcome50",
+    code: "WELCOME50",
+    description: "₹50 off orders above ₹300",
+    type: "fixed",
+    value: 50,
+    minOrderValue: 300,
+    usageLimit: null,
+    usedCount: 0,
+    validFrom: null,
+    validTo: null,
+    active: true,
+    sample: true,
+  },
+  {
+    id: "save10",
+    code: "SAVE10",
+    description: "10% off your order",
+    type: "percent",
+    value: 10,
+    minOrderValue: 0,
+    usageLimit: null,
+    usedCount: 0,
+    validFrom: null,
+    validTo: null,
+    active: true,
+    sample: true,
+  },
+];
+
+/** Shown as chips on the search screen: settings/search. */
+export const sampleSearchSettings = {
+  trending: ["Atta", "Rice", "Tea", "Soap"],
+  sample: true,
+};

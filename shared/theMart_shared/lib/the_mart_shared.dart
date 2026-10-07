@@ -34,6 +34,7 @@ export 'src/theme/app_spacing.dart';
 export 'src/theme/app_theme.dart';
 export 'src/theme/app_typography.dart';
 export 'src/utils/price_formatter.dart';
+export 'src/utils/search_words.dart';
 export 'src/widgets/app_button.dart';
 export 'src/widgets/app_image.dart';
 export 'src/widgets/category_tile.dart';

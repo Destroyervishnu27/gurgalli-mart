@@ -22,18 +22,38 @@ final pickupZoneProvider = FutureProvider<ZoneModel?>((ref) async {
   return ref.watch(zoneRepositoryProvider).get(zoneId);
 });
 
+/// The coupons a shopper can use right now: switched on, in date, and not
+/// used up.
+final availableCouponsProvider = StreamProvider<List<CouponModel>>((ref) {
+  final now = ref.watch(clockProvider);
+  return ref
+      .watch(couponRepositoryProvider)
+      .watchAll()
+      .map(
+        (coupons) => [
+          for (final coupon in coupons)
+            if (coupon.isAvailableAt(now())) coupon,
+        ],
+      );
+});
+
 // ---- What the shopper has chosen at checkout ----
 
 class CheckoutChoice {
   const CheckoutChoice({
     this.fulfilment = FulfilmentType.homeDelivery,
     this.slot,
+    this.coupon,
   });
 
   final FulfilmentType fulfilment;
 
   /// Null means "as soon as possible" (Home Delivery only).
   final OrderSlot? slot;
+
+  /// The coupon the shopper applied, if any. The server decides whether it
+  /// really applies when the order is placed.
+  final CouponModel? coupon;
 }
 
 final checkoutChoiceProvider =
@@ -45,8 +65,14 @@ class CheckoutChoiceController extends Notifier<CheckoutChoice> {
   @override
   CheckoutChoice build() => const CheckoutChoice();
 
-  void choose(FulfilmentType fulfilment, OrderSlot? slot) =>
-      state = CheckoutChoice(fulfilment: fulfilment, slot: slot);
+  void choose(FulfilmentType fulfilment, OrderSlot? slot) => state =
+      CheckoutChoice(fulfilment: fulfilment, slot: slot, coupon: state.coupon);
+
+  void applyCoupon(CouponModel? coupon) => state = CheckoutChoice(
+    fulfilment: state.fulfilment,
+    slot: state.slot,
+    coupon: coupon,
+  );
 
   void reset() => state = const CheckoutChoice();
 }
@@ -124,26 +150,32 @@ final cartViewProvider = Provider<CartView>((ref) {
 class BillPreview {
   const BillPreview({
     required this.itemTotal,
+    required this.discount,
     required this.deliveryFee,
     required this.handlingFee,
   });
 
   final double itemTotal;
+
+  /// What the applied coupon would take off; the server confirms it.
+  final double discount;
   final double deliveryFee;
   final double handlingFee;
 
-  double get toPay => itemTotal + deliveryFee + handlingFee;
+  double get toPay => itemTotal - discount + deliveryFee + handlingFee;
 }
 
 final billPreviewProvider = Provider<BillPreview>((ref) {
   final settings =
       ref.watch(checkoutSettingsProvider).value ?? const CheckoutSettings();
-  final homeDelivery =
-      ref.watch(checkoutChoiceProvider).fulfilment ==
-      FulfilmentType.homeDelivery;
+  final choice = ref.watch(checkoutChoiceProvider);
+  final itemTotal = ref.watch(cartViewProvider).itemTotal;
   return BillPreview(
-    itemTotal: ref.watch(cartViewProvider).itemTotal,
-    deliveryFee: homeDelivery ? settings.deliveryFee : 0,
+    itemTotal: itemTotal,
+    discount: choice.coupon?.previewDiscount(itemTotal) ?? 0,
+    deliveryFee: choice.fulfilment == FulfilmentType.homeDelivery
+        ? settings.deliveryFee
+        : 0,
     handlingFee: settings.handlingFee,
   );
 });
@@ -206,6 +238,7 @@ class OrderPlacer {
       address: homeDelivery ? session.deliveryAddress : null,
       pickupZoneId: homeDelivery ? null : session.deliveryZoneId,
       slot: choice.slot,
+      couponCode: choice.coupon?.code,
     );
 
     try {

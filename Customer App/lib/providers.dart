@@ -58,6 +58,10 @@ final trackingMapBuilderProvider = Provider<TrackingMapBuilder>(
   (ref) => buildGoogleTrackingMap,
 );
 
+final couponRepositoryProvider = Provider<CouponRepository>(
+  (ref) => CouponRepository(),
+);
+
 final settingsRepositoryProvider = Provider<SettingsRepository>(
   (ref) => SettingsRepository(),
 );

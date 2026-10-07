@@ -15,6 +15,7 @@ import '../models/product_model.dart';
 import '../models/product_pricing_model.dart';
 import '../models/user_model.dart';
 import '../models/zone_model.dart';
+import '../utils/search_words.dart';
 import 'firebase_config.dart';
 import 'firestore_repository.dart';
 
@@ -55,6 +56,27 @@ class ProductRepository extends FirestoreRepository<ProductModel> {
   Stream<List<ProductModel>> watchBySubCategory(String subCategoryId) =>
       watchQuery(collection.where('subCategory', isEqualTo: subCategoryId))
           .map(_byName);
+
+  /// Products whose name has a word starting with each word of [query].
+  ///
+  /// The `onProductWrite` Cloud Function stores the prefixes of each
+  /// product name's words as `keywords`; this looks the first word up
+  /// there and narrows to the rest on the device.
+  Future<List<ProductModel>> search(String query, {int limit = 60}) async {
+    final words = searchWords(query);
+    if (words.isEmpty) return const [];
+    // Read untyped, because `keywords` is not part of ProductModel.
+    final snapshot = await collection.firestore
+        .collection(FirestoreCollections.products)
+        .where('keywords', arrayContains: words.first)
+        .limit(limit)
+        .get();
+    return _byName([
+      for (final doc in snapshot.docs)
+        if (words.every((doc.data()['keywords'] as List? ?? const []).contains))
+          ProductModel.fromMap(doc.id, doc.data()),
+    ]);
+  }
 
   /// The products the admin has picked for "Best Deals" on Home.
   Stream<List<ProductModel>> watchFeatured() =>
@@ -151,6 +173,7 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
     AddressModel? address,
     String? pickupZoneId,
     OrderSlot? slot,
+    String? couponCode,
   }) async {
     final document = await collection.firestore
         .collection(FirestoreCollections.orders)
@@ -162,6 +185,7 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
           'address': ?address?.toMap(),
           'pickupZoneId': ?pickupZoneId,
           'slot': ?slot?.toMap(),
+          'couponCode': ?couponCode,
           'paymentMethod': PaymentMethod.cod.name,
           'createdAt': FieldValue.serverTimestamp(),
         });
@@ -256,6 +280,12 @@ class CouponRepository extends FirestoreRepository<CouponModel> {
         toMap: (coupon) => coupon.toMap(),
       );
 
+  /// Every coupon, by code. Show a shopper only those for which
+  /// `isAvailableAt(now)` is true.
+  Stream<List<CouponModel>> watchAll() =>
+      watchQuery(collection)
+          .map((coupons) => coupons..sort((a, b) => a.code.compareTo(b.code)));
+
   /// Looks a coupon up by its code (stored upper-case).
   Future<CouponModel?> findByCode(String code) async {
     final snapshot = await collection
@@ -272,6 +302,17 @@ class SettingsRepository {
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
+
+  /// The search terms suggested on the search screen, set by the admin.
+  Stream<List<String>> watchTrendingSearches() => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('search')
+      .snapshots()
+      .map(
+        (snapshot) => (snapshot.data()?['trending'] as List? ?? const [])
+            .whereType<String>()
+            .toList(),
+      );
 
   /// Checkout fees and slot hours; defaults apply until an admin sets them.
   Stream<CheckoutSettings> watchCheckout() => _firestore

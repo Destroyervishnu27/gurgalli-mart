@@ -128,13 +128,15 @@ service cloud.firestore {
     function validNewOrder() {
       let data = request.resource.data;
       return data.keys().hasOnly(['userId', 'items', 'status', 'fulfilmentType',
-               'address', 'pickupZoneId', 'slot', 'paymentMethod', 'createdAt'])
+               'address', 'pickupZoneId', 'slot', 'couponCode', 'paymentMethod',
+               'createdAt'])
         && data.keys().hasAll(['userId', 'items', 'status', 'fulfilmentType', 'createdAt'])
         && data.userId == request.auth.uid
         && data.status == 'placed'
         && data.createdAt == request.time
         && data.fulfilmentType in ['homeDelivery', 'pickupPoint']
         && data.get('paymentMethod', 'cod') == 'cod'
+        && data.get('couponCode', '') is string
         && data.items is list
         && data.items.size() > 0
         && data.items.size() <= 50;
