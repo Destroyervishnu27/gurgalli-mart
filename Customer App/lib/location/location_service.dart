@@ -42,6 +42,45 @@ class LocationException implements Exception {
   final LocationFailure reason;
 }
 
+/// The street-and-locality part of a geocoded address.
+///
+/// Android's geocoder puts the whole formatted address in `street`
+/// ("E-18, Chayadeep Colony, Mahesh Nagar, Jaipur, Rajasthan 302015, India").
+/// The city and pincode are stored separately, so they, the state, and the
+/// country are dropped here rather than shown twice.
+String areaFromGeocoder({
+  String? street,
+  String? thoroughfare,
+  String? subLocality,
+  String? city,
+  String? state,
+  String? pincode,
+  String? country,
+}) {
+  bool present(String? value) => value != null && value.trim().isNotEmpty;
+  bool same(String a, String? b) =>
+      present(b) && a.toLowerCase() == b!.trim().toLowerCase();
+
+  final parts = <String>[];
+  for (final raw in (street ?? '').split(',')) {
+    final part = raw.trim();
+    if (part.isEmpty) continue;
+    if (same(part, city) || same(part, state) || same(part, country)) continue;
+    if (present(pincode) && part.contains(pincode!.trim())) continue;
+    if (!parts.any((kept) => kept.toLowerCase() == part.toLowerCase())) {
+      parts.add(part);
+    }
+  }
+  if (parts.isEmpty) {
+    for (final fallback in [thoroughfare, subLocality]) {
+      if (present(fallback) && !parts.contains(fallback!.trim())) {
+        parts.add(fallback.trim());
+      }
+    }
+  }
+  return parts.join(', ');
+}
+
 /// The device's GPS and geocoder, behind an interface so screens can be
 /// tested without either.
 abstract class LocationService {
@@ -96,10 +135,15 @@ class DeviceLocationService implements LocationService {
       );
       if (placemarks.isEmpty) return null;
       final place = placemarks.first;
-      final area = <String>{
-        if ((place.street ?? '').isNotEmpty) place.street!,
-        if ((place.subLocality ?? '').isNotEmpty) place.subLocality!,
-      }.join(', ');
+      final area = areaFromGeocoder(
+        street: place.street,
+        thoroughfare: place.thoroughfare,
+        subLocality: place.subLocality,
+        city: place.locality,
+        state: place.administrativeArea,
+        pincode: place.postalCode,
+        country: place.country,
+      );
       return PlaceDescription(
         area: area,
         city: place.locality ?? '',

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
+import '../../widgets/dark_status_bar.dart';
+
 import '../../catalogue/product_tile.dart';
 import '../../checkout/bill_summary.dart';
 import '../../checkout/slots.dart';
@@ -20,21 +22,23 @@ class OrderConfirmedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderProvider(orderId));
 
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: SafeArea(
-        child: order.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const CatalogueMessage(
-            icon: Icons.cloud_off_outlined,
-            text: 'We could not load your order. It is saved under Orders.',
+    return DarkStatusBar(
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: SafeArea(
+          child: order.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => const CatalogueMessage(
+              icon: Icons.cloud_off_outlined,
+              text: 'We could not load your order. It is saved under Orders.',
+            ),
+            data: (order) => order == null
+                ? const CatalogueMessage(
+                    icon: Icons.search_off,
+                    text: 'We could not find that order.',
+                  )
+                : _Confirmation(order: order),
           ),
-          data: (order) => order == null
-              ? const CatalogueMessage(
-                  icon: Icons.search_off,
-                  text: 'We could not find that order.',
-                )
-              : _Confirmation(order: order),
         ),
       ),
     );
