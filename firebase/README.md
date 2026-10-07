@@ -78,6 +78,13 @@ document, and the apps rely on them:
   readable only by the buyer, not on the delivery document.
 - **Checkout fees** come from `settings/checkout` (`deliveryFee`,
   `handlingFee`); both default to 0 if the document is missing.
+- **Wholesaler sign-up.** A wholesaler's `users` document also holds
+  `businessName`, `gstin`, `businessAddress`, and `businessDocUrl`; the
+  document itself is uploaded to `users/{uid}/business-docs/` in Storage.
+  The account starts `pending` and only `approveWholesaler` (or an admin)
+  can approve it. The one status change a wholesaler can make is from
+  `rejected` back to `pending`, by sending their details again.
+  `settings/support.phone` is the number the apps offer to call.
 - **Home screen content.** `banners/{id}` (`title`, `subtitle`,
   `imageUrl`, `order`, `active`) holds the promo banners, and a product
   with `isFeatured: true` appears under "Best Deals". Both are set by

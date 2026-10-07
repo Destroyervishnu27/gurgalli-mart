@@ -16,6 +16,15 @@ enum SessionStatus {
   /// wholesaler in the Customer App, or a customer in the Wholesaler App).
   wrongAccountType,
 
+  /// Wholesaler App only: the business details and document have not been
+  /// sent in yet, or are being sent again after a rejection.
+  needsBusinessDetails,
+
+  /// Wholesaler App only: the details are in and the admin has not approved
+  /// them (still under review, or rejected). No prices or ordering until
+  /// then.
+  awaitingApproval,
+
   /// Signed in, but with no delivery address inside an active zone yet.
   needsLocation,
 
@@ -41,8 +50,10 @@ class SessionController extends ChangeNotifier {
   final AccountType _accountType;
 
   StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<UserModel?>? _approvalSubscription;
   int _loadGeneration = 0;
   bool _disposed = false;
+  bool _editingBusinessDetails = false;
 
   SessionStatus _status = SessionStatus.loading;
   SessionStatus get status => _status;
@@ -107,15 +118,7 @@ class SessionController extends ChangeNotifier {
     final user = _user;
     if (user == null) return;
     await _users.updateName(user.uid, name);
-    _user = UserModel(
-      uid: user.uid,
-      phone: user.phone,
-      name: name,
-      accountType: user.accountType,
-      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
-      businessDocUrl: user.businessDocUrl,
-      addresses: user.addresses,
-    );
+    _user = user.copyWith(name: name);
     if (!_disposed) notifyListeners();
   }
 
@@ -131,22 +134,60 @@ class SessionController extends ChangeNotifier {
         if (saved.id != address.id) saved,
     ];
     await _users.updateAddresses(user.uid, addresses);
-    _user = UserModel(
-      uid: user.uid,
-      phone: user.phone,
-      name: user.name,
-      accountType: user.accountType,
-      wholesaleApprovalStatus: user.wholesaleApprovalStatus,
-      businessDocUrl: user.businessDocUrl,
-      addresses: addresses,
-    );
+    _user = user.copyWith(addresses: addresses);
     _deliveryAddress = address;
     _setStatus(SessionStatus.ready);
+  }
+
+  /// Wholesaler App: sends the business details and the uploaded document's
+  /// URL for the admin to review. After a rejection this puts the account
+  /// back under review.
+  Future<void> submitBusinessDetails({
+    required String businessName,
+    required String? gstin,
+    required String businessAddress,
+    required String businessDocUrl,
+  }) async {
+    final user = _user;
+    if (user == null) return;
+    final resubmitting =
+        user.wholesaleApprovalStatus == WholesaleApprovalStatus.rejected;
+    await _users.submitBusinessDetails(
+      user.uid,
+      businessName: businessName,
+      gstin: gstin,
+      businessAddress: businessAddress,
+      businessDocUrl: businessDocUrl,
+      resubmitting: resubmitting,
+    );
+    _user = user.copyWith(
+      businessName: businessName,
+      gstin: gstin,
+      businessAddress: businessAddress,
+      businessDocUrl: businessDocUrl,
+      wholesaleApprovalStatus: resubmitting
+          ? WholesaleApprovalStatus.pending
+          : null,
+    );
+    _editingBusinessDetails = false;
+    await _advance(() => _disposed);
+  }
+
+  /// Wholesaler App: reopens the business details form after a rejection.
+  void editBusinessDetails() {
+    if (_status != SessionStatus.awaitingApproval) return;
+    _editingBusinessDetails = true;
+    _setStatus(SessionStatus.needsBusinessDetails);
   }
 
   Future<void> _load(User? firebaseUser) async {
     final generation = ++_loadGeneration;
     bool superseded() => _disposed || generation != _loadGeneration;
+
+    // Not awaited: nothing here depends on the old listener having gone.
+    unawaited(_approvalSubscription?.cancel());
+    _approvalSubscription = null;
+    _editingBusinessDetails = false;
 
     if (firebaseUser == null) {
       _user = null;
@@ -162,11 +203,15 @@ class SessionController extends ChangeNotifier {
 
       if (profile == null) {
         // First sign-in from this app: the account takes this app's type,
-        // and keeps it.
+        // and keeps it. A wholesaler starts out pending; only an admin can
+        // approve one.
         profile = UserModel(
           uid: firebaseUser.uid,
           phone: firebaseUser.phoneNumber ?? '',
           accountType: _accountType,
+          wholesaleApprovalStatus: _accountType == AccountType.wholesaler
+              ? WholesaleApprovalStatus.pending
+              : null,
         );
         await _users.set(profile.uid, profile);
         if (superseded()) return;
@@ -177,26 +222,66 @@ class SessionController extends ChangeNotifier {
         _setStatus(SessionStatus.wrongAccountType);
         return;
       }
+      if (_accountType == AccountType.wholesaler) _followApproval(profile.uid);
 
-      // The most recently used address is first. Zones can change, so it is
-      // checked again on every launch.
-      final lastUsed = profile.addresses.isEmpty
-          ? null
-          : profile.addresses.first;
-      final serviceable =
-          lastUsed != null &&
-          await isServiceable(lat: lastUsed.lat, lng: lastUsed.lng);
-      if (superseded()) return;
-
-      _deliveryAddress = serviceable ? lastUsed : null;
-      _setStatus(
-        serviceable ? SessionStatus.ready : SessionStatus.needsLocation,
-      );
+      await _advance(superseded);
     } catch (error, stackTrace) {
       if (superseded()) return;
       debugPrint('Session load failed: $error\n$stackTrace');
       _setStatus(SessionStatus.failed);
     }
+  }
+
+  /// Moves the signed-in user to the furthest state they qualify for: a
+  /// wholesaler must first have sent in details and been approved, and
+  /// everyone needs a serviceable delivery address.
+  Future<void> _advance(bool Function() superseded) async {
+    final user = _user;
+    if (user == null) return;
+
+    if (_accountType == AccountType.wholesaler) {
+      if (!user.hasBusinessDetails || _editingBusinessDetails) {
+        _setStatus(SessionStatus.needsBusinessDetails);
+        return;
+      }
+      if (!user.isApprovedWholesaler) {
+        _setStatus(SessionStatus.awaitingApproval);
+        return;
+      }
+    }
+
+    // The most recently used address is first. Zones can change, so it is
+    // checked again on every launch.
+    final lastUsed = user.addresses.isEmpty ? null : user.addresses.first;
+    final serviceable =
+        lastUsed != null &&
+        await isServiceable(lat: lastUsed.lat, lng: lastUsed.lng);
+    if (superseded()) return;
+
+    _deliveryAddress = serviceable ? lastUsed : null;
+    _setStatus(serviceable ? SessionStatus.ready : SessionStatus.needsLocation);
+  }
+
+  /// Watches a wholesaler's profile so the app moves on by itself the moment
+  /// the admin approves or rejects them.
+  void _followApproval(String uid) {
+    _approvalSubscription = _users.watch(uid).listen((profile) async {
+      final current = _user;
+      if (profile == null || current == null || current.uid != uid) {
+        return;
+      }
+      final changed =
+          profile.wholesaleApprovalStatus != current.wholesaleApprovalStatus ||
+          profile.rejectionReason != current.rejectionReason;
+      if (!changed || _status != SessionStatus.awaitingApproval) return;
+      _user = profile;
+      try {
+        await _advance(() => _disposed);
+      } catch (error) {
+        debugPrint('Session advance failed: $error');
+        _setStatus(SessionStatus.failed);
+      }
+    }, onError: (Object error) => debugPrint('Profile stream failed: $error'));
   }
 
   void _setStatus(SessionStatus status) {
@@ -209,6 +294,7 @@ class SessionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _authSubscription?.cancel();
+    _approvalSubscription?.cancel();
     super.dispose();
   }
 }

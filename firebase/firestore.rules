@@ -32,7 +32,8 @@ service cloud.firestore {
     function validNewUser() {
       let data = request.resource.data;
       return data.keys().hasOnly(['phone', 'name', 'accountType',
-               'wholesaleApprovalStatus', 'businessDocUrl', 'addresses', 'fcmTokens'])
+               'wholesaleApprovalStatus', 'businessName', 'gstin', 'businessAddress',
+               'businessDocUrl', 'addresses', 'fcmTokens'])
         && data.phone == request.auth.token.phone_number
         && (
           (data.accountType == 'customer'
@@ -42,12 +43,24 @@ service cloud.firestore {
         );
     }
 
+    // What a user may change on their own profile. A wholesaler may also
+    // send their business details in again after a rejection, which puts the
+    // account back to "pending"; no other change of approval status is open
+    // to them.
+    function validOwnProfileUpdate() {
+      let editable = ['name', 'addresses', 'fcmTokens', 'businessName', 'gstin',
+                      'businessAddress', 'businessDocUrl'];
+      return changesOnly(editable)
+        || (changesOnly(editable.concat(['wholesaleApprovalStatus']))
+            && resource.data.accountType == 'wholesaler'
+            && resource.data.wholesaleApprovalStatus == 'rejected'
+            && request.resource.data.wholesaleApprovalStatus == 'pending');
+    }
+
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid) && validNewUser();
-      allow update: if isAdmin()
-        || (isOwner(uid)
-            && changesOnly(['name', 'addresses', 'businessDocUrl', 'fcmTokens']));
+      allow update: if isAdmin() || (isOwner(uid) && validOwnProfileUpdate());
       allow delete: if false;
     }
 

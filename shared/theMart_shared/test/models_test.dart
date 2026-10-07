@@ -40,6 +40,9 @@ void main() {
         'name': 'Sharma Kirana Store',
         'accountType': 'wholesaler',
         'wholesaleApprovalStatus': 'pending',
+        'businessName': 'Sharma Kirana Store',
+        'gstin': '08ABCDE1234F1Z5',
+        'businessAddress': '12 Shanti Path, Jaipur',
         'businessDocUrl': 'https://example.com/doc.pdf',
         'addresses': [addressMap],
       };
@@ -49,6 +52,7 @@ void main() {
       expect(user.accountType, AccountType.wholesaler);
       expect(user.wholesaleApprovalStatus, WholesaleApprovalStatus.pending);
       expect(user.addresses.single.city, 'Jaipur');
+      expect(user.hasBusinessDetails, isTrue);
       expect(user.toMap(), map);
     });
 
@@ -63,6 +67,66 @@ void main() {
       expect(user.name, '');
       expect(user.addresses, isEmpty);
       expect(user.isApprovedWholesaler, isFalse);
+    });
+
+    test('business details are incomplete until the name, address, and '
+        'document are all there', () {
+      UserModel wholesaler(Map<String, dynamic> details) =>
+          UserModel.fromMap('uid4', {
+            'phone': '+919876543210',
+            'accountType': 'wholesaler',
+            'wholesaleApprovalStatus': 'pending',
+            ...details,
+          });
+
+      expect(wholesaler({}).hasBusinessDetails, isFalse);
+      expect(
+        wholesaler({
+          'businessName': 'Sharma Kirana',
+          'businessAddress': 'Jaipur',
+        }).hasBusinessDetails,
+        isFalse,
+      );
+      expect(
+        wholesaler({
+          'businessName': 'Sharma Kirana',
+          'businessAddress': 'Jaipur',
+          'businessDocUrl': 'https://example.com/doc.pdf',
+        }).hasBusinessDetails,
+        isTrue,
+      );
+    });
+
+    test('reads the admin\'s rejection reason, but never writes it', () {
+      final user = UserModel.fromMap('uid5', {
+        'phone': '+919876543210',
+        'accountType': 'wholesaler',
+        'wholesaleApprovalStatus': 'rejected',
+        'wholesaleReview': {'reason': 'Licence photo is unreadable'},
+      });
+
+      expect(user.rejectionReason, 'Licence photo is unreadable');
+      expect(user.toMap().containsKey('wholesaleReview'), isFalse);
+      expect(user.toMap().containsKey('rejectionReason'), isFalse);
+    });
+
+    test('copyWith changes only what it is given', () {
+      final user = UserModel.fromMap('uid6', {
+        'phone': '+919876543210',
+        'name': 'Sharma',
+        'accountType': 'wholesaler',
+        'wholesaleApprovalStatus': 'pending',
+        'businessName': 'Sharma Kirana',
+        'addresses': [addressMap],
+      });
+      final renamed = user.copyWith(name: 'R. Sharma');
+
+      expect(renamed.name, 'R. Sharma');
+      expect(renamed.uid, 'uid6');
+      expect(renamed.accountType, AccountType.wholesaler);
+      expect(renamed.wholesaleApprovalStatus, WholesaleApprovalStatus.pending);
+      expect(renamed.businessName, 'Sharma Kirana');
+      expect(renamed.addresses.single.city, 'Jaipur');
     });
 
     test('only an approved wholesaler counts as approved', () {

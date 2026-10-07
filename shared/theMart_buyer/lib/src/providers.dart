@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
+import 'business/document_picker.dart';
 import 'buyer_config.dart';
 import 'location/delivery_map.dart';
 import 'location/location_service.dart';
@@ -57,6 +58,14 @@ final deliveryRepositoryProvider = Provider<DeliveryRepository>(
 
 final trackingMapBuilderProvider = Provider<TrackingMapBuilder>(
   (ref) => buildGoogleTrackingMap,
+);
+
+final storageServiceProvider = Provider<StorageService>(
+  (ref) => StorageService(),
+);
+
+final documentPickerProvider = Provider<DocumentPicker>(
+  (ref) => pickDocumentFromDevice,
 );
 
 final couponRepositoryProvider = Provider<CouponRepository>(

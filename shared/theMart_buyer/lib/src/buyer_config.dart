@@ -28,10 +28,24 @@ class BuyerAppConfig {
         'sign in here with a different number.',
   );
 
+  /// The separate Wholesaler App, for shop owners and other bulk buyers.
+  static const wholesaler = BuyerAppConfig(
+    accountType: AccountType.wholesaler,
+    appTitle: 'The Mart Wholesaler',
+    tagline: 'Wholesale prices for your business',
+    otherAppHint: 'Shopping for your home? Get “The Mart” app.',
+    wrongAccountTitle: 'This number is a retail customer account',
+    wrongAccountMessage:
+        'Please use “The Mart” app to shop with this number, or sign in '
+        'here with a different number.',
+  );
+
   /// The only kind of account this app serves. A new sign-in is created as
   /// this type, and an existing account of the other type is turned away,
   /// because the server prices by account type.
   final AccountType accountType;
+
+  bool get isWholesale => accountType == AccountType.wholesaler;
 
   /// The app's name in the task switcher.
   final String appTitle;

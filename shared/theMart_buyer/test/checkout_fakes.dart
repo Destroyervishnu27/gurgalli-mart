@@ -66,6 +66,11 @@ class FakeSettingsRepository extends Fake implements SettingsRepository {
   @override
   Stream<List<String>> watchTrendingSearches() => Stream.value(trending);
 
+  String? supportPhone;
+
+  @override
+  Stream<String?> watchSupportPhone() => Stream.value(supportPhone);
+
   @override
   Stream<CheckoutSettings> watchCheckout() => Stream.value(settings);
 }

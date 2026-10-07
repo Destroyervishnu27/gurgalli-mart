@@ -30,12 +30,14 @@ lib/src/
   router.dart               Routes, and which session state may be where
   providers.dart            Every backend/device dependency, overridable in tests
   session/                  Who is signed in and where they want delivery
+  business/                 Choosing a business document to upload
   location/                 GPS + geocoder wrapper, and the map widget
   catalogue/                Catalogue streams, the price cache, product tiles
   cart/                     The cart, saved in carts/{uid}
   checkout/                 Slots, the bill preview, and placing an order
   orders/                   Order streams, status wording, the tracking map
   features/auth/            Splash, Login, OTP
+  features/business/        Wholesaler only: Business Details, Pending Approval
   features/location/        Set Delivery Location, Out of Service Area
   features/shell/           Bottom navigation: Home, Categories, Cart, Orders, Account
   features/home/            Home: banners, categories, deals
@@ -66,6 +68,28 @@ itself that the shopper may move on:
   be changed or switched off.
 - A number that belongs to a wholesaler account is turned away, since one
   number has one account and letting it in would show wholesale prices here.
+
+## What the Wholesaler App adds
+
+Run with `BuyerAppConfig.wholesaler`, the same code behaves differently in
+these ways only:
+
+- A new sign-in is created as a wholesaler, pending approval.
+- Before anything else, the wholesaler fills in Business Details and uploads
+  a document (a photo or PDF, up to 10 MB), then waits on Pending Approval.
+  No price is fetched and no catalogue is shown until an admin approves
+  them. The screen watches the account and moves on by itself; if the admin
+  rejects it, it shows the reason and lets the wholesaler send the details
+  again.
+- Prices are whatever the server resolves for a wholesaler: the wholesale
+  price and, where set, a minimum order quantity.
+- The product page shows a per-unit price and the minimum order, and takes a
+  typed quantity instead of a stepper.
+- The Account screen leads with the business and its approval status.
+
+Minimum order quantities are not wholesaler-specific code: wherever a
+resolved price carries one, cards add that many at once, the cart will not
+step below it, and checkout is blocked for a line that is under it.
 
 ## How prices reach the screen
 

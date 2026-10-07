@@ -101,6 +101,8 @@ class CartLine {
     if (product == null) return 'No longer available';
     if (product.stock <= 0) return 'Out of stock';
     if (product.stock < item.qty) return 'Only ${product.stock} left';
+    final minQty = price?.minQty;
+    if (minQty != null && item.qty < minQty) return 'Minimum order is $minQty';
     return null;
   }
 

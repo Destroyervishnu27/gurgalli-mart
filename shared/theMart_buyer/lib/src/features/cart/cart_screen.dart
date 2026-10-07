@@ -133,6 +133,8 @@ class _CartLineTile extends ConsumerWidget {
     final productId = line.item.productId;
     void setQuantity(int quantity) =>
         changeCartQuantity(context, ref, productId, quantity);
+    // Going below the minimum order (1 for retail) takes the line out.
+    final removesLine = line.item.qty <= (line.price?.minQty ?? 1);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -172,16 +174,15 @@ class _CartLineTile extends ConsumerWidget {
                   children: [
                     IconButton.outlined(
                       icon: Icon(
-                        line.item.qty == 1
-                            ? Icons.delete_outline
-                            : Icons.remove,
+                        removesLine ? Icons.delete_outline : Icons.remove,
                         size: 18,
                       ),
-                      tooltip: line.item.qty == 1
+                      tooltip: removesLine
                           ? 'Remove from cart'
                           : 'Decrease quantity',
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => setQuantity(line.item.qty - 1),
+                      onPressed: () =>
+                          setQuantity(removesLine ? 0 : line.item.qty - 1),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(

@@ -117,6 +117,65 @@ describe("users", () => {
     await assertFails(updateDoc(own, {phone: "+919999999999"}));
   });
 
+  it("lets a wholesaler fill in their business details", async () => {
+    await arrange((db) =>
+      setDoc(doc(db, "users/w1"), {
+        ...customer,
+        accountType: "wholesaler",
+        wholesaleApprovalStatus: "pending",
+      }),
+    );
+    await assertSucceeds(
+      updateDoc(doc(asUser("w1"), "users/w1"), {
+        businessName: "Sharma Kirana Store",
+        gstin: "08ABCDE1234F1Z5",
+        businessAddress: "12 Shanti Path, Jaipur",
+        businessDocUrl: "https://example.com/licence.pdf",
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asUser("w2"), "users/w1"), {businessName: "Someone else"}),
+    );
+  });
+
+  it("lets a rejected wholesaler resubmit, which makes them pending again", async () => {
+    const wholesaler = (status: string) => ({
+      ...customer,
+      accountType: "wholesaler",
+      wholesaleApprovalStatus: status,
+    });
+    await arrange((db) => setDoc(doc(db, "users/w1"), wholesaler("rejected")));
+    const own = doc(asUser("w1"), "users/w1");
+
+    await assertFails(updateDoc(own, {wholesaleApprovalStatus: "approved"}));
+    await assertSucceeds(
+      updateDoc(own, {
+        businessDocUrl: "https://example.com/clearer.pdf",
+        wholesaleApprovalStatus: "pending",
+      }),
+    );
+    // Once pending again, the status is out of their hands.
+    await assertFails(updateDoc(own, {wholesaleApprovalStatus: "approved"}));
+    await assertFails(updateDoc(own, {wholesaleApprovalStatus: "rejected"}));
+  });
+
+  it("does not let an approved or pending wholesaler, or a customer, touch the status", async () => {
+    await arrange(async (db) => {
+      await setDoc(doc(db, "users/ok"), {
+        ...customer,
+        accountType: "wholesaler",
+        wholesaleApprovalStatus: "approved",
+      });
+      await setDoc(doc(db, "users/alice"), customer);
+    });
+    await assertFails(
+      updateDoc(doc(asUser("ok"), "users/ok"), {wholesaleApprovalStatus: "pending"}),
+    );
+    await assertFails(
+      updateDoc(doc(asUser("alice"), "users/alice"), {wholesaleApprovalStatus: "pending"}),
+    );
+  });
+
   it("keeps profiles private to their owner and admins", async () => {
     await arrange((db) => setDoc(doc(db, "users/alice"), customer));
 
