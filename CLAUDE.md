@@ -165,8 +165,8 @@ reference list):
     to it once the Customer App exists. Each Android app's SHA-1 and SHA-256
     must also be registered in Firebase for phone sign-in to work on a
     device.
-  - Not built yet: stock restore on cancellation, and server-side delivery
-    confirmation with the handover code (Phase 5). There is no payment
+  - Not built yet: stock restore on cancellation. (Server-side delivery
+    confirmation with the handover code was added in Phase 5.) There is no payment
     gateway by design in version 1, so `processRefund` refuses orders paid
     online and handles Cash on Delivery only.
 - [x] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
@@ -246,7 +246,47 @@ reference list):
     document in the Firebase console
   - "Contact Support" appears only when `settings/support.phone` is set;
     no support number has been provided yet
-- [ ] Phase 5 — Delivery Boy App MVP
+- [x] Phase 5 — Delivery Boy App MVP (app id `com.themart.delivery`, Dart
+      package `the_mart_delivery`, shown on the phone as "Mart Partner"; see
+      `Delivery Boy App/README.md`)
+  - [x] Backend: three more callables, `setPartnerOnline`,
+        `updateDeliveryStatus`, and `requestWithdrawal` (ten functions in
+        all). A partner holds one order at a time; a rejected order goes to
+        the next nearest free partner; an order nobody can take waits until
+        a partner goes on duty or finishes. Delivering needs the buyer's
+        handover code, marks the cash collected, and credits the partner.
+        Deployed to `the-mart-app-dev` on 2026-10-07
+  - [x] Shared package 0.9.0: delivery, partner, and withdrawal models,
+        `DeliveryService`, and the login and OTP screens, which moved here
+        from the buyer package so every app signs in the same way
+  - [x] The app: sign-in, KYC registration, pending approval, Duty Home,
+        incoming order alert, the delivery (pickup checklist, then the
+        buyer's code), history, earnings and withdrawal requests, account
+  - [x] Phase 5 exit check (2026-10-07): on the owner's Android phone,
+        against `the-mart-app-dev`, a partner signed in, sent KYC details,
+        was approved from the server side and the app moved on by itself,
+        and went on duty. An order placed from the Customer App on the same
+        phone reached the partner as a push notification and an offer; it
+        was accepted (the Customer App then showed the partner), picked up
+        (the order became "out for delivery"), and delivered with the code
+        shown in the Customer App. A wrong code, a rejected offer, the
+        earnings and history screens, and a withdrawal request were tried
+        too, and the server records matched each step. Not tried on the
+        device: choosing and uploading KYC documents (placeholder documents
+        were put on file from the server side, to avoid opening the owner's
+        files), a KYC rejection, the offer timing out, Navigate and Call,
+        and a partner actually moving
+  - Until the Admin panel exists (Phase 6), a partner is approved by
+    setting `kycStatus` to `approved` on their `deliveryPartners` document
+    in the Firebase console
+  - Assumed, not confirmed by the owner: a partner is paid ₹25 per delivery
+    plus ₹5 per km from the store (`settings/delivery`), and the cash they
+    collect is tracked separately from their earnings rather than deducted
+    from them
+  - Not built: photo proof of delivery, in-app turn-by-turn directions
+    (Navigate opens a maps app), a server-side timeout for an offer nobody
+    answers, incentives, paying withdrawals (an admin pays by hand), and
+    settling the cash a partner has collected
 - [ ] Phase 6 — Admin Web Panel MVP
 - [ ] Phase 7 — Admin Mobile App
 - [ ] Phase 8 — Integration Testing, QA & Security Hardening
