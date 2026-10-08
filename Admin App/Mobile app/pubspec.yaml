@@ -1,0 +1,26 @@
+name: the_mart_admin_mobile
+description: "The Mart Admin - manage the store from your phone."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  theMart_admin:
+    path: ../../shared/theMart_admin
+  firebase_core: ^4.15.0
+  flutter_riverpod: ^3.4.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
