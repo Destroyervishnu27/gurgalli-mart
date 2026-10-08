@@ -65,11 +65,10 @@ the other.
 
 ### Getting approved during development
 
-There is no Admin panel yet (Phase 6), so a new wholesaler stays on "Your
-account is under review" until someone approves them. Until the panel
-exists, set `wholesaleApprovalStatus` to `approved` on the user's document
-in the Firebase console (Firestore → `users` → the wholesaler's document).
-The app moves on by itself within a second or two.
+A new wholesaler stays on "Your account is under review" until an admin
+approves them: in the Admin panel, open Users, choose Pending Approval,
+open the wholesaler, and press Approve (or Reject, with a reason). The app
+moves on by itself within a second or two.
 
 ## Tests
 
