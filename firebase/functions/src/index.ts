@@ -1,6 +1,9 @@
 import "./config";
 
+export {approveDeliveryPartner} from "./approveDeliveryPartner";
 export {approveWholesaler} from "./approveWholesaler";
+export {assignDelivery} from "./assignDelivery";
+export {cancelOrder} from "./cancelOrder";
 export {checkServiceability} from "./checkServiceability";
 export {onOrderCreate} from "./onOrderCreate";
 export {onOrderStatusUpdate} from "./onOrderStatusUpdate";

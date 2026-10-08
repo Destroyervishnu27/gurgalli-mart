@@ -28,6 +28,9 @@ All run in `asia-south1` (Mumbai).
 | `onProductWrite` | Firestore trigger | Keeps a product's search `keywords` in step with its name. |
 | `approveWholesaler` | callable, admin | Approves or rejects a wholesaler and records who decided. |
 | `processRefund` | callable, admin | Refunds an order. Orders paid online are refused until a payment gateway is integrated. |
+| `cancelOrder` | callable, admin | Cancels an undelivered order: `{ orderId, reason }`. Puts its stock back, closes the unpaid payment, and frees a partner holding it. |
+| `assignDelivery` | callable, admin | Gives an order to a chosen partner, or moves it to another before it has left the store: `{ orderId, partnerId }`. |
+| `approveDeliveryPartner` | callable, admin | Approves or rejects a partner's KYC: `{ partnerId, decision, reason }`. A reason is required to reject. |
 | `setPartnerOnline` | callable, partner | The duty toggle: `{ online, lat, lng }`. Going on duty needs approved KYC and offers the partner the oldest waiting order. |
 | `updateDeliveryStatus` | callable, partner | Moves the caller's delivery forward: `{ deliveryId, action }` with `accept`, `reject`, `pickedUp`, or `deliver` (which needs `otp`, the buyer's handover code). |
 | `requestWithdrawal` | callable, partner | Moves `{ amount }` from the partner's balance into a `withdrawals` request for an admin to pay. |
@@ -116,6 +119,17 @@ document, and the apps rely on them:
 - **Withdrawals.** `withdrawals/{id}`: `partnerId`, `partnerName`,
   `amount`, `status` (`requested`, then `paid` or `rejected` by an admin),
   and a copy of the `bank` details. No money is moved by the backend.
+- **What an admin changes directly, and what goes through a function.**
+  Admins write the catalogue, pricing, stock, categories, zones, coupons,
+  banners, and settings straight to Firestore; the rules allow it. An
+  admin also marks an order `packed`, marks a withdrawal `paid` or
+  `rejected`, and zeroes a partner's `cashInHand` when the cash is handed
+  in. Anything that has to keep several documents in step (cancelling,
+  refunding, assigning a partner, approving a wholesaler or a partner)
+  goes through the admin callables above.
+- **Stock alerts.** A product's `reorderLevel` is the stock level at which
+  the admin wants to reorder; 0 means no alert. It is a catalogue field,
+  not pricing.
 - **Checkout fees** come from `settings/checkout` (`deliveryFee`,
   `handlingFee`); both default to 0 if the document is missing.
 - **Wholesaler sign-up.** A wholesaler's `users` document also holds
