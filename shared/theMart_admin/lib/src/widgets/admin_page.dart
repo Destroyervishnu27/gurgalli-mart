@@ -137,6 +137,27 @@ class StatusChip extends StatelessWidget {
   }
 }
 
+/// A dialog's heading: what it is about, and that thing's status. The
+/// status drops to its own line when the two do not fit side by side, as
+/// on a phone.
+class DialogHeading extends StatelessWidget {
+  const DialogHeading({super.key, required this.title, required this.status});
+
+  final String title;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.sm,
+      children: [Text(title), status],
+    );
+  }
+}
+
 /// Shows a stream's data, a spinner while it loads, or a message if it
 /// fails.
 class AsyncPanel<T> extends StatelessWidget {

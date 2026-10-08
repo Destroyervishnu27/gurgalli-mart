@@ -227,6 +227,7 @@ class _CouponDialogState extends ConsumerState<_CouponDialog> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 DropdownButtonFormField<DiscountType>(
+                  isExpanded: true,
                   initialValue: _type,
                   decoration: const InputDecoration(labelText: 'Discount Type'),
                   items: const [

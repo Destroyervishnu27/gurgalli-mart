@@ -227,13 +227,9 @@ class _PartnerDialogState extends ConsumerState<_PartnerDialog> {
     );
 
     return AlertDialog(
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(partner.name.isEmpty ? partner.phone : partner.name),
-          ),
-          StatusChip(_kycLabel(partner), color: _kycColor(partner)),
-        ],
+      title: DialogHeading(
+        title: partner.name.isEmpty ? partner.phone : partner.name,
+        status: StatusChip(_kycLabel(partner), color: _kycColor(partner)),
       ),
       content: SizedBox(
         width: 520,
