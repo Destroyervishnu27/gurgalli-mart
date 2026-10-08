@@ -1,7 +1,7 @@
 // Grants or removes the `admin` custom claim that the security rules and the
 // admin-only functions check.
 //
-//   npm run set-admin -- <project-id> <uid-or-phone> [--remove]
+//   npm run set-admin -- <project-id> <uid-phone-or-email> [--remove]
 //
 // Against a real project this needs credentials: run
 // `gcloud auth application-default login` first, or set
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   const [projectId, target] = args.filter((arg) => arg !== "--remove");
   if (!projectId || !target) {
     throw new Error(
-      "Usage: npm run set-admin -- <project-id> <uid-or-phone> [--remove]",
+      "Usage: npm run set-admin -- <project-id> <uid-phone-or-email> [--remove]",
     );
   }
 
@@ -24,7 +24,9 @@ async function main(): Promise<void> {
   const auth = getAuth();
   const user = target.startsWith("+")
     ? await auth.getUserByPhoneNumber(target)
-    : await auth.getUser(target);
+    : target.includes("@")
+      ? await auth.getUserByEmail(target)
+      : await auth.getUser(target);
 
   const claims = {...(user.customClaims ?? {})};
   if (remove) {

@@ -29,7 +29,8 @@ the-mart/
 │   └── functions/             Cloud Functions (Node.js/TypeScript)
 ├── shared/
 │   ├── theMart_shared/        Shared Dart package: models, Firebase services, theme, widgets
-│   └── theMart_buyer/         The shopping app itself, shared by the Customer and Wholesaler apps
+│   ├── theMart_buyer/         The shopping app itself, shared by the Customer and Wholesaler apps
+│   └── theMart_admin/         The admin panel itself, shared by the Admin Web and Admin Mobile apps
 ├── Admin App/
 │   ├── Mobile app/            Flutter app — Android + iOS (Admin)
 │   └── Web/                   Flutter web build of the Admin panel
@@ -38,8 +39,11 @@ the-mart/
 └── Wholesaler App/            Flutter app — Android + iOS (wholesale/bulk buyers only, separate from Customer App)
 ```
 
-Five Flutter apps, two shared Dart packages, one Firebase backend.
-`theMart_shared` is used by every app. `theMart_buyer` holds every screen
+Five Flutter apps, three shared Dart packages, one Firebase backend.
+`theMart_shared` is used by every app. `theMart_admin` holds every screen
+of the admin panel, and lays itself out for a browser or a phone; the two
+Admin App folders are thin shells that run it. Change admin behaviour in
+`shared/theMart_admin`. `theMart_buyer` holds every screen
 of the shopping app; the Customer App and Wholesaler App folders are thin
 shells that run it with their own `BuyerAppConfig` (account type and
 wording), so buyer screens are written once. Change buyer behaviour in
@@ -165,8 +169,8 @@ reference list):
     to it once the Customer App exists. Each Android app's SHA-1 and SHA-256
     must also be registered in Firebase for phone sign-in to work on a
     device.
-  - Not built yet: stock restore on cancellation. (Server-side delivery
-    confirmation with the handover code was added in Phase 5.) There is no payment
+  - Stock restore on cancellation and server-side delivery confirmation
+    were added later (Phases 6 and 5). There is no payment
     gateway by design in version 1, so `processRefund` refuses orders paid
     online and handles Cash on Delivery only.
 - [x] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
@@ -241,9 +245,7 @@ reference list):
         with Cash on Delivery and confirmed by `onOrderCreate`. Not tried
         on the device: rejection and resubmission, and one app turning
         away the other's account (both are covered by automated tests)
-  - Until the Admin panel exists (Phase 6), a wholesaler is approved by
-    setting `wholesaleApprovalStatus` to `approved` on their `users`
-    document in the Firebase console
+  - A wholesaler is approved from the Admin panel's Users section
   - "Contact Support" appears only when `settings/support.phone` is set;
     no support number has been provided yet
 - [x] Phase 5 — Delivery Boy App MVP (app id `com.themart.delivery`, Dart
@@ -276,9 +278,7 @@ reference list):
         were put on file from the server side, to avoid opening the owner's
         files), a KYC rejection, the offer timing out, Navigate and Call,
         and a partner actually moving
-  - Until the Admin panel exists (Phase 6), a partner is approved by
-    setting `kycStatus` to `approved` on their `deliveryPartners` document
-    in the Firebase console
+  - A partner is approved from the Admin panel's Delivery Partners section
   - Assumed, not confirmed by the owner: a partner is paid ₹25 per delivery
     plus ₹5 per km from the store (`settings/delivery`), and the cash they
     collect is tracked separately from their earnings rather than deducted
@@ -287,7 +287,43 @@ reference list):
     (Navigate opens a maps app), a server-side timeout for an offer nobody
     answers, incentives, paying withdrawals (an admin pays by hand), and
     settling the cash a partner has collected
-- [ ] Phase 6 — Admin Web Panel MVP
+- [x] Phase 6 — Admin Web Panel MVP (Dart package `the_mart_admin_web`; the
+      panel itself is `shared/theMart_admin`; see both READMEs)
+  - [x] Backend: four more admin callables, `cancelOrder` (puts stock
+        back), `assignDelivery`, `approveDeliveryPartner`, and
+        `completePickup` (fourteen functions in all). Deployed to
+        `the-mart-app-dev` on 2026-10-08
+  - [x] The panel: login, Dashboard, Catalogue with the pricing form,
+        Categories, Orders, Inventory, Delivery Zones on a map, Delivery
+        Partners with KYC review and payouts, Users with wholesaler
+        approval, Promotions (coupons), Analytics, Settings
+  - [x] Sign-in is email and password, and the account needs the `admin`
+        claim. Email sign-in is enabled on `the-mart-app-dev`. The owner's
+        account (`vishnusainideveloper27@gmail.com`) is an admin and sets
+        its password with "Forgot password?". A second admin,
+        `dev-admin@themart.test`, exists for development checks; its
+        password is not in the repo
+  - [x] Deployed to a Firebase Hosting preview channel,
+        https://the-mart-app-dev--dev-8ap6wm7v.web.app (expires
+        2026-11-07; redeploy to renew, see `Admin App/Web/README.md`)
+  - [x] Phase 6 exit check (2026-10-08), on that deployed panel in a real
+        browser against `the-mart-app-dev`: signed in as an admin; every
+        section showed the live data; a product was added with its pricing
+        and deleted; a zone was drawn by tapping the map, saved, and
+        removed; a waiting test order was cancelled with a reason and its
+        stock came back. Not tried on the deployed panel: approving a
+        wholesaler or a partner (nobody was waiting), assigning a partner,
+        a refund, a pickup hand-over, uploading a product image, and
+        saving Settings. Automated tests cover all of them
+  - The pricing form follows the owner's pricing model (one MRP, a retail
+    discount, a wholesale price), not the two full price blocks in the
+    plan's wording. It works out no price: the catalogue shows what was
+    entered, and the server resolves what a buyer pays
+  - The zone map uses OpenStreetMap tiles, so the panel needs no Maps key
+  - Not built: banner scheduling, push or SMS campaigns, bulk CSV upload,
+    admin roles (every admin can do everything), and setting a coupon's
+    validity dates. Analytics is worked out in the browser from the most
+    recent 200 orders
 - [ ] Phase 7 — Admin Mobile App
 - [ ] Phase 8 — Integration Testing, QA & Security Hardening
 - [ ] Phase 9 — Store Release & Production Deploy

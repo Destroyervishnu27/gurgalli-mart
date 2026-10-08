@@ -49,3 +49,6 @@ Thumbs.db
 shared/theMart_shared/pubspec.lock
 
 shared/theMart_buyer/pubspec.lock
+
+# The staged Admin Web build that Hosting serves; see scripts/stage-admin-web.mjs
+firebase/hosting/

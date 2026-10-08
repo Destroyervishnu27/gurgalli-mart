@@ -25,11 +25,25 @@
     }
   ],
   "hosting": {
-    "public": "public",
+    "public": "hosting/admin",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|wasm|otf|ttf|png|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      }
+    ],
+    "predeploy": [
+      "node scripts/stage-admin-web.mjs"
     ]
   },
   "emulators": {

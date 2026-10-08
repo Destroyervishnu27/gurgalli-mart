@@ -329,3 +329,57 @@ describe("approveDeliveryPartner", () => {
     expect((await partner("ravi").get()).get("kycStatus")).toBe("pending");
   });
 });
+
+describe("completePickup", () => {
+  const pickup = () =>
+    placeOrder({fulfilmentType: "pickupPoint", pickupZoneId: "z1", address: null});
+  const code = async (orderId: string): Promise<string> =>
+    (await order(orderId).collection("private").doc("delivery").get()).get("otp");
+  const wrong = (otp: string): string => (otp === "0000" ? "1111" : "0000");
+
+  it("hands the order over for the buyer's code and takes the cash", async () => {
+    const orderId = await pickup();
+
+    const result = await admin.call("completePickup", {orderId, otp: await code(orderId)});
+
+    expect(result).toEqual({orderId, status: "delivered"});
+    const collected = await order(orderId).get();
+    expect(collected.get("status")).toBe("delivered");
+    expect(collected.get("deliveredAt")).toBeTruthy();
+    const payment = await adminDb.doc(`payments/${collected.get("paymentId")}`).get();
+    expect(payment.data()).toMatchObject({status: "success", collectedBy: USERS.admin});
+  });
+
+  it("refuses a wrong code and says how many tries are left", async () => {
+    const orderId = await pickup();
+
+    expect(
+      await refusal(admin.call("completePickup", {orderId, otp: wrong(await code(orderId))})),
+    ).toEqual({
+      code: "functions/invalid-argument",
+      message: "That code is not correct. 4 tries left.",
+    });
+    expect((await order(orderId).get()).get("status")).toBe("confirmed");
+  });
+
+  it("is not for delivery orders, closed orders, or anyone but an admin", async () => {
+    const delivery = await placeOrder();
+    const orderId = await pickup();
+    const otp = await code(orderId);
+
+    await expect(
+      admin.call("completePickup", {orderId: delivery, otp: await code(delivery)}),
+    ).rejects.toMatchObject({code: "functions/failed-precondition"});
+    await expect(
+      customer.call("completePickup", {orderId, otp}),
+    ).rejects.toMatchObject({code: "functions/permission-denied"});
+    await expect(admin.call("completePickup", {orderId, otp: "12"})).rejects.toMatchObject({
+      code: "functions/invalid-argument",
+    });
+
+    await admin.call("completePickup", {orderId, otp});
+    await expect(admin.call("completePickup", {orderId, otp})).rejects.toMatchObject({
+      code: "functions/failed-precondition",
+    });
+  });
+});

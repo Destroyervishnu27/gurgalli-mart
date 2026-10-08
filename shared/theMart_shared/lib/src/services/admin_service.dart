@@ -72,6 +72,14 @@ class AdminService {
         'reason': reason,
       });
 
+  /// Hands a Pickup Point order over at the counter, for the 4-digit
+  /// [code] the buyer shows from their app.
+  Future<void> completePickup(String orderId, {required String code}) =>
+      _functions.httpsCallable('completePickup').call<Object?>({
+        'orderId': orderId,
+        'otp': code,
+      });
+
   /// Refunds an order, in full unless an [amount] is given.
   Future<void> refundOrder(
     String orderId, {

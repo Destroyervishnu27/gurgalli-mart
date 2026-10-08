@@ -92,11 +92,9 @@ separate one just keeps the test accounts apart.)
 
 ### Getting approved during development
 
-There is no Admin panel yet (Phase 6). Until it exists, set `kycStatus` to
-`approved` on the partner's document in the Firebase console (Firestore →
-`deliveryPartners` → the partner's document). The app moves on by itself
-within a second or two. To try a rejection, set it to `rejected` and add a
-`rejectionReason`.
+In the Admin panel, open Delivery Partners, open the partner, and press
+Approve (or Reject, with a reason). The app moves on by itself within a
+second or two.
 
 ### Trying a delivery
 

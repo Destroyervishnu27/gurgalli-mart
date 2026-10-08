@@ -37,6 +37,7 @@ jobs:
           projects=(
             "shared/theMart_shared"
             "shared/theMart_buyer"
+            "shared/theMart_admin"
             "Customer App"
             "Wholesaler App"
             "Delivery Boy App"
