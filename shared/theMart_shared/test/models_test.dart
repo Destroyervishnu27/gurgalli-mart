@@ -151,6 +151,7 @@ void main() {
       'subCategory': 'atta',
       'packSize': '5 kg',
       'stock': 40,
+      'reorderLevel': 10,
       'isFeatured': true,
     };
 
@@ -185,6 +186,33 @@ void main() {
       expect(product.subCategory, isNull);
       expect(product.inStock, isFalse);
       expect(product.isFeatured, isFalse);
+    });
+  });
+
+  group('ProductModel stock alerts', () {
+    ProductModel withStock(int stock, int reorderLevel) =>
+        ProductModel.fromMap('p1', {
+          'name': 'Atta',
+          'category': 'grocery',
+          'stock': stock,
+          'reorderLevel': reorderLevel,
+        });
+
+    test('is low once stock falls to the reorder level', () {
+      expect(withStock(11, 10).isLowStock, isFalse);
+      expect(withStock(10, 10).isLowStock, isTrue);
+      expect(withStock(1, 10).isLowStock, isTrue);
+    });
+
+    test('out of stock is not "low", and no level means no alert', () {
+      expect(withStock(0, 10).isLowStock, isFalse);
+      expect(withStock(0, 10).inStock, isFalse);
+      expect(withStock(3, 0).isLowStock, isFalse);
+    });
+
+    test('keeps the reorder level through a map', () {
+      expect(withStock(40, 12).toMap()['reorderLevel'], 12);
+      expect(ProductModel.fromMap('p1', const {}).reorderLevel, 0);
     });
   });
 

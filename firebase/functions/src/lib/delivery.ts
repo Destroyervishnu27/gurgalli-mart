@@ -1,4 +1,5 @@
 import {
+  DocumentData,
   DocumentReference,
   DocumentSnapshot,
   FieldValue,
@@ -7,7 +8,7 @@ import * as logger from "firebase-functions/logger";
 
 import {deliveryEarning, parsePayRates} from "./earnings";
 import {db, isDocId, userRef} from "./firestore";
-import {haversineKm, isValidCoordinate, parseZone} from "./geo";
+import {haversineKm, isValidCoordinate, parseZone, Zone} from "./geo";
 import {notify} from "./notify";
 import {round2} from "./pricing";
 
@@ -28,21 +29,115 @@ function isWaitingForPartner(order: DocumentSnapshot): boolean {
   );
 }
 
-/** An approved partner who is on duty and not already holding an order. */
-function isFree(partner: DocumentSnapshot): boolean {
+/** An approved partner who is not already holding an order. */
+function canTakeOrder(partner: DocumentSnapshot): boolean {
   return (
     partner.exists &&
     partner.get("kycStatus") === "approved" &&
-    partner.get("isOnline") === true &&
     !partner.get("activeDeliveryId")
   );
 }
+
+/** Free to be offered an order: able to take one, and on duty. */
+const isFree = (partner: DocumentSnapshot): boolean =>
+  canTakeOrder(partner) && partner.get("isOnline") === true;
 
 function addressLine(address: Record<string, unknown> | undefined): string {
   if (!address) return "";
   return [address.line1, address.line2, address.landmark, address.city, address.pincode]
     .filter((part): part is string => typeof part === "string" && part.trim() !== "")
     .join(", ");
+}
+
+/** What a delivery document says about its order, whoever carries it. */
+interface OfferDetails {
+  zone: Zone;
+  /** Everything on the delivery document except the partner and status. */
+  fields: DocumentData;
+}
+
+/** Works out the job an order is for a partner: the trip, pay, and cash. */
+async function describeOrder(order: DocumentSnapshot): Promise<OfferDetails | null> {
+  const zoneId: unknown = order.get("zoneId");
+  const zoneDoc = isDocId(zoneId)
+    ? await db.collection("zones").doc(zoneId).get()
+    : null;
+  const zone = zoneDoc?.exists ? parseZone(zoneDoc.id, zoneDoc.data() ?? {}) : null;
+  if (!zoneDoc || !zone) {
+    logger.error("Order has no usable zone", {order: order.id});
+    return null;
+  }
+
+  const userId: unknown = order.get("userId");
+  const buyer = isDocId(userId) ? await userRef(userId).get() : null;
+  const address = order.get("address") as Record<string, unknown> | undefined;
+  const dropLat = address?.lat;
+  const dropLng = address?.lng;
+  const distanceKm = isValidCoordinate(dropLat, dropLng)
+    ? round2(
+        haversineKm(
+          zone.centerLat,
+          zone.centerLng,
+          dropLat as number,
+          dropLng as number,
+        ),
+      )
+    : 0;
+  const rates = parsePayRates(
+    (await db.collection("settings").doc("delivery").get()).data(),
+  );
+  const items: unknown = order.get("items");
+  const itemCount = Array.isArray(items)
+    ? items.reduce((sum, item) => sum + (typeof item?.qty === "number" ? item.qty : 0), 0)
+    : 0;
+  const grandTotal: unknown = order.get("totals.grandTotal");
+
+  return {
+    zone,
+    fields: {
+      orderId: order.id,
+      userId: userId ?? null,
+      earning: deliveryEarning(rates, distanceKm),
+      distanceKm,
+      // Version 1 is Cash on Delivery only: the partner collects the bill.
+      cashToCollect: typeof grandTotal === "number" ? grandTotal : 0,
+      itemCount,
+      storeName: zone.name,
+      storeAddress: zoneDoc.get("storeAddress") ?? "",
+      storeLat: zone.centerLat,
+      storeLng: zone.centerLng,
+      dropAddress: addressLine(address),
+      dropLat: dropLat ?? null,
+      dropLng: dropLng ?? null,
+      customerName: buyer?.get("name") ?? "",
+      customerPhone: buyer?.get("phone") ?? "",
+      deliveredAt: null,
+    },
+  };
+}
+
+/** The delivery document for [partner] carrying the job in [details]. */
+function deliveryFor(details: OfferDetails, partner: DocumentSnapshot): DocumentData {
+  return {
+    ...details.fields,
+    partnerId: partner.id,
+    partnerName: partner.get("name") ?? "",
+    partnerPhone: partner.get("phone") ?? "",
+    status: "assigned",
+    createdAt: FieldValue.serverTimestamp(),
+  };
+}
+
+async function notifyOffer(
+  partner: DocumentReference,
+  orderId: string,
+  deliveryId: string,
+): Promise<void> {
+  await notify(partner, {
+    title: "New delivery request",
+    body: "Open the app to accept this order.",
+    data: {type: "deliveryRequest", orderId, deliveryId},
+  });
 }
 
 /**
@@ -54,16 +149,9 @@ function addressLine(address: Record<string, unknown> | undefined): string {
 export async function offerOrder(orderRef: DocumentReference): Promise<boolean> {
   const order = await orderRef.get();
   if (!isWaitingForPartner(order)) return false;
-
-  const zoneId: unknown = order.get("zoneId");
-  const zoneDoc = isDocId(zoneId)
-    ? await db.collection("zones").doc(zoneId).get()
-    : null;
-  const zone = zoneDoc?.exists ? parseZone(zoneDoc.id, zoneDoc.data() ?? {}) : null;
-  if (!zoneDoc || !zone) {
-    logger.error("Order has no usable zone", {order: orderRef.id});
-    return false;
-  }
+  const details = await describeOrder(order);
+  if (!details) return false;
+  const {zone} = details;
 
   const declined: unknown = order.get("declinedBy");
   const declinedBy = new Set(Array.isArray(declined) ? declined : []);
@@ -92,34 +180,6 @@ export async function offerOrder(orderRef: DocumentReference): Promise<boolean> 
       candidate.km !== null,
     )
     .sort((a, b) => a.km - b.km);
-  if (candidates.length === 0) {
-    logger.warn("No delivery partner free", {order: orderRef.id});
-    return false;
-  }
-
-  const userId: unknown = order.get("userId");
-  const buyer = isDocId(userId) ? await userRef(userId).get() : null;
-  const address = order.get("address") as Record<string, unknown> | undefined;
-  const dropLat = address?.lat;
-  const dropLng = address?.lng;
-  const distanceKm = isValidCoordinate(dropLat, dropLng)
-    ? round2(
-        haversineKm(
-          zone.centerLat,
-          zone.centerLng,
-          dropLat as number,
-          dropLng as number,
-        ),
-      )
-    : 0;
-  const rates = parsePayRates(
-    (await db.collection("settings").doc("delivery").get()).data(),
-  );
-  const items: unknown = order.get("items");
-  const itemCount = Array.isArray(items)
-    ? items.reduce((sum, item) => sum + (typeof item?.qty === "number" ? item.qty : 0), 0)
-    : 0;
-  const grandTotal: unknown = order.get("totals.grandTotal");
 
   for (const candidate of candidates) {
     const deliveryRef = db.collection("deliveries").doc();
@@ -131,30 +191,7 @@ export async function offerOrder(orderRef: DocumentReference): Promise<boolean> 
       if (!isWaitingForPartner(freshOrder)) return "taken";
       if (!isFree(partner)) return "busy";
 
-      transaction.set(deliveryRef, {
-        orderId: orderRef.id,
-        partnerId: partner.id,
-        userId: userId ?? null,
-        partnerName: partner.get("name") ?? "",
-        partnerPhone: partner.get("phone") ?? "",
-        status: "assigned",
-        earning: deliveryEarning(rates, distanceKm),
-        distanceKm,
-        // Version 1 is Cash on Delivery only: the partner collects the bill.
-        cashToCollect: typeof grandTotal === "number" ? grandTotal : 0,
-        itemCount,
-        storeName: zone.name,
-        storeAddress: zoneDoc.get("storeAddress") ?? "",
-        storeLat: zone.centerLat,
-        storeLng: zone.centerLng,
-        dropAddress: addressLine(address),
-        dropLat: dropLat ?? null,
-        dropLng: dropLng ?? null,
-        customerName: buyer?.get("name") ?? "",
-        customerPhone: buyer?.get("phone") ?? "",
-        deliveredAt: null,
-        createdAt: FieldValue.serverTimestamp(),
-      });
+      transaction.set(deliveryRef, deliveryFor(details, partner));
       transaction.update(orderRef, {
         deliveryPartnerId: partner.id,
         deliveryId: deliveryRef.id,
@@ -166,20 +203,99 @@ export async function offerOrder(orderRef: DocumentReference): Promise<boolean> 
 
     if (outcome === "taken") return false;
     if (outcome === "offered") {
-      await notify(candidate.ref, {
-        title: "New delivery request",
-        body: "Open the app to accept this order.",
-        data: {
-          type: "deliveryRequest",
-          orderId: orderRef.id,
-          deliveryId: deliveryRef.id,
-        },
-      });
+      await notifyOffer(candidate.ref, orderRef.id, deliveryRef.id);
       return true;
     }
   }
   logger.warn("No delivery partner free", {order: orderRef.id});
   return false;
+}
+
+/** Why an admin's assignment could not be made, in the admin's words. */
+export class AssignmentRefused extends Error {}
+
+/**
+ * Gives an order to the partner an admin chose, whether or not they are on
+ * duty or turned it down before. If another partner holds the order and has
+ * not collected it yet, it is taken from them. Throws [AssignmentRefused]
+ * with the reason if it cannot be done.
+ */
+export async function assignOrderTo(
+  orderRef: DocumentReference,
+  chosen: DocumentReference,
+): Promise<string> {
+  const order = await orderRef.get();
+  if (!order.exists) throw new AssignmentRefused("Order not found.");
+  const details = await describeOrder(order);
+  if (!details) {
+    throw new AssignmentRefused("This order has no delivery zone.");
+  }
+
+  const deliveryRef = db.collection("deliveries").doc();
+  const previous = await db.runTransaction(async (transaction) => {
+    const [freshOrder, partner] = await transaction.getAll(orderRef, chosen);
+    const status: unknown = freshOrder.get("status");
+    if (freshOrder.get("fulfilmentType") === "pickupPoint") {
+      throw new AssignmentRefused("A pickup order needs no delivery partner.");
+    }
+    if (status !== "confirmed" && status !== "packed") {
+      throw new AssignmentRefused(
+        "Only an order that has not left the store can be assigned.",
+      );
+    }
+    if (!partner.exists) throw new AssignmentRefused("Partner not found.");
+    if (freshOrder.get("deliveryPartnerId") === partner.id) {
+      throw new AssignmentRefused("That partner already has this order.");
+    }
+    if (partner.get("kycStatus") !== "approved") {
+      throw new AssignmentRefused("That partner is not approved.");
+    }
+    if (!canTakeOrder(partner)) {
+      throw new AssignmentRefused("That partner is busy with another order.");
+    }
+
+    // Take it from whoever holds it now.
+    const currentId: unknown = freshOrder.get("deliveryId");
+    const currentRef = isDocId(currentId)
+      ? db.collection("deliveries").doc(currentId)
+      : null;
+    const current = currentRef ? await transaction.get(currentRef) : null;
+    let previousPartner: DocumentReference | null = null;
+    if (currentRef && current?.exists) {
+      const held: unknown = current.get("status");
+      if (held === "assigned" || held === "accepted") {
+        const holder: unknown = current.get("partnerId");
+        transaction.update(currentRef, {status: "cancelled"});
+        if (isDocId(holder)) {
+          previousPartner = partnerRef(holder);
+          transaction.update(previousPartner, {
+            activeDeliveryId: FieldValue.delete(),
+          });
+        }
+      }
+    }
+
+    transaction.set(deliveryRef, deliveryFor(details, partner));
+    transaction.update(orderRef, {
+      deliveryPartnerId: partner.id,
+      deliveryId: deliveryRef.id,
+      awaitingPartner: false,
+    });
+    transaction.update(chosen, {activeDeliveryId: deliveryRef.id});
+    return previousPartner;
+  });
+
+  await notifyOffer(chosen, orderRef.id, deliveryRef.id);
+  if (previous) {
+    await notify(previous, {
+      title: "Delivery reassigned",
+      body: "An order you were given has gone to another partner.",
+      data: {type: "deliveryCancelled", orderId: orderRef.id},
+    });
+    // The partner who lost it is free for another order.
+    await offerWaitingOrders();
+  }
+  return deliveryRef.id;
 }
 
 /**

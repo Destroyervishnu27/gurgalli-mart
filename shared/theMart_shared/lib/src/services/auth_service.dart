@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// Phone number + OTP sign-in, shared by the Customer, Wholesaler, and
-/// Delivery Boy apps.
+/// Sign-in for every app: phone number + OTP for the Customer, Wholesaler,
+/// and Delivery Boy apps, and email + password for the Admin apps.
 class AuthService {
   AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
 
@@ -60,6 +60,26 @@ class AuthService {
       smsCode: smsCode,
     );
     return _auth.signInWithCredential(credential);
+  }
+
+  /// Email and password sign-in, used by the Admin apps.
+  Future<UserCredential> signInWithEmail({
+    required String email,
+    required String password,
+  }) => _auth.signInWithEmailAndPassword(email: email, password: password);
+
+  /// Emails a link for choosing a new password.
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: email);
+
+  /// Whether the signed-in user carries the `admin` claim. The claim is
+  /// set with the `set-admin` script; set [refresh] to pick up a claim
+  /// given since the user signed in.
+  Future<bool> isAdmin({bool refresh = false}) async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    final token = await user.getIdTokenResult(refresh);
+    return token.claims?['admin'] == true;
   }
 
   Future<void> signOut() => _auth.signOut();

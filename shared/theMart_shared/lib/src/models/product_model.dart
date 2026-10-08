@@ -15,6 +15,7 @@ class ProductModel {
     this.subCategory,
     this.packSize,
     this.stock = 0,
+    this.reorderLevel = 0,
     this.isFeatured = false,
   });
 
@@ -28,6 +29,7 @@ class ProductModel {
         subCategory: map['subCategory'] as String?,
         packSize: map['packSize'] as String?,
         stock: toInt(map['stock']),
+        reorderLevel: toInt(map['reorderLevel']),
         isFeatured: map['isFeatured'] as bool? ?? false,
       );
 
@@ -47,10 +49,17 @@ class ProductModel {
 
   final int stock;
 
+  /// The stock level at or below which the admin wants to reorder; 0
+  /// means no alert.
+  final int reorderLevel;
+
   /// Picked by the admin to appear under "Best Deals" on the Home screen.
   final bool isFeatured;
 
   bool get inStock => stock > 0;
+
+  /// In stock, but down to the reorder level.
+  bool get isLowStock => stock > 0 && stock <= reorderLevel;
 
   String? get primaryImage => images.isEmpty ? null : images.first;
 
@@ -62,6 +71,7 @@ class ProductModel {
     'subCategory': subCategory,
     'packSize': packSize,
     'stock': stock,
+    'reorderLevel': reorderLevel,
     'isFeatured': isFeatured,
   };
 }
