@@ -64,19 +64,27 @@ class DashboardScreen extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Wrap(
-                  spacing: AppSpacing.lg,
-                  runSpacing: AppSpacing.lg,
-                  children: [
-                    _Kpi(label: 'Orders today', value: '${todays.length}'),
-                    _Kpi(label: 'Sales today', value: formatPrice(sales)),
-                    _Kpi(label: 'Orders in progress', value: '${live.length}'),
-                    _Kpi(
-                      label: 'Waiting for approval',
-                      value: '$awaitingApproval',
-                    ),
-                    _Kpi(label: 'Low or out of stock', value: '$lowStock'),
-                  ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Two to a row on a phone; a fixed size where there is
+                    // room for more.
+                    final width = constraints.maxWidth < 520
+                        ? (constraints.maxWidth - AppSpacing.md) / 2
+                        : 220.0;
+                    Widget kpi(String label, String value) =>
+                        _Kpi(label: label, value: value, width: width);
+                    return Wrap(
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.md,
+                      children: [
+                        kpi('Orders today', '${todays.length}'),
+                        kpi('Sales today', formatPrice(sales)),
+                        kpi('Orders in progress', '${live.length}'),
+                        kpi('Waiting for approval', '$awaitingApproval'),
+                        kpi('Low or out of stock', '$lowStock'),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Panel(
@@ -123,17 +131,18 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _Kpi extends StatelessWidget {
-  const _Kpi({required this.label, required this.value});
+  const _Kpi({required this.label, required this.value, required this.width});
 
   final String label;
   final String value;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return SizedBox(
-      width: 220,
+      width: width,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),

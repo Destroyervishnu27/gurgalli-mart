@@ -66,8 +66,8 @@ class PartnersScreen extends ConsumerWidget {
             child: AdminTable(
               columns: const [
                 'Partner',
-                'Phone',
                 'KYC',
+                'Phone',
                 'Duty',
                 'Deliveries',
                 'Earnings due',
@@ -88,13 +88,13 @@ class PartnersScreen extends ConsumerWidget {
                           partner.name.isEmpty ? '(no name yet)' : partner.name,
                         ),
                       ),
-                      DataCell(Text(partner.phone)),
                       DataCell(
                         StatusChip(
                           _kycLabel(partner),
                           color: _kycColor(partner),
                         ),
                       ),
+                      DataCell(Text(partner.phone)),
                       DataCell(Text(partner.isOnline ? 'On duty' : 'Off duty')),
                       DataCell(Text('${partner.deliveredCount}')),
                       DataCell(Text(formatPrice(partner.balance))),
