@@ -90,12 +90,18 @@ final deliveryMapBuilderProvider = Provider<DeliveryMapBuilder>(
   (ref) => buildGoogleDeliveryMap,
 );
 
+/// Registers the phone for the shopper's order updates.
+final pushRegistrarProvider = Provider<PushRegistrar>(
+  (ref) => FcmPushRegistrar(),
+);
+
 final sessionProvider = Provider<SessionController>((ref) {
   final session = SessionController(
     auth: ref.watch(authServiceProvider),
     users: ref.watch(userRepositoryProvider),
     serviceability: ref.watch(serviceabilityServiceProvider),
     accountType: ref.watch(buyerConfigProvider).accountType,
+    push: ref.watch(pushRegistrarProvider),
   )..start();
   ref.onDispose(session.dispose);
   return session;

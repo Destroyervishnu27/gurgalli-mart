@@ -1,6 +1,6 @@
 name: theMart_shared
 description: Shared models, Firebase services, theme, and widgets for The Mart apps.
-version: 0.10.0
+version: 0.11.0
 publish_to: none
 
 environment:
@@ -13,7 +13,9 @@ dependencies:
   file_picker: ^13.1.0
   firebase_auth: ^6.7.0
   firebase_core: ^4.15.0
+  firebase_crashlytics: ^5.0.0
   firebase_messaging: ^16.7.0
+  firebase_performance: ^0.11.0
   firebase_storage: ^13.6.0
   flutter:
     sdk: flutter

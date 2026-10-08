@@ -279,6 +279,19 @@ AddressModel savedAddress({
 );
 
 /// Everything the app talks to, replaced with fakes.
+/// Records which accounts this phone was registered for pushes on.
+class FakePushRegistrar implements PushRegistrar {
+  final List<String> registered = [];
+  final List<String> unregistered = [];
+
+  @override
+  Future<void> register(String accountId) async => registered.add(accountId);
+
+  @override
+  Future<void> unregister(String accountId) async =>
+      unregistered.add(accountId);
+}
+
 class TestBackend {
   TestBackend({User? signedInAs})
     : auth = FakeAuthService(signedInAs: signedInAs);
@@ -289,6 +302,7 @@ class TestBackend {
   BuyerAppConfig config = BuyerAppConfig.customer;
   final users = FakeUserRepository();
   final storage = FakeStorageService();
+  final push = FakePushRegistrar();
 
   /// What the file picker hands back; null means the user cancelled.
   PickedDocument? pickedDocument;
@@ -381,6 +395,7 @@ Future<void> pumpApp(WidgetTester tester, TestBackend backend) async {
         authServiceProvider.overrideWithValue(backend.auth),
         userRepositoryProvider.overrideWithValue(backend.users),
         storageServiceProvider.overrideWithValue(backend.storage),
+        pushRegistrarProvider.overrideWithValue(backend.push),
         documentPickerProvider.overrideWithValue(
           () async => backend.pickedDocument,
         ),

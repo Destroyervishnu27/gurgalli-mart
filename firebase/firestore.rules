@@ -8,8 +8,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // An account of one of the apps: a phone sign-in (buyers and delivery
+    // partners) or an admin. The Admin panel signs in by email, which leaves
+    // email sign-up open to anyone on the internet, so an email account
+    // without the admin claim counts as nobody.
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && (request.auth.token.get('phone_number', null) != null
+            || request.auth.token.get('admin', false) == true);
     }
 
     // Admins carry a custom claim set with the set-admin script.

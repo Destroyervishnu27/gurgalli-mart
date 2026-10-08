@@ -113,6 +113,16 @@ screen shows the server's bill, not the app's preview. If the server has
 not answered in 40 seconds the shopper is sent to Orders instead of being
 left on a spinner.
 
+## Order updates as notifications
+
+Once a shopper is signed in to the right app for their account, the session
+registers the phone for push notifications (`PushRegistrar`, from the
+shared package): it asks for permission and stores the device token on the
+shopper's `users` document, where the Cloud Functions look for it. Signing
+out takes the token off again. A wholesaler waiting for approval is
+registered too, so the approval can reach them. The app does nothing
+special when a notification is tapped: it opens where it was left.
+
 ## Tests
 
 Run from this folder:

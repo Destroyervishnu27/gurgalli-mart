@@ -40,6 +40,7 @@ class SessionController extends ChangeNotifier {
     required this._users,
     required this._serviceability,
     required this._accountType,
+    required this._push,
   });
 
   final AuthService _auth;
@@ -48,6 +49,7 @@ class SessionController extends ChangeNotifier {
 
   /// The only account type this app serves.
   final AccountType _accountType;
+  final PushRegistrar _push;
 
   StreamSubscription<User?>? _authSubscription;
   StreamSubscription<UserModel?>? _approvalSubscription;
@@ -87,7 +89,12 @@ class SessionController extends ChangeNotifier {
   /// Reloads the session after a failure.
   Future<void> retry() => _load(_auth.currentUser);
 
-  Future<void> signOut() => _auth.signOut();
+  /// Signs out, taking this phone off the account's order updates first.
+  Future<void> signOut() async {
+    final user = _user;
+    if (user != null) await _push.unregister(user.uid);
+    await _auth.signOut();
+  }
 
   /// Sends the user back to the location screen to pick another address.
   void changeDeliveryAddress() {
@@ -223,6 +230,8 @@ class SessionController extends ChangeNotifier {
         return;
       }
       if (_accountType == AccountType.wholesaler) _followApproval(profile.uid);
+      // Not awaited: asking to allow notifications must not hold up the app.
+      unawaited(_push.register(profile.uid));
 
       await _advance(superseded);
     } catch (error, stackTrace) {

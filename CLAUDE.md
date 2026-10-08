@@ -221,8 +221,8 @@ reference list):
         Delivery Boy App and Admin panel exist
   - Not built in the Customer App: wallet, loyalty and referrals (planned
     post-launch), invoice download, in-app support chat, address-search
-    suggestions, and push-notification handling in the app (the server
-    sends them; the app does not yet register a device token)
+    suggestions, and opening the right screen when a notification is
+    tapped (the phone does receive order updates, since Phase 8)
 - [x] Phase 4 — Wholesaler App MVP (app id `com.themart.wholesaler`, Dart
       package `the_mart_wholesaler`; see `Wholesaler App/README.md`)
   - [x] The shopping app moved out of `Customer App/` into
@@ -341,7 +341,49 @@ reference list):
         product form, order actions that change an order, and opening an
         uploaded document
   - iOS has not been built (no Mac); the iOS project is configured
-- [ ] Phase 8 — Integration Testing, QA & Security Hardening
+- [x] Phase 8 — Integration Testing, QA & Security Hardening
+  - [x] End-to-end order, once from each buyer app (2026-10-08, on the
+        owner's Android phone against `the-mart-app-dev`, with nothing
+        changed by hand in the database): the order was placed with Cash on
+        Delivery, the Admin app showed it and marked it packed, the partner
+        accepted it, picked it up and delivered it with the code the buyer's
+        app showed, and the buyer rated it. In the Wholesaler run the offer
+        timed out before it was accepted, so the admin assigned the partner
+        from the order ("Assign Partner"), which is what that button is for
+  - [x] Zone cases are covered by the emulator tests: just inside, just
+        outside, and on the edge of a radius; overlapping zones (the nearest
+        store gets the order); and a deactivated zone (new orders to
+        addresses only it covers are cancelled)
+  - [x] Security: `npm run attack-check` (see `firebase/README.md`) signs in
+        to the deployed project as a stranger and as a real customer and
+        tries 55 things that must be refused; all are. It found one hole,
+        now closed: anyone could create an email account (email sign-in is
+        on for the Admin panel) and read the catalogue, zones, coupons and
+        settings. The rules now treat an account with neither a phone number
+        nor the `admin` claim as signed out
+  - [x] Crashlytics and Performance Monitoring are in all four mobile apps
+        (`startMonitoring()` in the shared package; nothing is collected
+        from a debug build). Release builds of all four were installed on
+        the phone and each one starts Crashlytics. Not checked: that reports
+        appear in the Firebase console — look there, and before launch
+        force one test crash to see it arrive
+  - [x] The buyer apps now register the phone for push notifications, so a
+        shopper gets the order updates the server was already sending
+  - Performance, release builds on the owner's phone: every app cold-starts
+    in about 0.6 s (1.5–1.9 s the first time after install). Not measured:
+    scroll smoothness and image loading (the sample catalogue has no
+    images). Firestore reads per screen are small with the sample data, but
+    three kinds of list load everything and will grow with the business: a
+    buyer's order history, a partner's delivery history, and the Admin
+    panel's users, products, partners and payout lists. Page or limit these
+    before the catalogue and order volume are real
+  - Fixed on the way: a partner saw a wholesaler as "Customer" with no
+    name; the delivery now carries the business name
+  - The release builds are signed with the debug key and were built one at
+    a time: the dev machine (8 GB) runs out of memory if two Gradle builds,
+    or a build and the emulator tests, run together
+  - Not done, for Phase 9: App Check, a real release signing key, and the
+    same checks against the production project
 - [ ] Phase 9 — Store Release & Production Deploy
 
 ## Working with Claude Code in this repo

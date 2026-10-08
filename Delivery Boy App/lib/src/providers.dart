@@ -8,7 +8,6 @@ import 'location/location_reporter.dart';
 import 'location/partner_location.dart';
 import 'location/partner_map.dart';
 import 'router.dart';
-import 'session/push_registrar.dart';
 import 'session/session_controller.dart';
 
 // Every backend and device dependency is a provider, so tests can replace
@@ -49,7 +48,7 @@ final documentPickerProvider = Provider<DocumentPicker>(
 );
 
 final pushRegistrarProvider = Provider<PushRegistrar>(
-  (ref) => FcmPushRegistrar(),
+  (ref) => FcmPushRegistrar(collection: FirestoreCollections.deliveryPartners),
 );
 
 final locationServiceProvider = Provider<PartnerLocationService>(

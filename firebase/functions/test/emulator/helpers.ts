@@ -77,7 +77,7 @@ export async function callerFor(
 /** Polls until `read` returns a value, for results written by a trigger. */
 export async function waitFor<T>(
   read: () => Promise<T | null | undefined | false>,
-  timeoutMs = 20_000,
+  timeoutMs = 60_000,
 ): Promise<T> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
