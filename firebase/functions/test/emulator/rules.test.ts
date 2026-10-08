@@ -672,6 +672,84 @@ describe("delivery partners and deliveries", () => {
   });
 });
 
+describe("an email account that is not an admin", () => {
+  // Email sign-up is open to anyone, because the Admin panel signs in by
+  // email. Such an account is signed in to Firebase but is no app user.
+  const asStranger = () =>
+    env.authenticatedContext("stranger", {email: "stranger@example.com"}).firestore();
+
+  beforeEach(() =>
+    arrange(async (db) => {
+      await setDoc(doc(db, "products/p1"), {name: "Atta", stock: 40});
+      await setDoc(doc(db, "zones/z1"), {name: "Zone", radiusKm: 3, active: true});
+      await setDoc(doc(db, "coupons/k1"), {code: "WELCOME50", value: 50});
+      await setDoc(doc(db, "settings/checkout"), {deliveryFee: 25});
+      await setDoc(doc(db, "categories/c1"), {name: "Grocery"});
+      await setDoc(doc(db, "banners/b1"), {title: "Sale", active: true});
+    }),
+  );
+
+  it("cannot read the catalogue, zones, coupons, or settings", async () => {
+    for (const path of [
+      "products/p1",
+      "zones/z1",
+      "coupons/k1",
+      "settings/checkout",
+      "categories/c1",
+      "banners/b1",
+    ]) {
+      await assertFails(getDoc(doc(asStranger(), path)));
+      await assertSucceeds(getDoc(doc(asUser("alice"), path)));
+    }
+    await assertFails(getDocs(collection(asStranger(), "products")));
+  });
+
+  it("cannot give itself a buyer or partner account, a cart, or an order", async () => {
+    await assertFails(
+      setDoc(doc(asStranger(), "users/stranger"), {
+        phone: "+919000000009",
+        accountType: "customer",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(asStranger(), "deliveryPartners/stranger"), {
+        name: "X",
+        phone: "+919000000009",
+        kycStatus: "pending",
+      }),
+    );
+    await assertFails(
+      setDoc(doc(asStranger(), "carts/stranger"), {items: [], updatedAt: serverTimestamp()}),
+    );
+    await assertFails(
+      setDoc(doc(asStranger(), "orders/o9"), {
+        userId: "stranger",
+        items: [{productId: "p1", qty: 1}],
+        status: "placed",
+        fulfilmentType: "homeDelivery",
+        createdAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      setDoc(doc(asStranger(), "launchInterest/l1"), {
+        userId: "stranger",
+        phone: "",
+        lat: 26.9,
+        lng: 75.8,
+        createdAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("is let in once it carries the admin claim", async () => {
+    const admin = env
+      .authenticatedContext("owner", {email: "owner@example.com", admin: true})
+      .firestore();
+    await assertSucceeds(getDoc(doc(admin, "products/p1")));
+    await assertSucceeds(setDoc(doc(admin, "zones/z2"), {name: "New", radiusKm: 2}));
+  });
+});
+
 describe("everything else", () => {
   it("is denied by default, including the emulator push outbox", async () => {
     await assertFails(getDoc(doc(asUser("alice"), "anything/else")));
@@ -681,7 +759,7 @@ describe("everything else", () => {
 });
 
 describe("storage", () => {
-  const storageAs = (uid: string, claims = {}) =>
+  const storageAs = (uid: string, claims: object = {phone_number: "+919000000001"}) =>
     env.authenticatedContext(uid, claims).storage();
   const pdf = new Uint8Array([37, 80, 68, 70]);
   const upload = (

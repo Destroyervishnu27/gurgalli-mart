@@ -167,6 +167,47 @@ describe("onOrderCreate", () => {
     expect(order.cancelReason).toBe("not-serviceable");
   });
 
+  it("sends an order covered by two zones to the nearer store", async () => {
+    // A second store 4 km north, also 3 km wide: the two zones overlap
+    // between 1 km and 3 km north of the first store.
+    await adminDb.doc("zones/z2").set({
+      name: "North Zone",
+      storeId: "store2",
+      centerLat: northOfStore(4).lat,
+      centerLng: STORE.lng,
+      radiusKm: 3,
+      active: true,
+    });
+    const place = (km: number) =>
+      placeOrder({
+        userId: USERS.customer,
+        items: [{productId: "p1", qty: 1}],
+        address: {...homeAddress, ...northOfStore(km)},
+      });
+
+    expect(await place(1.5)).toMatchObject({status: "confirmed", zoneId: "z1", storeId: "store1"});
+    expect(await place(2.5)).toMatchObject({status: "confirmed", zoneId: "z2", storeId: "store2"});
+  });
+
+  it("falls back to the other zone when the nearer one is deactivated", async () => {
+    await adminDb.doc("zones/z2").set({
+      name: "North Zone",
+      storeId: "store2",
+      centerLat: northOfStore(4).lat,
+      centerLng: STORE.lng,
+      radiusKm: 3,
+      active: false,
+    });
+    const order = await placeOrder({
+      userId: USERS.customer,
+      items: [{productId: "p1", qty: 1}],
+      address: {...homeAddress, ...northOfStore(2.5)},
+    });
+
+    // Still inside the first zone, so it is served from there.
+    expect(order).toMatchObject({status: "confirmed", zoneId: "z1"});
+  });
+
   it("cancels an order for more than is in stock, leaving stock untouched", async () => {
     const order = await placeOrder({
       userId: USERS.customer,

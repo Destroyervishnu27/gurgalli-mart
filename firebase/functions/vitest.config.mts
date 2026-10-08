@@ -5,7 +5,9 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     // The emulator suites share one Firestore, so files run one at a time.
     fileParallelism: false,
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
+    // A trigger's first run after the emulators have sat idle can take
+    // most of a minute on a slow machine.
+    testTimeout: 120_000,
+    hookTimeout: 60_000,
   },
 });

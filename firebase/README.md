@@ -211,6 +211,28 @@ hosting deploy. Build the panel first; see `Admin App/Web/README.md`.
 Sign-in providers on `the-mart-app-dev`: phone (the buyer and partner apps)
 and email with password (the Admin panel).
 
+## Checking security against a real project
+
+The emulator suites test the rules and functions in isolation. To check a
+deployed project the way an attacker would meet it:
+
+```
+npm run attack-check -- the-mart-app-dev <web-api-key> <a-users-uid> <an-order-id>
+```
+
+It signs in with only the public web API key, once as a stranger with a
+freshly made email account and once as a real customer (the test phone
+number), and tries to read other people's profiles, carts, orders and
+handover codes, read raw pricing, rewrite an order's total, create or
+resize a zone, and call the admin functions. Every attempt must be refused;
+the script fails if one gets through. Run it after every rules deploy and
+before a release.
+
+Who counts as signed in: the rules accept a phone sign-in (buyers and
+delivery partners) or an account with the admin claim. Email sign-up cannot
+be closed without also closing phone sign-up, so an email account without
+the admin claim is treated as nobody.
+
 ## Deploying
 
 Deploy to dev only, after the emulator tests pass:
