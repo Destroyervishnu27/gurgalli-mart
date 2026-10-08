@@ -5,3 +5,7 @@
 library;
 
 export 'src/app.dart';
+
+// Called by the Admin Mobile app's `main`, straight after Firebase starts.
+// It does nothing in a browser.
+export 'package:theMart_shared/the_mart_shared.dart' show startMonitoring;

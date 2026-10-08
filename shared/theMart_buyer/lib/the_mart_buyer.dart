@@ -7,3 +7,6 @@ library;
 
 export 'src/app.dart';
 export 'src/buyer_config.dart';
+
+// Called by each app's `main`, straight after Firebase starts.
+export 'package:theMart_shared/the_mart_shared.dart' show startMonitoring;

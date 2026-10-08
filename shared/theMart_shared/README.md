@@ -30,7 +30,7 @@ default Firebase instances unless one is passed in.
 | Folder | Contents |
 |---|---|
 | `lib/src/models/` | One model per Firestore collection, plus `ResolvedPrice` and `ServiceabilityResult` for the two callable functions. |
-| `lib/src/services/` | `AuthService` (phone OTP), a repository per collection, `StorageService`, `PriceResolverService`, `ServiceabilityService`, `NotificationService`. |
+| `lib/src/services/` | `AuthService` (phone OTP), a repository per collection, `StorageService`, `PriceResolverService`, `ServiceabilityService`, `NotificationService`, `PushRegistrar` (puts this phone's push token on the signed-in account), `startMonitoring` (see below). |
 | `lib/src/theme/` | `AppTheme.light`, `AppColors`, `AppSpacing`, `AppTypography`. |
 | `lib/src/widgets/` | `ProductCard`, `PriceTag`, `AppButton`, `SectionHeader`, `CategoryTile`, `AppImage`. |
 | `lib/src/utils/` | `formatPrice`, `discountLabel`. |
@@ -47,6 +47,19 @@ price, wholesale minimum quantity) is a separate `ProductPricingModel`, stored a
 `products/{id}/private/pricing`. Only the Admin apps use it
 (`ProductRepository.getPricing` / `setPricing`); security rules deny that
 document to every buyer.
+
+## Crash and performance monitoring
+
+Every mobile app calls `startMonitoring()` in `main`, straight after
+`Firebase.initializeApp`. It sends uncaught errors to Firebase Crashlytics
+and turns on Firebase Performance Monitoring (app start time, network
+requests). A debug build collects nothing, so to see data in the Firebase
+console run a release build (`flutter run --release`). It does nothing in a
+browser.
+
+Each app's Android project applies the `com.google.firebase.crashlytics`
+and `com.google.firebase.firebase-perf` Gradle plugins
+(`android/settings.gradle.kts` and `android/app/build.gradle.kts`).
 
 ## Development
 

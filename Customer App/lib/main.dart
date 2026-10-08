@@ -10,6 +10,7 @@ import 'firebase_options_dev.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await startMonitoring();
   runApp(
     ProviderScope(
       overrides: [

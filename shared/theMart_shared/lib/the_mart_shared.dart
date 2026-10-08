@@ -28,6 +28,7 @@ export 'src/services/delivery_service.dart';
 export 'src/services/document_picker.dart';
 export 'src/services/firebase_config.dart';
 export 'src/services/firestore_repository.dart';
+export 'src/services/monitoring.dart';
 export 'src/services/notification_service.dart';
 export 'src/services/price_resolver_service.dart';
 export 'src/services/push_registrar.dart';
