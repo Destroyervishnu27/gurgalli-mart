@@ -30,6 +30,7 @@ export 'src/services/firebase_config.dart';
 export 'src/services/firestore_repository.dart';
 export 'src/services/notification_service.dart';
 export 'src/services/price_resolver_service.dart';
+export 'src/services/push_registrar.dart';
 export 'src/services/repositories.dart';
 export 'src/services/serviceability_service.dart';
 export 'src/services/storage_service.dart';

@@ -346,6 +346,29 @@ void main() {
 
       expect(find.text('Welcome to The Mart'), findsOneWidget);
     });
+
+    testWidgets('the phone gets the shopper\'s order updates while they are '
+        'signed in, and stops at sign-out', (tester) async {
+      final backend = TestBackend.withCustomer(addresses: [savedAddress()]);
+      await pumpApp(tester, backend);
+
+      expect(backend.push.registered, ['uid-1']);
+      expect(backend.push.unregistered, isEmpty);
+
+      await tester.tap(find.text('Account'));
+      await settle(tester);
+      await tester.tap(find.text('Sign out'));
+      await settle(tester);
+
+      expect(backend.push.unregistered, ['uid-1']);
+    });
+
+    testWidgets('a signed-out phone is registered for nobody', (tester) async {
+      final backend = TestBackend();
+      await pumpApp(tester, backend);
+
+      expect(backend.push.registered, isEmpty);
+    });
   });
 
   group('account safety', () {

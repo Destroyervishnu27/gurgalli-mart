@@ -10,7 +10,6 @@ import 'package:theMart_shared/the_mart_shared.dart';
 import 'package:the_mart_delivery/src/app.dart';
 import 'package:the_mart_delivery/src/location/partner_location.dart';
 import 'package:the_mart_delivery/src/providers.dart';
-import 'package:the_mart_delivery/src/session/push_registrar.dart';
 
 /// The moment every test runs at: Wednesday 7 October 2026, midday.
 final testNow = DateTime(2026, 10, 7, 12);

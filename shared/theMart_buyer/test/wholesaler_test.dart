@@ -195,6 +195,8 @@ void main() {
       expect(find.textContaining('usually within 24 hours'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
       expect(backend.prices.requests, isEmpty);
+      // Registered already, so the approval can reach them as a notification.
+      expect(backend.push.registered, ['uid-1']);
       expect(backend.serviceability.checked, isEmpty);
     });
 
@@ -313,6 +315,8 @@ void main() {
       );
       expect(find.byType(NavigationBar), findsNothing);
       expect(backend.prices.requests, isEmpty);
+      // Nor does this phone start receiving the customer's order updates.
+      expect(backend.push.registered, isEmpty);
       // The customer's account is left exactly as it was.
       expect(backend.users.users['uid-1']!.accountType, AccountType.customer);
       expect(backend.users.users['uid-1']!.wholesaleApprovalStatus, isNull);
