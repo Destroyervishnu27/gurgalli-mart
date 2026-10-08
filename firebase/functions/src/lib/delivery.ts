@@ -109,7 +109,8 @@ async function describeOrder(order: DocumentSnapshot): Promise<OfferDetails | nu
       dropAddress: addressLine(address),
       dropLat: dropLat ?? null,
       dropLng: dropLng ?? null,
-      customerName: buyer?.get("name") ?? "",
+      // A wholesaler signs up with a business name, not a personal one.
+      customerName: buyer?.get("name") || buyer?.get("businessName") || "",
       customerPhone: buyer?.get("phone") ?? "",
       deliveredAt: null,
     },

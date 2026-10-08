@@ -138,6 +138,17 @@ describe("offering an order", () => {
     expect((await partner("ravi").get()).get("activeDeliveryId")).toBe(offer.id);
   });
 
+  it("names a shop by its business name when the buyer gave no other", async () => {
+    await adminDb
+      .doc(`users/${USERS.customer}`)
+      .update({name: "", businessName: "Asha Stores"});
+    await addPartner("ravi", 0.4);
+
+    const offer = await offeredDelivery(await placeOrder());
+
+    expect(offer.get("customerName")).toBe("Asha Stores");
+  });
+
   it("uses the admin's pay rates", async () => {
     await adminDb.doc("settings/delivery").set({basePay: 40, perKmPay: 10});
     await addPartner("ravi", 0.4);
