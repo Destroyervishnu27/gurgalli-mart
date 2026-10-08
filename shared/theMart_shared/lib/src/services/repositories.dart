@@ -320,6 +320,12 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
   /// Function.
   Future<void> markPacked(String orderId) =>
       collection.doc(orderId).update({'status': OrderStatus.packed.name});
+
+  /// Admin apps only: tells the buyer their Pickup Point order is ready to
+  /// collect.
+  Future<void> markReadyToCollect(String orderId) => collection
+      .doc(orderId)
+      .update({'status': OrderStatus.outForDelivery.name});
 }
 
 class PaymentRepository extends FirestoreRepository<PaymentModel> {
