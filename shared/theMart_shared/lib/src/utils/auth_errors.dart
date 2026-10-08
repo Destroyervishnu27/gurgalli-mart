@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-/// A message the user can act on, for a phone sign-in failure.
+/// A message the user can act on, for a sign-in failure.
 String authErrorMessage(Object error) {
   if (error is! FirebaseAuthException) {
     return 'Something went wrong. Please try again.';
@@ -15,6 +15,10 @@ String authErrorMessage(Object error) {
       'Too many attempts. Please wait a while and try again.',
     'quota-exceeded' =>
       'We cannot send codes right now. Please try again later.',
+    'invalid-email' => 'That email address is not valid.',
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' => 'The email or password is not correct.',
     'network-request-failed' =>
       'No internet connection. Check your network and try again.',
     'user-disabled' =>

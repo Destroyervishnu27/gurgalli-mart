@@ -58,6 +58,12 @@ class UserRepository extends FirestoreRepository<UserModel> {
       collection.doc(uid).update({
         'addresses': [for (final address in addresses) address.toMap()],
       });
+
+  /// Admin apps only: every buyer account, by name.
+  Stream<List<UserModel>> watchAll() => watchQuery(collection).map(
+    (users) => users
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+  );
 }
 
 class ProductRepository extends FirestoreRepository<ProductModel> {
@@ -122,6 +128,46 @@ class ProductRepository extends FirestoreRepository<ProductModel> {
   /// Admin apps only.
   Future<void> setPricing(String productId, ProductPricingModel pricing) =>
       _pricingDoc(productId).set(pricing.toMap());
+
+  /// Admin apps only: the whole catalogue, by name.
+  Stream<List<ProductModel>> watchAll() => watchQuery(collection).map(_byName);
+
+  /// Admin apps only: an id for a product about to be created, so its
+  /// images can be uploaded under it first.
+  String newId() => collection.doc().id;
+
+  /// Admin apps only: creates or replaces a product and its pricing
+  /// together, so a product is never left without a price. The catalogue
+  /// fields and the pricing stay in their two separate documents.
+  Future<void> save(ProductModel product, ProductPricingModel pricing) {
+    final batch = collection.firestore.batch()
+      ..set(
+        collection.doc(product.id),
+        product,
+        // Keeps `keywords`, which the backend maintains for search.
+        SetOptions(merge: true),
+      )
+      ..set(_pricingDoc(product.id), pricing.toMap());
+    return batch.commit();
+  }
+
+  /// Admin apps only: removes a product and its pricing.
+  Future<void> delete(String productId) {
+    final batch = collection.firestore.batch()
+      ..delete(_pricingDoc(productId))
+      ..delete(collection.doc(productId));
+    return batch.commit();
+  }
+
+  /// Admin apps only: sets what is on the shelf and when to reorder.
+  Future<void> setStock(
+    String productId, {
+    required int stock,
+    required int reorderLevel,
+  }) => collection.doc(productId).update({
+    'stock': stock,
+    'reorderLevel': reorderLevel,
+  });
 }
 
 class CategoryRepository extends FirestoreRepository<CategoryModel> {
@@ -142,6 +188,21 @@ class CategoryRepository extends FirestoreRepository<CategoryModel> {
 
   static List<CategoryModel> _byName(List<CategoryModel> categories) =>
       categories..sort((a, b) => a.name.compareTo(b.name));
+
+  /// Admin apps only: every category and sub-category, by name.
+  Stream<List<CategoryModel>> watchAll() => watchQuery(collection).map(_byName);
+
+  /// Admin apps only: adds a category, or a sub-category when [parentId]
+  /// is given.
+  Future<void> add(String name, {String? parentId}) =>
+      collection.add(CategoryModel(id: '', name: name, parentId: parentId));
+
+  /// Admin apps only.
+  Future<void> rename(String id, String name) =>
+      collection.doc(id).update({'name': name});
+
+  /// Admin apps only. The caller makes sure nothing still uses it.
+  Future<void> delete(String id) => collection.doc(id).delete();
 }
 
 class BannerRepository extends FirestoreRepository<BannerModel> {
@@ -247,6 +308,18 @@ class OrderRepository extends FirestoreRepository<OrderModel> {
             return bTime.compareTo(aTime);
           }),
       );
+
+  /// Admin apps only: the most recent orders from every buyer, newest
+  /// first.
+  Stream<List<OrderModel>> watchRecent({int limit = 200}) => watchQuery(
+    collection.orderBy('createdAt', descending: true).limit(limit),
+  );
+
+  /// Admin apps only: marks a confirmed order packed and ready to leave
+  /// the store. Every other change of status goes through a Cloud
+  /// Function.
+  Future<void> markPacked(String orderId) =>
+      collection.doc(orderId).update({'status': OrderStatus.packed.name});
 }
 
 class PaymentRepository extends FirestoreRepository<PaymentModel> {
@@ -295,6 +368,17 @@ class DeliveryPartnerRepository
   /// partner nearest the store.
   Future<void> updateLocation(String partnerId, GeoPoint location) =>
       collection.doc(partnerId).update({'currentLocation': location});
+
+  /// Admin apps only: every delivery partner, by name.
+  Stream<List<DeliveryPartnerModel>> watchAll() => watchQuery(collection).map(
+    (partners) => partners
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+  );
+
+  /// Admin apps only: records that the partner has handed in the cash
+  /// they collected from buyers.
+  Future<void> settleCash(String partnerId) =>
+      collection.doc(partnerId).update({'cashInHand': 0});
 }
 
 class DeliveryRepository extends FirestoreRepository<DeliveryModel> {
@@ -341,14 +425,28 @@ class WithdrawalRepository extends FirestoreRepository<WithdrawalModel> {
 
   /// A partner's requests, newest first.
   Stream<List<WithdrawalModel>> watchForPartner(String partnerId) =>
-      watchQuery(collection.where('partnerId', isEqualTo: partnerId)).map(
-        (withdrawals) => withdrawals
-          ..sort((a, b) {
-            final aTime = a.createdAt ?? DateTime(0);
-            final bTime = b.createdAt ?? DateTime(0);
-            return bTime.compareTo(aTime);
-          }),
-      );
+      watchQuery(collection.where('partnerId', isEqualTo: partnerId))
+          .map(_newestFirst);
+
+  /// Admin apps only: every partner's requests, newest first.
+  Stream<List<WithdrawalModel>> watchAll() =>
+      watchQuery(collection).map(_newestFirst);
+
+  /// Admin apps only: records that a request has been paid to the
+  /// partner's bank account, or turned down.
+  Future<void> settle(String id, {required bool paid}) =>
+      collection.doc(id).update({
+        'status':
+            (paid ? WithdrawalStatus.paid : WithdrawalStatus.rejected).name,
+        'settledAt': FieldValue.serverTimestamp(),
+      });
+
+  static List<WithdrawalModel> _newestFirst(List<WithdrawalModel> list) =>
+      list..sort((a, b) {
+        final aTime = a.createdAt ?? DateTime(0);
+        final bTime = b.createdAt ?? DateTime(0);
+        return bTime.compareTo(aTime);
+      });
 }
 
 class CouponRepository extends FirestoreRepository<CouponModel> {
@@ -374,6 +472,21 @@ class CouponRepository extends FirestoreRepository<CouponModel> {
         .get();
     return snapshot.docs.isEmpty ? null : snapshot.docs.first.data();
   }
+
+  /// Admin apps only: creates a coupon, or replaces the one with this id.
+  /// The redemption count is kept by the backend and is left alone.
+  Future<void> save(CouponModel coupon) {
+    final data = coupon.toMap()..remove('usedCount');
+    final coupons = collection.firestore.collection(
+      FirestoreCollections.coupons,
+    );
+    return coupon.id.isEmpty
+        ? coupons.add({...data, 'usedCount': 0})
+        : coupons.doc(coupon.id).set(data, SetOptions(merge: true));
+  }
+
+  /// Admin apps only.
+  Future<void> delete(String id) => collection.doc(id).delete();
 }
 
 /// Admin-set configuration documents under `settings/`.
@@ -411,6 +524,44 @@ class SettingsRepository {
       .doc('checkout')
       .snapshots()
       .map((snapshot) => CheckoutSettings.fromMap(snapshot.data() ?? const {}));
+
+  /// What a delivery partner is paid: a base amount per delivery plus a
+  /// rate per kilometre. The backend uses 25 and 5 until these are set.
+  Stream<({double basePay, double perKmPay})> watchPartnerPay() => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('delivery')
+      .snapshots()
+      .map((snapshot) {
+        final data = snapshot.data() ?? const <String, dynamic>{};
+        final base = data['basePay'];
+        final perKm = data['perKmPay'];
+        return (
+          basePay: base is num ? base.toDouble() : 25,
+          perKmPay: perKm is num ? perKm.toDouble() : 5,
+        );
+      });
+
+  /// Admin apps only: the fees and slot hours buyers see at checkout.
+  Future<void> saveCheckout(CheckoutSettings settings) => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('checkout')
+      .set(settings.toMap(), SetOptions(merge: true));
+
+  /// Admin apps only.
+  Future<void> savePartnerPay({
+    required double basePay,
+    required double perKmPay,
+  }) => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('delivery')
+      .set({'basePay': basePay, 'perKmPay': perKmPay}, SetOptions(merge: true));
+
+  /// Admin apps only: the number the apps offer to call for help. An
+  /// empty number hides the option.
+  Future<void> saveSupportPhone(String phone) => _firestore
+      .collection(FirestoreCollections.settings)
+      .doc('support')
+      .set({'phone': phone.trim()}, SetOptions(merge: true));
 }
 
 /// Requests to be told when delivery reaches an area that is currently
@@ -451,4 +602,9 @@ class ZoneRepository extends FirestoreRepository<ZoneModel> {
   Stream<List<ZoneModel>> watchAll() =>
       watchQuery(collection)
           .map((zones) => zones..sort((a, b) => a.name.compareTo(b.name)));
+
+  /// Admin apps only: creates a zone, or replaces the one with this id.
+  Future<void> save(ZoneModel zone) => zone.id.isEmpty
+      ? collection.add(zone)
+      : collection.doc(zone.id).set(zone);
 }

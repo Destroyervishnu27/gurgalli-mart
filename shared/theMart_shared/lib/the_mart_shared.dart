@@ -22,6 +22,7 @@ export 'src/models/serviceability_result.dart';
 export 'src/models/user_model.dart';
 export 'src/models/withdrawal_model.dart';
 export 'src/models/zone_model.dart';
+export 'src/services/admin_service.dart';
 export 'src/services/auth_service.dart';
 export 'src/services/delivery_service.dart';
 export 'src/services/document_picker.dart';
