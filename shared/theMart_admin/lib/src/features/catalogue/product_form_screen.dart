@@ -315,6 +315,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                 _FieldRow(
                   children: [
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       key: const ValueKey('category'),
                       initialValue: topLevel.any((c) => c.id == _category)
                           ? _category
@@ -334,6 +335,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                       }),
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       // Rebuilt for each category, whose list it shows.
                       key: ValueKey('sub-$_category'),
                       initialValue:
@@ -429,6 +431,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                       decoration: const InputDecoration(labelText: 'MRP (₹)'),
                     ),
                     DropdownButtonFormField<DiscountType>(
+                      isExpanded: true,
                       initialValue: _discountType,
                       decoration: const InputDecoration(
                         labelText: 'Discount Type',

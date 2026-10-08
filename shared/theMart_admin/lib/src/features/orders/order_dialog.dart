@@ -180,14 +180,12 @@ class _OrderDialogState extends ConsumerState<_OrderDialog> {
     final orderRepository = ref.read(orderRepositoryProvider);
 
     return AlertDialog(
-      title: Row(
-        children: [
-          Expanded(child: Text('Order ${orderReference(order.id)}')),
-          StatusChip(
-            orderStatusLabel(order),
-            color: orderStatusColor(order.status),
-          ),
-        ],
+      title: DialogHeading(
+        title: 'Order ${orderReference(order.id)}',
+        status: StatusChip(
+          orderStatusLabel(order),
+          color: orderStatusColor(order.status),
+        ),
       ),
       content: SizedBox(
         width: 520,

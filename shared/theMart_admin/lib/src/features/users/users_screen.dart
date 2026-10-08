@@ -184,11 +184,9 @@ class _WholesalerDialogState extends ConsumerState<_WholesalerDialog> {
     );
 
     return AlertDialog(
-      title: Row(
-        children: [
-          Expanded(child: Text(buyerLabel(user))),
-          StatusChip(_statusLabel(user), color: _statusColor(user)),
-        ],
+      title: DialogHeading(
+        title: buyerLabel(user),
+        status: StatusChip(_statusLabel(user), color: _statusColor(user)),
       ),
       content: SizedBox(
         width: 520,
