@@ -30,6 +30,7 @@ All run in `asia-south1` (Mumbai).
 | `processRefund` | callable, admin | Refunds an order. Orders paid online are refused until a payment gateway is integrated. |
 | `cancelOrder` | callable, admin | Cancels an undelivered order: `{ orderId, reason }`. Puts its stock back, closes the unpaid payment, and frees a partner holding it. |
 | `assignDelivery` | callable, admin | Gives an order to a chosen partner, or moves it to another before it has left the store: `{ orderId, partnerId }`. |
+| `completePickup` | callable, admin | Hands a Pickup Point order over at the counter: `{ orderId, otp }`, the buyer's code. Marks it collected and the cash taken. |
 | `approveDeliveryPartner` | callable, admin | Approves or rejects a partner's KYC: `{ partnerId, decision, reason }`. A reason is required to reject. |
 | `setPartnerOnline` | callable, partner | The duty toggle: `{ online, lat, lng }`. Going on duty needs approved KYC and offers the partner the oldest waiting order. |
 | `updateDeliveryStatus` | callable, partner | Moves the caller's delivery forward: `{ deliveryId, action }` with `accept`, `reject`, `pickedUp`, or `deliver` (which needs `otp`, the buyer's handover code). |
@@ -122,7 +123,8 @@ document, and the apps rely on them:
 - **What an admin changes directly, and what goes through a function.**
   Admins write the catalogue, pricing, stock, categories, zones, coupons,
   banners, and settings straight to Firestore; the rules allow it. An
-  admin also marks an order `packed`, marks a withdrawal `paid` or
+  admin also marks an order `packed` (and a pickup order `outForDelivery`,
+  meaning ready to collect), marks a withdrawal `paid` or
   `rejected`, and zeroes a partner's `cashInHand` when the cash is handed
   in. Anything that has to keep several documents in step (cancelling,
   refunding, assigning a partner, approving a wholesaler or a partner)
@@ -189,13 +191,25 @@ The emulators need Java 21 or newer.
 ## Making someone an admin
 
 ```
-npm run set-admin -- the-mart-app-dev +919876543210
-npm run set-admin -- the-mart-app-dev +919876543210 --remove
+npm run set-admin -- the-mart-app-dev owner@example.com
+npm run set-admin -- the-mart-app-dev owner@example.com --remove
 ```
 
-The person must already have signed in once, and must sign out and back in
-afterwards. Against a real project this needs credentials: run
+The Admin panel signs in with email and password, so an admin is normally
+named by email; a phone number (`+919876543210`) or a uid works too. The
+account must already exist (Firebase console, Authentication, Add user),
+and the person must sign out and back in afterwards. Against a real project this needs credentials: run
 `gcloud auth application-default login` first.
+
+## The Admin panel on Hosting
+
+Hosting serves the Admin Web panel. It cannot publish a folder outside
+this one, so `scripts/stage-admin-web.mjs` copies the build from
+`Admin App/Web/build/web` into `hosting/admin` (not committed) before every
+hosting deploy. Build the panel first; see `Admin App/Web/README.md`.
+
+Sign-in providers on `the-mart-app-dev`: phone (the buyer and partner apps)
+and email with password (the Admin panel).
 
 ## Deploying
 
