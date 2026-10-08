@@ -83,7 +83,9 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
           value: ref.watch(usersProvider),
           builder: (users) => Panel(
             child: AdminTable(
-              columns: const ['Name', 'Phone', 'Business', 'Status'],
+              // The status comes second, so a phone shows it without scrolling
+              // the table sideways.
+              columns: const ['Name', 'Status', 'Phone', 'Business'],
               empty: _filter == _Filter.pending
                   ? 'Nobody is waiting for approval.'
                   : 'No users here yet.',
@@ -100,14 +102,14 @@ class _UsersScreenState extends ConsumerState<UsersScreen> {
                             ),
                       cells: [
                         DataCell(Text(user.name.isEmpty ? '—' : user.name)),
-                        DataCell(Text(user.phone)),
-                        DataCell(Text(user.businessName ?? '—')),
                         DataCell(
                           StatusChip(
                             _statusLabel(user),
                             color: _statusColor(user),
                           ),
                         ),
+                        DataCell(Text(user.phone)),
+                        DataCell(Text(user.businessName ?? '—')),
                       ],
                     ),
               ],

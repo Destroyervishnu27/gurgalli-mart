@@ -324,7 +324,7 @@ reference list):
     admin roles (every admin can do everything), and setting a coupon's
     validity dates. Analytics is worked out in the browser from the most
     recent 200 orders
-- [ ] Phase 7 — Admin Mobile App (app id `com.themart.admin`, Dart package
+- [x] Phase 7 — Admin Mobile App (app id `com.themart.admin`, Dart package
       `the_mart_admin_mobile`, shown on the phone as "Mart Admin"; see
       `Admin App/Mobile app/README.md`)
   - [x] The app is a thin shell that runs `shared/theMart_admin`, the same
@@ -333,8 +333,13 @@ reference list):
   - [x] Phone-size tests of the panel in `shared/theMart_admin`
         (`test/phone_test.dart`); they caught dialog headings and dropdowns
         that overflowed a narrow screen, now fixed
-  - [ ] Phase 7 exit check: on a real phone, monitor live orders and
-        approve a wholesaler and a delivery partner
+  - [x] Phase 7 exit check (2026-10-08): on the owner's Android phone,
+        against `the-mart-app-dev`, an admin signed in, saw the dashboard
+        and the live order, opened it, approved a waiting wholesaler and a
+        waiting delivery partner (the server recorded both, with who
+        decided), and opened the zone map. Not tried on the device: the
+        product form, order actions that change an order, and opening an
+        uploaded document
   - iOS has not been built (no Mac); the iOS project is configured
 - [ ] Phase 8 — Integration Testing, QA & Security Hardening
 - [ ] Phase 9 — Store Release & Production Deploy
