@@ -14,54 +14,15 @@ class SplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
-    final textTheme = Theme.of(context).textTheme;
+    final config = ref.watch(buyerConfigProvider);
 
-    return DarkStatusBar(
-      child: Scaffold(
-        backgroundColor: AppColors.surface,
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: ListenableBuilder(
-                listenable: session,
-                builder: (context, _) {
-                  final failed = session.status == SessionStatus.failed;
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const BrandLogo(size: 96),
-                      const SizedBox(height: AppSpacing.lg),
-                      Text('THE MART', style: textTheme.headlineMedium),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        ref.watch(buyerConfigProvider).tagline,
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      if (failed) ...[
-                        Text(
-                          'We could not connect. Check your internet and try again.',
-                          textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        AppButton(label: 'Try again', onPressed: session.retry),
-                      ] else
-                        const SizedBox.square(
-                          dimension: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) => BrandSplash(
+        color: config.brandColor,
+        tagline: config.tagline,
+        failed: session.status == SessionStatus.failed,
+        onRetry: session.retry,
       ),
     );
   }

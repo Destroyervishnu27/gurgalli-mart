@@ -44,6 +44,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.0
+  flutter_native_splash: ^2.4.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -62,6 +64,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # The brand artwork the shared screens show (BrandAssets).
+  assets:
+    - assets/icon/app_icon.png
+    - assets/splash/splash_logo.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -93,3 +100,22 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# The launcher icon and the splash screen. After changing either, run:
+#   dart run flutter_launcher_icons
+#   dart run flutter_native_splash:create
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#1747A6"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#1747A6"
+  image: assets/splash/splash_logo.png
+  android_12:
+    color: "#1747A6"
+    image: assets/splash/splash_logo_android12.png
+    branding: assets/splash/branding.png

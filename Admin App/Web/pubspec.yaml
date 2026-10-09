@@ -23,3 +23,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # The brand artwork the shared screens show (BrandAssets).
+  assets:
+    - assets/icon/app_icon.png
+    - assets/splash/splash_logo.png

@@ -46,6 +46,7 @@ export 'src/utils/search_words.dart';
 export 'src/widgets/app_button.dart';
 export 'src/widgets/app_image.dart';
 export 'src/widgets/brand_logo.dart';
+export 'src/widgets/brand_splash.dart';
 export 'src/widgets/category_tile.dart';
 export 'src/widgets/dark_status_bar.dart';
 export 'src/widgets/otp_input.dart';
