@@ -384,6 +384,21 @@ reference list):
     or a build and the emulator tests, run together
   - Not done, for Phase 9: App Check, a real release signing key, and the
     same checks against the production project
+- Branding (2026-10-09): the owner supplied a launcher icon and splash
+  screen for each app, the same bag-and-M logo in a colour per app:
+  Customer blue `#1747A6`, Wholesaler purple `#6A2C91`, Delivery Partner
+  green `#0F7A4A`, Admin navy `#1B2236`. The artwork is in each app's
+  `assets/icon` and `assets/splash`; the Android and iOS icons and splash
+  screens are generated from it (`dart run flutter_launcher_icons` and
+  `dart run flutter_native_splash:create`, configured in each app's
+  `pubspec.yaml`). The screen an app shows while it loads (`BrandSplash`,
+  shared package) uses the same colour and logo, so the colour is written
+  in two places per app: the pubspec and the Dart code
+  (`BuyerAppConfig.brandColor`, `partnerBrandColor`, `adminBrandColor`).
+  `BrandLogo` shows the running app's icon. Admin Web uses the Admin
+  artwork for its favicon and installable-app icons. Only the icon and
+  splash carry the per-app colour: inside, every app still uses the
+  Indian-blue theme
 - [ ] Phase 9 — Store Release & Production Deploy
 
 ## Working with Claude Code in this repo
