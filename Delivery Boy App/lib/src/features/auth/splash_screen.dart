@@ -5,6 +5,10 @@ import 'package:theMart_shared/the_mart_shared.dart';
 import '../../providers.dart';
 import '../../session/session_controller.dart';
 
+/// The Delivery Partner app's colour, the same one its icon and the phone's
+/// splash screen use (`flutter_native_splash` in pubspec.yaml).
+const partnerBrandColor = Color(0xFF0F7A4A);
+
 /// Shown while the session loads. If loading fails it offers a retry
 /// instead of leaving the partner stuck.
 class SplashScreen extends ConsumerWidget {
@@ -13,54 +17,14 @@ class SplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
-    final textTheme = Theme.of(context).textTheme;
 
-    return DarkStatusBar(
-      child: Scaffold(
-        backgroundColor: AppColors.surface,
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: ListenableBuilder(
-                listenable: session,
-                builder: (context, _) {
-                  final failed = session.status == SessionStatus.failed;
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const BrandLogo(size: 96),
-                      const SizedBox(height: AppSpacing.lg),
-                      Text('THE MART PARTNER', style: textTheme.headlineMedium),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'Deliver with The Mart',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xxl),
-                      if (failed) ...[
-                        Text(
-                          'We could not connect. Check your internet and try again.',
-                          textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        AppButton(label: 'Try again', onPressed: session.retry),
-                      ] else
-                        const SizedBox.square(
-                          dimension: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2.5),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) => BrandSplash(
+        color: partnerBrandColor,
+        tagline: 'Deliver with The Mart',
+        failed: session.status == SessionStatus.failed,
+        onRetry: session.retry,
       ),
     );
   }

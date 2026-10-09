@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:theMart_shared/the_mart_shared.dart';
 
@@ -10,6 +11,7 @@ class BuyerAppConfig {
   const BuyerAppConfig({
     required this.accountType,
     required this.appTitle,
+    required this.brandColor,
     required this.tagline,
     required this.otherAppHint,
     required this.wrongAccountTitle,
@@ -20,6 +22,7 @@ class BuyerAppConfig {
   static const customer = BuyerAppConfig(
     accountType: AccountType.customer,
     appTitle: 'The Mart',
+    brandColor: Color(0xFF1747A6),
     tagline: 'Groceries & daily essentials, delivered fast',
     otherAppHint: 'Buying in bulk? Get “The Mart Wholesaler” app.',
     wrongAccountTitle: 'This number is a wholesale account',
@@ -32,6 +35,7 @@ class BuyerAppConfig {
   static const wholesaler = BuyerAppConfig(
     accountType: AccountType.wholesaler,
     appTitle: 'The Mart Wholesaler',
+    brandColor: Color(0xFF6A2C91),
     tagline: 'Wholesale prices for your business',
     otherAppHint: 'Shopping for your home? Get “The Mart” app.',
     wrongAccountTitle: 'This number is a retail customer account',
@@ -49,6 +53,10 @@ class BuyerAppConfig {
 
   /// The app's name in the task switcher.
   final String appTitle;
+
+  /// The app's own colour: its icon's, and the splash screen's background.
+  /// Keep it the same as `flutter_native_splash` in the app's pubspec.yaml.
+  final Color brandColor;
 
   /// The line under the logo on the splash screen.
   final String tagline;
