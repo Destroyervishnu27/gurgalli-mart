@@ -4,9 +4,9 @@ The retail customer app (Android and iOS). There is no account-type choice
 and no wholesale pricing anywhere in it; wholesale buyers use the separate
 Wholesaler App.
 
-- Android application id / iOS bundle id: `com.themart.customer`
-- Dart package: `the_mart_customer`
-- Firebase project: `the-mart-app-dev`
+- Android application id / iOS bundle id: `com.gurgallimart.customer`
+- Dart package: `gurgalli_customer`
+- Firebase project: `gurgalli-mart-dev`
 
 ## Running it
 
@@ -16,7 +16,7 @@ create them once:
 1. **`android/app/google-services.json`** (Firebase config for Android):
 
    ```
-   firebase apps:sdkconfig android 1:280241504408:android:d8c7685ea58253e8ec90ed --project the-mart-app-dev -o android/app/google-services.json
+   firebase apps:sdkconfig android 1:303288025870:android:8a9bb88da94201f3c9cd5f --project gurgalli-mart-dev -o android/app/google-services.json
    ```
 
 2. **The Maps key**, in `android/local.properties`:
@@ -25,15 +25,15 @@ create them once:
    MAPS_API_KEY=<the key string>
    ```
 
-   The key is "The Mart Maps (dev)" in the Google Cloud console
-   (APIs & Services → Credentials) for `the-mart-app-dev`. It only works
-   for `com.themart.customer` signed with a registered key, so a new
+   The key is "Gurgalli Mart Maps (dev)" in the Google Cloud console
+   (APIs & Services → Credentials) for `gurgalli-mart-dev`. It only works
+   for `com.gurgallimart.customer` signed with a registered key, so a new
    machine's debug SHA-1 must be added to it, and to the Android app in
    Firebase (needed for phone sign-in):
 
    ```
    keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
-   firebase apps:android:sha:create 1:280241504408:android:d8c7685ea58253e8ec90ed <SHA-1> --project the-mart-app-dev
+   firebase apps:android:sha:create 1:303288025870:android:8a9bb88da94201f3c9cd5f <SHA-1> --project gurgalli-mart-dev
    ```
 
 Then, with an Android phone connected (USB debugging on) or an emulator
@@ -59,7 +59,7 @@ Real numbers work too, and receive a real SMS (India only).
 
 This folder is a thin shell: `lib/main.dart` starts Firebase and runs the
 shared buyer app with the customer configuration. Every screen, and all the
-tests of how the app behaves, live in `shared/theMart_buyer`, which the
+tests of how the app behaves, live in `shared/gurgalli_buyer`, which the
 Wholesaler App uses too. See that package's README for the structure and for
 how onboarding, pricing, and ordering work.
 

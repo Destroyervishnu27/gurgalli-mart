@@ -1,0 +1,9 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # The package and its folder are named gurgalli_shared by project
+    # convention (see CLAUDE.md), which is not lower_case_with_underscores.
+    package_names: ignore
+  exclude:
+    - build/**

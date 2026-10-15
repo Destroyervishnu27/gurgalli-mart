@@ -16,7 +16,7 @@ import {
   httpsCallable,
 } from "firebase/functions";
 
-export const PROJECT_ID = process.env.GCLOUD_PROJECT ?? "demo-the-mart";
+export const PROJECT_ID = process.env.GCLOUD_PROJECT ?? "demo-gurgalli-mart";
 
 if (!process.env.FIRESTORE_EMULATOR_HOST) {
   throw new Error("Run these tests with `npm run test:emulator`.");

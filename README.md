@@ -4,9 +4,9 @@ Quick-commerce grocery delivery platform — Flutter + Firebase monorepo.
 
 ## Start here
 
-1. Read `docs/The_Mart_Project_Document.docx` — full product & technical spec
+1. Read `docs/Gurgalli_Mart_Project_Document.docx` — full product & technical spec
    (features, data model, screen wireframes, flow diagrams).
-2. Read `docs/The_Mart_Development_Plan.docx` — the phased build plan for
+2. Read `docs/Gurgalli_Mart_Development_Plan.docx` — the phased build plan for
    working through this repo in VS Code with Claude Code.
 3. Read `CLAUDE.md` — this is loaded automatically by Claude Code every
    session; it has the project rules and current phase checklist.
@@ -16,11 +16,11 @@ Quick-commerce grocery delivery platform — Flutter + Firebase monorepo.
 ## Structure
 
 ```
-the-mart/
+gurgalli-mart/
 ├── docs/              Requirements doc + Development Plan
 ├── firebase/          Firestore/Storage security rules + Cloud Functions
 ├── shared/
-│   └── theMart_shared/    Shared Dart package: models, Firebase services, theme
+│   └── gurgalli_shared/    Shared Dart package: models, Firebase services, theme
 ├── Admin App/
 │   ├── Mobile app/    Flutter app — Android + iOS (Admin)
 │   └── Web/           Flutter web build of the Admin panel

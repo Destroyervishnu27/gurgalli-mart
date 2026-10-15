@@ -4,10 +4,10 @@ The app delivery partners use (Android and iOS). It delivers orders from
 both the Customer App and the Wholesaler App, and does not need to know
 which one an order came from.
 
-- Android application id / iOS bundle id: `com.themart.delivery`
-- Dart package: `the_mart_delivery`
+- Android application id / iOS bundle id: `com.gurgallimart.delivery`
+- Dart package: `gurgalli_delivery`
 - Name on the phone: "Gurgalli Partner"
-- Firebase project: `the-mart-app-dev`
+- Firebase project: `gurgalli-mart-dev`
 
 ## What it does
 
@@ -47,7 +47,7 @@ lib/
 ```
 
 Models, Firebase calls, the theme, and the login and OTP screens come from
-`shared/theMart_shared`. Do not copy any of them into this folder.
+`shared/gurgalli_shared`. Do not copy any of them into this folder.
 
 ## Running it
 
@@ -57,7 +57,7 @@ create them once:
 1. **`android/app/google-services.json`** (Firebase config for Android):
 
    ```
-   firebase apps:sdkconfig android 1:280241504408:android:497d606cc9a91f51ec90ed --project the-mart-app-dev -o android/app/google-services.json
+   firebase apps:sdkconfig android 1:303288025870:android:0627f469d498ebd9c9cd5f --project gurgalli-mart-dev -o android/app/google-services.json
    ```
 
 2. **The Maps key**, in `android/local.properties`:
@@ -66,13 +66,13 @@ create them once:
    MAPS_API_KEY=<the key string>
    ```
 
-   It is the same key as the buyer apps', "The Mart Maps (dev)", which
-   allows `com.themart.delivery` too. A new machine's debug SHA-1 must be
+   It is the same key as the buyer apps', "Gurgalli Mart Maps (dev)", which
+   allows `com.gurgallimart.delivery` too. A new machine's debug SHA-1 must be
    added to that key and to this Android app in Firebase (needed for phone
    sign-in):
 
    ```
-   firebase apps:android:sha:create 1:280241504408:android:497d606cc9a91f51ec90ed <SHA-1> --project the-mart-app-dev
+   firebase apps:android:sha:create 1:303288025870:android:0627f469d498ebd9c9cd5f <SHA-1> --project gurgalli-mart-dev
    ```
 
 Then, with an Android phone connected or an emulator that has Google Play

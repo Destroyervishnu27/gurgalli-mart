@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 /// Builds the partner's map: where they are and, during a delivery, the
 /// store and the buyer. It keeps whichever of those are given in view.

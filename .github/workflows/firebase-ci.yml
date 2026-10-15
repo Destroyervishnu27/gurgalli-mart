@@ -2,7 +2,7 @@ name: Firebase CI
 
 # Builds the Cloud Functions and runs their unit tests plus the emulator
 # suites (functions and security rules) on every pull request that touches
-# firebase/. Uses the demo-the-mart emulator project: no real Firebase
+# firebase/. Uses the demo-gurgalli-mart emulator project: no real Firebase
 # project or credentials are involved.
 
 on:

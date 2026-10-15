@@ -493,6 +493,20 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "18.0.2"
+  gurgalli_admin:
+    dependency: "direct main"
+    description:
+      path: "../../shared/gurgalli_admin"
+      relative: true
+    source: path
+    version: "0.1.0"
+  gurgalli_shared:
+    dependency: transitive
+    description:
+      path: "../../shared/gurgalli_shared"
+      relative: true
+    source: path
+    version: "0.12.0"
   hooks:
     dependency: transitive
     description:
@@ -882,20 +896,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
-  theMart_admin:
-    dependency: "direct main"
-    description:
-      path: "../../shared/theMart_admin"
-      relative: true
-    source: path
-    version: "0.1.0"
-  theMart_shared:
-    dependency: transitive
-    description:
-      path: "../../shared/theMart_shared"
-      relative: true
-    source: path
-    version: "0.12.0"
   typed_data:
     dependency: transitive
     description:

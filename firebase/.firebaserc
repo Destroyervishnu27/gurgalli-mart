@@ -1,8 +1,17 @@
 {
   "projects": {
-    "default": "the-mart-app-dev",
-    "dev": "the-mart-app-dev",
-    "staging": "the-mart-app-staging",
-    "prod": "the-mart-app-prod"
+    "default": "gurgalli-mart-dev",
+    "dev": "gurgalli-mart-dev",
+    "staging": "gurgalli-mart-staging",
+    "prod": "gurgalli-mart-prod"
+  },
+  "targets": {
+    "gurgalli-mart-dev": {
+      "hosting": {
+        "admin": [
+          "gurgalli-admin-dev"
+        ]
+      }
+    }
   }
 }

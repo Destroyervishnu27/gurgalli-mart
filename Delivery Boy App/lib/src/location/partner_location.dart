@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 enum LocationFailure {
   /// Location is switched off on the device.

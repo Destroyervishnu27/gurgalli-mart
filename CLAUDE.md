@@ -9,8 +9,8 @@ to give a new session full context without re-explaining the project.
 Gurgalli Mart is a quick-commerce grocery delivery platform (Flutter + Firebase),
 benchmarked on Swiggy Instamart with two UI patterns adapted from DMart Ready
 (category rail layout, Home Delivery / Pickup Point choice). Full product
-and technical spec: `docs/The_Mart_Project_Document.docx`.
-Phased build plan: `docs/The_Mart_Development_Plan.docx`.
+and technical spec: `docs/Gurgalli_Mart_Project_Document.docx`.
+Phased build plan: `docs/Gurgalli_Mart_Development_Plan.docx`.
 
 Read both documents before starting work on a new phase. The Development
 Plan tells you what to build and in what order; the Project Document tells
@@ -19,7 +19,7 @@ you exactly how each screen should look and how the backend should behave.
 ## Repository structure (monorepo)
 
 ```
-the-mart/
+gurgalli-mart/
 ├── docs/                      Requirements doc + Development Plan (this repo's source of truth)
 ├── firebase/                  Firestore/Storage security rules + Cloud Functions
 │   ├── firestore.rules
@@ -28,9 +28,9 @@ the-mart/
 │   ├── firebase.json
 │   └── functions/             Cloud Functions (Node.js/TypeScript)
 ├── shared/
-│   ├── theMart_shared/        Shared Dart package: models, Firebase services, theme, widgets
-│   ├── theMart_buyer/         The shopping app itself, shared by the Customer and Wholesaler apps
-│   └── theMart_admin/         The admin panel itself, shared by the Admin Web and Admin Mobile apps
+│   ├── gurgalli_shared/        Shared Dart package: models, Firebase services, theme, widgets
+│   ├── gurgalli_buyer/         The shopping app itself, shared by the Customer and Wholesaler apps
+│   └── gurgalli_admin/         The admin panel itself, shared by the Admin Web and Admin Mobile apps
 ├── Admin App/
 │   ├── Mobile app/            Flutter app — Android + iOS (Admin)
 │   └── Web/                   Flutter web build of the Admin panel
@@ -40,14 +40,14 @@ the-mart/
 ```
 
 Five Flutter apps, three shared Dart packages, one Firebase backend.
-`theMart_shared` is used by every app. `theMart_admin` holds every screen
+`gurgalli_shared` is used by every app. `gurgalli_admin` holds every screen
 of the admin panel, and lays itself out for a browser or a phone; the two
 Admin App folders are thin shells that run it. Change admin behaviour in
-`shared/theMart_admin`. `theMart_buyer` holds every screen
+`shared/gurgalli_admin`. `gurgalli_buyer` holds every screen
 of the shopping app; the Customer App and Wholesaler App folders are thin
 shells that run it with their own `BuyerAppConfig` (account type and
 wording), so buyer screens are written once. Change buyer behaviour in
-`shared/theMart_buyer`, never by copying code into an app folder. The
+`shared/gurgalli_buyer`, never by copying code into an app folder. The
 Customer App and the Wholesaler App are **separate, independently installable
 apps** — not a mode switch inside one app. Never build a Customer/Wholesaler
 toggle; that was an earlier design that was deliberately replaced.
@@ -64,9 +64,9 @@ happen only after the project is successfully completed for Android.
 ## Non-negotiable rules
 
 - **Never duplicate** a model, Firebase call, or theme value that belongs in
-  `shared/theMart_shared`. Add or edit it there once; every app consumes it
-  via a local path dependency (`theMart_shared: path: ../shared/theMart_shared`,
-  or `../../shared/theMart_shared` from the two Admin App subfolders).
+  `shared/gurgalli_shared`. Add or edit it there once; every app consumes it
+  via a local path dependency (`gurgalli_shared: path: ../shared/gurgalli_shared`,
+  or `../../shared/gurgalli_shared` from the two Admin App subfolders).
 - **Pricing model** (confirmed by the business owner on 2026-10-06; it
   replaces the two-price-block model in the Requirements doc §9). The admin
   enters per product: purchase price (the business's cost, admin-only), MRP,
@@ -114,19 +114,19 @@ reference list):
   - [x] `flutter doctor` clean for Android and web (iOS builds need macOS —
         no Mac on the dev machine, so iOS is built on a macOS CI runner)
   - [x] Three Firebase projects exist and `firebase/` is initialised against
-        the dev project. The planned ID `the-mart-dev` was already taken, so
-        the real project IDs are `the-mart-app-dev`, `the-mart-app-staging`,
-        and `the-mart-app-prod` (CLI aliases `dev`, `staging`, `prod`) —
-        read "the-mart-dev" in the docs as `the-mart-app-dev`.
+        the dev project. The project IDs are `gurgalli-mart-dev`,
+        `gurgalli-mart-staging`, and `gurgalli-mart-prod` (CLI aliases
+        `dev`, `staging`, `prod`). They replaced the business's first three
+        projects on 2026-10-15 (see "Renamed" below)
   - [x] `.github/workflows/flutter-ci.yml` added
   - [x] First CI run passes
   - [x] `develop` branch created, pushed, and set as the default branch
   - [ ] `main` is protected (require PR + passing `flutter-ci-result` check)
         — blocked: GitHub does not allow branch protection on a private repo
         on the Free plan (needs GitHub Pro, or a public repo)
-- [x] Phase 1 — Shared Package (theMart_shared)
+- [x] Phase 1 — Shared Package (gurgalli_shared)
   - [x] Package scaffolded; apps import it as
-        `package:theMart_shared/the_mart_shared.dart`
+        `package:gurgalli_shared/gurgalli_shared.dart`
   - [x] A model for every collection in the Firestore data model
         (Requirements §12), each with (de)serialization tests
   - [x] Firebase service wrappers: auth, per-collection repositories,
@@ -149,21 +149,21 @@ reference list):
         `ProductModel` into the admin-only `ProductPricingModel`)
   - [x] Pricing model confirmed with the business owner and implemented
         (see "Pricing model" above)
-  - [x] First real store zone created in `the-mart-app-dev`
+  - [x] First real store zone created in `gurgalli-mart-dev`
         (`zones/mahesh-nagar`: Mahesh Nagar, Jaipur, 5 km). The store list
         is in `firebase/functions/src/scripts/zones.ts`
-  - [x] Firestore database created in `the-mart-app-dev` (`asia-south1`,
+  - [x] Firestore database created in `gurgalli-mart-dev` (`asia-south1`,
         permanent) and Firestore rules deployed to it
-  - [x] `the-mart-app-dev` is on the Blaze plan; Storage bucket created
+  - [x] `gurgalli-mart-dev` is on the Blaze plan; Storage bucket created
         (`asia-south1`), Storage rules and all 6 Cloud Functions deployed
         (2026-10-06). Verified live: every callable rejects a signed-out
         caller, and the database rejects signed-out reads
   - Still to verify: a signed-in call from a real app against
-    `the-mart-app-dev`. Do this first thing in Phase 3
-  - Set up on `the-mart-app-dev` for Phase 3 (2026-10-06): Phone sign-in is
+    `gurgalli-mart-dev`. Do this first thing in Phase 3
+  - Set up on `gurgalli-mart-dev` for Phase 3 (2026-10-06): Phone sign-in is
     enabled, with OTP SMS allowed to India only. The Maps SDK for Android,
     Maps SDK for iOS, and Geocoding APIs are enabled, with an API key named
-    "The Mart Maps (dev)" (id `the-mart-maps-dev`) restricted to those three
+    "Gurgalli Mart Maps (dev)" (id `gurgalli-mart-maps-dev`) restricted to those three
     APIs. The key is not in the repo: read it from the Google Cloud console
     when configuring an app, and add an Android package + SHA-1 restriction
     to it once the Customer App exists. Each Android app's SHA-1 and SHA-256
@@ -173,8 +173,8 @@ reference list):
     were added later (Phases 6 and 5). There is no payment
     gateway by design in version 1, so `processRefund` refuses orders paid
     online and handles Cash on Delivery only.
-- [x] Phase 3 — Customer App MVP (app id `com.themart.customer`, Dart
-      package `the_mart_customer`; see `Customer App/README.md` for setup,
+- [x] Phase 3 — Customer App MVP (app id `com.gurgallimart.customer`, Dart
+      package `gurgalli_customer`; see `Customer App/README.md` for setup,
       test phone numbers, and the two untracked files it needs). Built in
       four slices:
   - [x] Slice 1: app skeleton, Splash, Login, OTP, Set Delivery Location,
@@ -190,7 +190,7 @@ reference list):
         product detail, a working cart (add/remove, badge) behind
         placeholder Cart/Orders tabs, and a minimal Account tab. Prices
         are fetched in batches and cached per signed-in shopper
-  - Sample data only: `the-mart-app-dev` holds a made-up catalogue (44
+  - Sample data only: `gurgalli-mart-dev` holds a made-up catalogue (44
     products, 20 categories, 2 banners, sample checkout fees), defined in
     `firebase/functions/src/scripts/sampleCatalogue.ts`. Every such
     document has `sample: true`. Products have no images. Replace it
@@ -214,7 +214,7 @@ reference list):
         are validated and counted by `onOrderCreate`. The wallet in the
         wireframe is deliberately not built (post-launch, and COD only)
   - [x] Phase 3 exit check (2026-10-07): on the owner's Android phone, against
-        `the-mart-app-dev`, an order was searched for, added, discounted with
+        `gurgalli-mart-dev`, an order was searched for, added, discounted with
         a coupon, placed with Cash on Delivery, followed live to Delivered,
         and rated. The order's status was moved by hand from the server side,
         because nothing in the apps moves an order past Confirmed until the
@@ -223,10 +223,10 @@ reference list):
     post-launch), invoice download, in-app support chat, address-search
     suggestions, and opening the right screen when a notification is
     tapped (the phone does receive order updates, since Phase 8)
-- [x] Phase 4 — Wholesaler App MVP (app id `com.themart.wholesaler`, Dart
-      package `the_mart_wholesaler`; see `Wholesaler App/README.md`)
+- [x] Phase 4 — Wholesaler App MVP (app id `com.gurgallimart.wholesaler`, Dart
+      package `gurgalli_wholesaler`; see `Wholesaler App/README.md`)
   - [x] The shopping app moved out of `Customer App/` into
-        `shared/theMart_buyer`, so both buyer apps run the same code with
+        `shared/gurgalli_buyer`, so both buyer apps run the same code with
         their own `BuyerAppConfig`
   - [x] Wholesaler onboarding: Business Details with a document upload,
         Pending Approval (moves on by itself when approved; shows the
@@ -238,7 +238,7 @@ reference list):
   - [x] Each app turns away the other's accounts: one phone number has one
         account type
   - [x] Phase 4 exit check (2026-10-07): on the owner's Android phone,
-        against `the-mart-app-dev`, the owner signed up as a wholesaler and
+        against `gurgalli-mart-dev`, the owner signed up as a wholesaler and
         sent business details with a document; the account was approved
         from the server side and the app moved on by itself; a bulk order
         (10 and 12 units, minimums enforced, wholesale prices) was placed
@@ -248,8 +248,8 @@ reference list):
   - A wholesaler is approved from the Admin panel's Users section
   - "Contact Support" appears only when `settings/support.phone` is set;
     no support number has been provided yet
-- [x] Phase 5 — Delivery Boy App MVP (app id `com.themart.delivery`, Dart
-      package `the_mart_delivery`, shown on the phone as "Gurgalli Partner"; see
+- [x] Phase 5 — Delivery Boy App MVP (app id `com.gurgallimart.delivery`, Dart
+      package `gurgalli_delivery`, shown on the phone as "Gurgalli Partner"; see
       `Delivery Boy App/README.md`)
   - [x] Backend: three more callables, `setPartnerOnline`,
         `updateDeliveryStatus`, and `requestWithdrawal` (ten functions in
@@ -257,7 +257,7 @@ reference list):
         the next nearest free partner; an order nobody can take waits until
         a partner goes on duty or finishes. Delivering needs the buyer's
         handover code, marks the cash collected, and credits the partner.
-        Deployed to `the-mart-app-dev` on 2026-10-07
+        Deployed to `gurgalli-mart-dev` on 2026-10-07
   - [x] Shared package 0.9.0: delivery, partner, and withdrawal models,
         `DeliveryService`, and the login and OTP screens, which moved here
         from the buyer package so every app signs in the same way
@@ -265,7 +265,7 @@ reference list):
         incoming order alert, the delivery (pickup checklist, then the
         buyer's code), history, earnings and withdrawal requests, account
   - [x] Phase 5 exit check (2026-10-07): on the owner's Android phone,
-        against `the-mart-app-dev`, a partner signed in, sent KYC details,
+        against `gurgalli-mart-dev`, a partner signed in, sent KYC details,
         was approved from the server side and the app moved on by itself,
         and went on duty. An order placed from the Customer App on the same
         phone reached the partner as a push notification and an offer; it
@@ -287,27 +287,27 @@ reference list):
     (Navigate opens a maps app), a server-side timeout for an offer nobody
     answers, incentives, paying withdrawals (an admin pays by hand), and
     settling the cash a partner has collected
-- [x] Phase 6 — Admin Web Panel MVP (Dart package `the_mart_admin_web`; the
-      panel itself is `shared/theMart_admin`; see both READMEs)
+- [x] Phase 6 — Admin Web Panel MVP (Dart package `gurgalli_admin_web`; the
+      panel itself is `shared/gurgalli_admin`; see both READMEs)
   - [x] Backend: four more admin callables, `cancelOrder` (puts stock
         back), `assignDelivery`, `approveDeliveryPartner`, and
         `completePickup` (fourteen functions in all). Deployed to
-        `the-mart-app-dev` on 2026-10-08
+        `gurgalli-mart-dev` on 2026-10-08
   - [x] The panel: login, Dashboard, Catalogue with the pricing form,
         Categories, Orders, Inventory, Delivery Zones on a map, Delivery
         Partners with KYC review and payouts, Users with wholesaler
         approval, Promotions (coupons), Analytics, Settings
   - [x] Sign-in is email and password, and the account needs the `admin`
-        claim. Email sign-in is enabled on `the-mart-app-dev`. The owner's
+        claim. Email sign-in is enabled on `gurgalli-mart-dev`. The owner's
         account (`vishnusainideveloper27@gmail.com`) is an admin and sets
         its password with "Forgot password?". A second admin,
-        `dev-admin@themart.test`, exists for development checks; its
+        `dev-admin@gurgallimart.test`, exists for development checks; its
         password is not in the repo
   - [x] Deployed to a Firebase Hosting preview channel,
-        https://the-mart-app-dev--dev-8ap6wm7v.web.app (expires
-        2026-11-07; redeploy to renew, see `Admin App/Web/README.md`)
+        now its own Hosting site, https://gurgalli-admin-dev.web.app (see
+        `Admin App/Web/README.md`)
   - [x] Phase 6 exit check (2026-10-08), on that deployed panel in a real
-        browser against `the-mart-app-dev`: signed in as an admin; every
+        browser against `gurgalli-mart-dev`: signed in as an admin; every
         section showed the live data; a product was added with its pricing
         and deleted; a zone was drawn by tapping the map, saved, and
         removed; a waiting test order was cancelled with a reason and its
@@ -324,17 +324,17 @@ reference list):
     admin roles (every admin can do everything), and setting a coupon's
     validity dates. Analytics is worked out in the browser from the most
     recent 200 orders
-- [x] Phase 7 — Admin Mobile App (app id `com.themart.admin`, Dart package
-      `the_mart_admin_mobile`, shown on the phone as "Gurgalli Admin"; see
+- [x] Phase 7 — Admin Mobile App (app id `com.gurgallimart.admin`, Dart package
+      `gurgalli_admin_mobile`, shown on the phone as "Gurgalli Admin"; see
       `Admin App/Mobile app/README.md`)
-  - [x] The app is a thin shell that runs `shared/theMart_admin`, the same
+  - [x] The app is a thin shell that runs `shared/gurgalli_admin`, the same
         panel as Admin Web. Every section is available, not only the
         on-the-move ones, because the panel already adapts to a phone
-  - [x] Phone-size tests of the panel in `shared/theMart_admin`
+  - [x] Phone-size tests of the panel in `shared/gurgalli_admin`
         (`test/phone_test.dart`); they caught dialog headings and dropdowns
         that overflowed a narrow screen, now fixed
   - [x] Phase 7 exit check (2026-10-08): on the owner's Android phone,
-        against `the-mart-app-dev`, an admin signed in, saw the dashboard
+        against `gurgalli-mart-dev`, an admin signed in, saw the dashboard
         and the live order, opened it, approved a waiting wholesaler and a
         waiting delivery partner (the server recorded both, with who
         decided), and opened the zone map. Not tried on the device: the
@@ -343,7 +343,7 @@ reference list):
   - iOS has not been built (no Mac); the iOS project is configured
 - [x] Phase 8 — Integration Testing, QA & Security Hardening
   - [x] End-to-end order, once from each buyer app (2026-10-08, on the
-        owner's Android phone against `the-mart-app-dev`, with nothing
+        owner's Android phone against `gurgalli-mart-dev`, with nothing
         changed by hand in the database): the order was placed with Cash on
         Delivery, the Admin app showed it and marked it packed, the partner
         accepted it, picked it up and delivered it with the code the buyer's
@@ -399,28 +399,29 @@ reference list):
   artwork for its favicon and installable-app icons. Only the icon and
   splash carry the per-app colour: inside, every app still uses the
   Indian-blue theme
-- Renamed (2026-10-15, owner's decision): the business is now **Gurgalli
-  Mart**, not "The Mart". Use "Gurgalli Mart" in anything people read. The
-  apps are called Gurgalli Mart (customers), Gurgalli Wholesale, Gurgalli
-  Partner, and Gurgalli Admin on the phone; the splash artwork says
-  "GURGALLI MART" (redrawn in Poppins Bold over the owner's logo, since the
-  supplied files said "THE MART"). Deliberately unchanged, by the owner's
-  choice: internal identifiers (app ids `com.themart.*`, Dart packages
-  `theMart_*` and `the_mart_*`, folder names, the Firebase project ids
-  `the-mart-app-*`, the GitHub repo) and the Maps key's name in Google Cloud.
-  The app ids can still change before the first Play Store upload (Phase
-  9); after that they are permanent. The documents in `docs/` still say
-  "The Mart"
+- Renamed (2026-10-15, owner's decision): the business is **Gurgalli
+  Mart**. The owner wants the old name nowhere, so nothing in the project
+  uses it: not the apps' names (Gurgalli Mart, Gurgalli Wholesale, Gurgalli
+  Partner, Gurgalli Admin), not the app ids (`com.gurgallimart.*`), the Dart
+  packages (`gurgalli_*`), the folders, the documents in `docs/`, or the
+  Firebase projects. Firebase project ids can never be renamed, so new
+  projects were made (`gurgalli-mart-dev`, `-staging`, `-prod`) and the dev
+  project's data, files, user accounts (with their passwords and admin
+  claims), sign-in settings, Maps key, rules and functions were moved to
+  `gurgalli-mart-dev`. The dev admin is now `dev-admin@gurgallimart.test`.
+  Only the dev project is on the Blaze plan. The splash artwork says
+  "GURGALLI MART" (redrawn in Poppins Bold over the owner's logo, because the
+  supplied files carried the old name). Never reintroduce the old name
 - [ ] Phase 9 — Store Release & Production Deploy
 
 ## Working with Claude Code in this repo
 
 - Keep each session focused on one folder/phase where possible — e.g. "work
-  only inside `shared/theMart_shared` for this session" — so generated code
+  only inside `shared/gurgalli_shared` for this session" — so generated code
   doesn't drift into an app folder by mistake.
 - Reference the Requirements document by section number in prompts, e.g.
-  "Build the Product Detail screen per `docs/The_Mart_Project_Document.docx`
+  "Build the Product Detail screen per `docs/Gurgalli_Mart_Project_Document.docx`
   section 5.3 and the wireframe in section 19.2, screen 8."
 - For Cloud Functions or rules work, run `npm test` in `firebase/functions`
   (unit tests plus the emulator suites) and fix any failures before
-  deploying to the `the-mart-app-dev` Firebase project.
+  deploying to the `gurgalli-mart-dev` Firebase project.
