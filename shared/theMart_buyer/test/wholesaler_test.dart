@@ -45,7 +45,7 @@ void main() {
       await pumpApp(tester, backend);
 
       expect(
-        find.text('Shopping for your home? Get “The Mart” app.'),
+        find.text('Shopping for your home? Get “Gurgalli Mart” app.'),
         findsOneWidget,
       );
       expect(find.textContaining('Buying in bulk'), findsNothing);
@@ -298,7 +298,7 @@ void main() {
 
       await tapVisible(tester, find.text('Sign out'));
 
-      expect(find.text('Welcome to The Mart'), findsOneWidget);
+      expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
     });
   });
 

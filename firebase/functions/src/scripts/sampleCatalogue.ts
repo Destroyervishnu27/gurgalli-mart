@@ -214,7 +214,7 @@ for (const top of tree) {
           name,
           description:
             options.description ??
-            `${name}, ${packSize}. Sample product for testing The Mart.`,
+            `${name}, ${packSize}. Sample product for testing Gurgalli Mart.`,
           images: [],
           category: topId,
           subCategory: subId,

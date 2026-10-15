@@ -23,7 +23,7 @@ void main() {
     ) async {
       await pumpApp(tester, TestBackend());
 
-      expect(find.text('Welcome to The Mart'), findsOneWidget);
+      expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
     });
 
@@ -69,7 +69,7 @@ void main() {
       await settle(tester);
 
       expect(find.textContaining('Too many attempts'), findsOneWidget);
-      expect(find.text('Welcome to The Mart'), findsOneWidget);
+      expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
     });
 
     testWidgets('a wrong code keeps the shopper on the OTP screen', (
@@ -344,7 +344,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await settle(tester);
 
-      expect(find.text('Welcome to The Mart'), findsOneWidget);
+      expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
     });
 
     testWidgets('the phone gets the shopper\'s order updates while they are '
@@ -388,7 +388,7 @@ void main() {
 
       await tester.tap(find.text('Use a different number'));
       await settle(tester);
-      expect(find.text('Welcome to The Mart'), findsOneWidget);
+      expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
     });
 
     testWidgets('a failed start offers a retry that works', (tester) async {

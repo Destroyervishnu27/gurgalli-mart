@@ -26,7 +26,7 @@ void main() {
     ) async {
       await pumpApp(tester, TestBackend(signedIn: false, registered: false));
 
-      expect(find.text('The Mart Partner'), findsOneWidget);
+      expect(find.text('Gurgalli Partner'), findsOneWidget);
       expect(find.text('Continue'), findsOneWidget);
     });
 

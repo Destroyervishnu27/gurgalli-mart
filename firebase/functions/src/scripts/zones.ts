@@ -1,4 +1,4 @@
-// The Mart's real stores and their starting delivery zones. This is the
+// Gurgalli Mart's real stores and their starting delivery zones. This is the
 // initial data only: once the Admin panel exists, zones are managed there.
 
 export interface StoreZone {

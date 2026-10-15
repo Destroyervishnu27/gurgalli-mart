@@ -1,4 +1,4 @@
-# CLAUDE.md — The Mart
+# CLAUDE.md — Gurgalli Mart
 
 This file is read automatically by Claude Code at the start of every session
 in this repo. Keep it accurate as the project evolves — it is the fastest way
@@ -6,7 +6,7 @@ to give a new session full context without re-explaining the project.
 
 ## What this project is
 
-The Mart is a quick-commerce grocery delivery platform (Flutter + Firebase),
+Gurgalli Mart is a quick-commerce grocery delivery platform (Flutter + Firebase),
 benchmarked on Swiggy Instamart with two UI patterns adapted from DMart Ready
 (category rail layout, Home Delivery / Pickup Point choice). Full product
 and technical spec: `docs/The_Mart_Project_Document.docx`.
@@ -249,7 +249,7 @@ reference list):
   - "Contact Support" appears only when `settings/support.phone` is set;
     no support number has been provided yet
 - [x] Phase 5 — Delivery Boy App MVP (app id `com.themart.delivery`, Dart
-      package `the_mart_delivery`, shown on the phone as "Mart Partner"; see
+      package `the_mart_delivery`, shown on the phone as "Gurgalli Partner"; see
       `Delivery Boy App/README.md`)
   - [x] Backend: three more callables, `setPartnerOnline`,
         `updateDeliveryStatus`, and `requestWithdrawal` (ten functions in
@@ -325,7 +325,7 @@ reference list):
     validity dates. Analytics is worked out in the browser from the most
     recent 200 orders
 - [x] Phase 7 — Admin Mobile App (app id `com.themart.admin`, Dart package
-      `the_mart_admin_mobile`, shown on the phone as "Mart Admin"; see
+      `the_mart_admin_mobile`, shown on the phone as "Gurgalli Admin"; see
       `Admin App/Mobile app/README.md`)
   - [x] The app is a thin shell that runs `shared/theMart_admin`, the same
         panel as Admin Web. Every section is available, not only the
@@ -399,6 +399,18 @@ reference list):
   artwork for its favicon and installable-app icons. Only the icon and
   splash carry the per-app colour: inside, every app still uses the
   Indian-blue theme
+- Renamed (2026-10-15, owner's decision): the business is now **Gurgalli
+  Mart**, not "The Mart". Use "Gurgalli Mart" in anything people read. The
+  apps are called Gurgalli Mart (customers), Gurgalli Wholesale, Gurgalli
+  Partner, and Gurgalli Admin on the phone; the splash artwork says
+  "GURGALLI MART" (redrawn in Poppins Bold over the owner's logo, since the
+  supplied files said "THE MART"). Deliberately unchanged, by the owner's
+  choice: internal identifiers (app ids `com.themart.*`, Dart packages
+  `theMart_*` and `the_mart_*`, folder names, the Firebase project ids
+  `the-mart-app-*`, the GitHub repo) and the Maps key's name in Google Cloud.
+  The app ids can still change before the first Play Store upload (Phase
+  9); after that they are permanent. The documents in `docs/` still say
+  "The Mart"
 - [ ] Phase 9 — Store Release & Production Deploy
 
 ## Working with Claude Code in this repo

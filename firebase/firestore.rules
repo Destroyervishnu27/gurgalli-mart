@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// The Mart — Firestore security rules (Requirements doc section 14).
+// Gurgalli Mart — Firestore security rules (Requirements doc section 14).
 //
 // Cloud Functions use the Admin SDK, which bypasses these rules. Everything
 // here is about what the apps themselves may do. Anything not matched below

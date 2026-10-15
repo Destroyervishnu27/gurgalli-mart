@@ -7,6 +7,6 @@ import 'package:theMart_shared/the_mart_shared.dart';
 void main() {
   test('the Customer App runs as a retail customer app', () {
     expect(BuyerAppConfig.customer.accountType, AccountType.customer);
-    expect(BuyerAppConfig.customer.appTitle, 'The Mart');
+    expect(BuyerAppConfig.customer.appTitle, 'Gurgalli Mart');
   });
 }

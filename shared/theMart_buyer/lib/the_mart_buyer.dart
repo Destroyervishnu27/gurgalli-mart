@@ -1,4 +1,4 @@
-/// The shopping app shared by The Mart's Customer and Wholesaler apps.
+/// The shopping app shared by Gurgalli Mart's Customer and Wholesaler apps.
 ///
 /// An app's `main` initialises Firebase and runs [BuyerApp] inside a
 /// `ProviderScope` that overrides [buyerConfigProvider] with its

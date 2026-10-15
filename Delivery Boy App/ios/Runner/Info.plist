@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Mart Partner</string>
+		<string>Gurgalli Partner</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -27,7 +27,7 @@
 		<key>MAPS_API_KEY</key>
 		<string>$(MAPS_API_KEY)</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>The Mart Partner uses your location to offer you nearby orders and to show the customer where their delivery is.</string>
+		<string>Gurgalli Partner uses your location to offer you nearby orders and to show the customer where their delivery is.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>

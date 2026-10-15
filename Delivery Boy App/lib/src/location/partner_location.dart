@@ -84,7 +84,7 @@ class DevicePartnerLocationService implements PartnerLocationService {
             // A foreground service, so positions keep coming while the
             // partner follows directions in a maps app.
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'The Mart Partner',
+              notificationTitle: 'Gurgalli Partner',
               notificationText: 'Sharing your location while you are on duty',
               enableWakeLock: true,
             ),

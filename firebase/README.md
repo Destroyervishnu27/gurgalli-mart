@@ -1,6 +1,6 @@
 # firebase/
 
-The Mart's backend: Firestore and Storage security rules, and the Cloud
+Gurgalli Mart's backend: Firestore and Storage security rules, and the Cloud
 Functions (TypeScript, in `functions/`). This folder is the only place rules
 and functions live.
 

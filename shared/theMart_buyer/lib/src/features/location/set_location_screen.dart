@@ -9,7 +9,7 @@ import '../../router.dart';
 import 'address_details_sheet.dart';
 
 /// Where the map opens before the shopper has chosen anywhere: central
-/// Jaipur, the city The Mart launches in.
+/// Jaipur, the city Gurgalli Mart launches in.
 const MapPoint _defaultMapCenter = MapPoint(26.9124, 75.7873);
 
 /// Set Delivery Location (Requirements doc, wireframe 4): a map with a pin,
@@ -93,7 +93,7 @@ class _SetLocationScreenState extends ConsumerState<SetLocationScreen> {
         LocationFailure.permissionDenied =>
           'Allow location access to use your current location.',
         LocationFailure.permissionDeniedForever =>
-          'Location access is blocked. Allow it for The Mart in your '
+          'Location access is blocked. Allow it for Gurgalli Mart in your '
               'phone settings.',
         LocationFailure.unavailable =>
           'We could not find your location. Move the map to your address '

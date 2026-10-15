@@ -1,4 +1,4 @@
-# The Mart — Wholesaler App
+# Gurgalli Mart — Wholesaler App
 
 The app for shop owners, caterers, and other bulk buyers (Android and iOS).
 It is its own installable app, not a mode of the Customer App: a wholesaler

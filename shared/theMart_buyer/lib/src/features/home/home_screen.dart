@@ -41,7 +41,7 @@ class HomeScreen extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'THE MART',
+                    'GURGALLI MART',
                     style: textTheme.titleMedium?.copyWith(
                       color: AppColors.textOnPrimary,
                       fontWeight: FontWeight.w800,

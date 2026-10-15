@@ -52,7 +52,7 @@ class BrandSplash extends StatelessWidget {
                     height: 240,
                     // Widget tests and previews run without an app's assets.
                     errorBuilder: (context, error, stackTrace) => Text(
-                      'THE MART',
+                      'GURGALLI MART',
                       style: textTheme.headlineMedium?.copyWith(
                         color: onColor,
                       ),

@@ -14,7 +14,7 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return PhoneLoginView(
       auth: ref.watch(authServiceProvider),
-      title: 'The Mart Partner',
+      title: 'Gurgalli Partner',
       subtitle: 'Enter your mobile number to sign in and start delivering.',
       onCodeSent: (request) => context.push(Routes.otp, extra: request),
     );

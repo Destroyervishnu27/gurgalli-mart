@@ -1,6 +1,6 @@
 # theMart_buyer
 
-The shopping app shared by The Mart's two buyer apps. The Customer App and
+The shopping app shared by Gurgalli Mart's two buyer apps. The Customer App and
 the Wholesaler App are separate, independently installed apps, and each is
 this package run with its own `BuyerAppConfig`:
 

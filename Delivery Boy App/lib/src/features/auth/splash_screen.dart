@@ -22,7 +22,7 @@ class SplashScreen extends ConsumerWidget {
       listenable: session,
       builder: (context, _) => BrandSplash(
         color: partnerBrandColor,
-        tagline: 'Deliver with The Mart',
+        tagline: 'Deliver with Gurgalli Mart',
         failed: session.status == SessionStatus.failed,
         onRetry: session.retry,
       ),

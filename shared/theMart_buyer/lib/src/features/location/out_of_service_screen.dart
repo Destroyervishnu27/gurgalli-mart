@@ -84,7 +84,7 @@ class _OutOfServiceScreenState extends ConsumerState<OutOfServiceScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                'The Mart only delivers within a set distance of our stores, '
+                'Gurgalli Mart only delivers within a set distance of our stores, '
                 'so your order always arrives fast.',
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(

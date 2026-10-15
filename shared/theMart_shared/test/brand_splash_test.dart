@@ -13,11 +13,11 @@ void main() {
   ) async {
     await pump(
       tester,
-      const BrandSplash(color: green, tagline: 'Deliver with The Mart'),
+      const BrandSplash(color: green, tagline: 'Deliver with Gurgalli Mart'),
     );
 
     expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, green);
-    expect(find.text('Deliver with The Mart'), findsOneWidget);
+    expect(find.text('Deliver with Gurgalli Mart'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
   });

@@ -26,7 +26,7 @@ void main() {
     ) async {
       await pumpApp(tester, _shopper());
 
-      expect(find.text('THE MART'), findsOneWidget);
+      expect(find.text('GURGALLI MART'), findsOneWidget);
       expect(find.text('Home - Mahesh Nagar, Jaipur'), findsOneWidget);
       expect(find.text('Groceries in minutes'), findsOneWidget);
       expect(find.text('Shop by Category'), findsOneWidget);
@@ -355,7 +355,7 @@ void main() {
 
     await tapVisible(tester, find.text('Account'));
     await tapVisible(tester, find.text('Sign out'));
-    expect(find.text('Welcome to The Mart'), findsOneWidget);
+    expect(find.text('Welcome to Gurgalli Mart'), findsOneWidget);
 
     // Someone else signs in on the same phone and reaches Home.
     await tester.enterText(find.byType(TextField), '9876543210');

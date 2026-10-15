@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "description": "Cloud Functions for The Mart",
+  "description": "Cloud Functions for Gurgalli Mart",
   "private": true,
   "main": "lib/index.js",
   "engines": {

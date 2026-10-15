@@ -1,4 +1,4 @@
-# The Mart
+# Gurgalli Mart
 
 Quick-commerce grocery delivery platform — Flutter + Firebase monorepo.
 

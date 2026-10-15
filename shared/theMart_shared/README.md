@@ -1,6 +1,6 @@
 # theMart_shared
 
-Shared Dart package for The Mart's five Flutter apps: data models, Firebase
+Shared Dart package for Gurgalli Mart's five Flutter apps: data models, Firebase
 service wrappers, the Indian-blue theme, and common widgets. Anything that
 must be identical across apps lives here once.
 

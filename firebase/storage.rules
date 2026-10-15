@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// The Mart — Cloud Storage security rules. Paths match StorageService in
+// Gurgalli Mart — Cloud Storage security rules. Paths match StorageService in
 // shared/theMart_shared. Anything not matched below is denied.
 service firebase.storage {
   match /b/{bucket}/o {
