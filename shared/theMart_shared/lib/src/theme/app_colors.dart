@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// The Mart's Indian-blue palette. Every app takes its colours from here.
+/// Gurgalli Mart's Indian-blue palette. Every app takes its colours from here.
 abstract final class AppColors {
   static const Color primary = Color(0xFF1450A3);
   static const Color primaryDark = Color(0xFF0B3A7E);

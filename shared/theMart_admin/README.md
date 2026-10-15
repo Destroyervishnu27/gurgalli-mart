@@ -1,6 +1,6 @@
 # theMart_admin
 
-The Mart's admin panel. The Admin Web app and the Admin Mobile app are both
+Gurgalli Mart's admin panel. The Admin Web app and the Admin Mobile app are both
 this package: each app's own folder holds only its `main.dart`, its Firebase
 options, and its platform project.
 

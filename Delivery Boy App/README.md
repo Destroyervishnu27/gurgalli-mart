@@ -1,4 +1,4 @@
-# The Mart — Delivery Boy App ("The Mart Partner")
+# Gurgalli Mart — Delivery Boy App ("Gurgalli Partner")
 
 The app delivery partners use (Android and iOS). It delivers orders from
 both the Customer App and the Wholesaler App, and does not need to know
@@ -6,7 +6,7 @@ which one an order came from.
 
 - Android application id / iOS bundle id: `com.themart.delivery`
 - Dart package: `the_mart_delivery`
-- Name on the phone: "Mart Partner"
+- Name on the phone: "Gurgalli Partner"
 - Firebase project: `the-mart-app-dev`
 
 ## What it does

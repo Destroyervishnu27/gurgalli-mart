@@ -24,7 +24,7 @@ void main() {
     ) async {
       await pumpApp(tester, TestBackend(signedIn: false));
 
-      expect(find.text('The Mart Admin'), findsOneWidget);
+      expect(find.text('Gurgalli Admin'), findsOneWidget);
       expect(find.text('Dashboard'), findsNothing);
     });
 

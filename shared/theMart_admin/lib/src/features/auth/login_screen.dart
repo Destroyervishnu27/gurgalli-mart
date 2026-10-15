@@ -97,7 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       const BrandLogo(size: 56),
                       const SizedBox(height: AppSpacing.lg),
-                      Text('The Mart Admin', style: textTheme.headlineSmall),
+                      Text('Gurgalli Admin', style: textTheme.headlineSmall),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         'Sign in to manage the store.',

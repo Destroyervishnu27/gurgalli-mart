@@ -50,7 +50,7 @@ class AdminShell extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('The Mart Admin')),
+      appBar: AppBar(title: const Text('Gurgalli Admin')),
       drawer: Drawer(child: SafeArea(child: menu)),
       body: child,
     );
@@ -77,7 +77,7 @@ class _Menu extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Text('THE MART ADMIN', style: textTheme.titleMedium),
+            child: Text('GURGALLI ADMIN', style: textTheme.titleMedium),
           ),
           const Divider(height: 1),
           Expanded(

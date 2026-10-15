@@ -8,6 +8,6 @@ void main() {
   test('the Wholesaler App runs as a wholesaler app', () {
     expect(BuyerAppConfig.wholesaler.accountType, AccountType.wholesaler);
     expect(BuyerAppConfig.wholesaler.isWholesale, isTrue);
-    expect(BuyerAppConfig.wholesaler.appTitle, 'The Mart Wholesaler');
+    expect(BuyerAppConfig.wholesaler.appTitle, 'Gurgalli Wholesale');
   });
 }

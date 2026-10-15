@@ -16,7 +16,7 @@ class LoginScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return PhoneLoginView(
       auth: ref.watch(authServiceProvider),
-      title: 'Welcome to The Mart',
+      title: 'Welcome to Gurgalli Mart',
       subtitle: 'Enter your mobile number to sign in or create an account.',
       note: ref.watch(buyerConfigProvider).otherAppHint,
       onCodeSent: (request) => context.push(Routes.otp, extra: request),

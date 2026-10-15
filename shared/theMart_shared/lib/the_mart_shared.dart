@@ -1,4 +1,4 @@
-/// Shared models, Firebase services, theme, and widgets for The Mart apps.
+/// Shared models, Firebase services, theme, and widgets for Gurgalli Mart apps.
 library;
 
 // Firestore's coordinate type appears in the models' public API.

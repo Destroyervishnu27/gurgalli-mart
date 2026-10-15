@@ -1,11 +1,11 @@
 {
-    "name": "The Mart Admin",
-    "short_name": "Mart Admin",
+    "name": "Gurgalli Admin",
+    "short_name": "Gurgalli Admin",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#1B2236",
     "theme_color": "#1B2236",
-    "description": "The Mart Admin - manage the store.",
+    "description": "Gurgalli Admin - manage the store.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

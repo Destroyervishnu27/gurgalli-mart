@@ -1,4 +1,4 @@
-# The Mart — Admin Web
+# Gurgalli Mart — Admin Web
 
 The admin panel, in a browser. This folder is a thin shell: `lib/main.dart`
 starts Firebase and runs the shared admin app. Every screen, and all the

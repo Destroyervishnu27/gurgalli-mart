@@ -1,4 +1,4 @@
-# The Mart — Admin Mobile
+# Gurgalli Mart — Admin Mobile
 
 The admin panel, on a phone (Android and iOS). It is the same panel as
 Admin Web, laid out for a small screen: the menu becomes a drawer, tables
@@ -11,7 +11,7 @@ README for what the panel does.
 
 - Android application id / iOS bundle id: `com.themart.admin`
 - Dart package: `the_mart_admin_mobile`
-- Name on the phone: "Mart Admin"
+- Name on the phone: "Gurgalli Admin"
 - Firebase project: `the-mart-app-dev`
 
 ```

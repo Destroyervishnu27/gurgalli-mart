@@ -21,26 +21,26 @@ class BuyerAppConfig {
   /// The retail Customer App.
   static const customer = BuyerAppConfig(
     accountType: AccountType.customer,
-    appTitle: 'The Mart',
+    appTitle: 'Gurgalli Mart',
     brandColor: Color(0xFF1747A6),
     tagline: 'Groceries & daily essentials, delivered fast',
-    otherAppHint: 'Buying in bulk? Get “The Mart Wholesaler” app.',
+    otherAppHint: 'Buying in bulk? Get “Gurgalli Wholesale” app.',
     wrongAccountTitle: 'This number is a wholesale account',
     wrongAccountMessage:
-        'Please use “The Mart Wholesaler” app to shop with this number, or '
+        'Please use “Gurgalli Wholesale” app to shop with this number, or '
         'sign in here with a different number.',
   );
 
   /// The separate Wholesaler App, for shop owners and other bulk buyers.
   static const wholesaler = BuyerAppConfig(
     accountType: AccountType.wholesaler,
-    appTitle: 'The Mart Wholesaler',
+    appTitle: 'Gurgalli Wholesale',
     brandColor: Color(0xFF6A2C91),
     tagline: 'Wholesale prices for your business',
-    otherAppHint: 'Shopping for your home? Get “The Mart” app.',
+    otherAppHint: 'Shopping for your home? Get “Gurgalli Mart” app.',
     wrongAccountTitle: 'This number is a retail customer account',
     wrongAccountMessage:
-        'Please use “The Mart” app to shop with this number, or sign in '
+        'Please use “Gurgalli Mart” app to shop with this number, or sign in '
         'here with a different number.',
   );
 

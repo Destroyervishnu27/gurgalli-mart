@@ -1,4 +1,4 @@
-# The Mart — Customer App
+# Gurgalli Mart — Customer App
 
 The retail customer app (Android and iOS). There is no account-type choice
 and no wholesale pricing anywhere in it; wholesale buyers use the separate

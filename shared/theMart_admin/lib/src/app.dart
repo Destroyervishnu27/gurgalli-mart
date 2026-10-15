@@ -12,7 +12,7 @@ class AdminApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'The Mart Admin',
+      title: 'Gurgalli Admin',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),

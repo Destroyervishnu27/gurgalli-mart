@@ -4,7 +4,7 @@ import 'package:theMart_shared/the_mart_shared.dart';
 
 import 'providers.dart';
 
-/// The Mart Partner: the app delivery partners use. It delivers orders from
+/// Gurgalli Partner: the app delivery partners use. It delivers orders from
 /// both the Customer App and the Wholesaler App, and does not need to know
 /// which one an order came from.
 class PartnerApp extends ConsumerWidget {
@@ -16,7 +16,7 @@ class PartnerApp extends ConsumerWidget {
     ref.watch(locationReporterProvider);
 
     return MaterialApp.router(
-      title: 'The Mart Partner',
+      title: 'Gurgalli Partner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),

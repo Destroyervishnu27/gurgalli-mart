@@ -31,7 +31,7 @@ class OffersScreen extends ConsumerWidget {
             child: Card(
               child: ListTile(
                 leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: const Text('The Mart Wallet'),
+                title: const Text('Gurgalli Mart Wallet'),
                 subtitle: const Text(
                   'Wallet and cashback are coming in a later version.',
                 ),
