@@ -11,7 +11,7 @@ plugins {
 }
 
 android {
-    namespace = "com.themart.admin"
+    namespace = "com.gurgallimart.admin"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.themart.admin"
+        applicationId = "com.gurgallimart.admin"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

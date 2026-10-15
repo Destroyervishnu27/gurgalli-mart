@@ -35,9 +35,9 @@ jobs:
           set -euo pipefail
 
           projects=(
-            "shared/theMart_shared"
-            "shared/theMart_buyer"
-            "shared/theMart_admin"
+            "shared/gurgalli_shared"
+            "shared/gurgalli_buyer"
+            "shared/gurgalli_admin"
             "Customer App"
             "Wholesaler App"
             "Delivery Boy App"

@@ -1,4 +1,4 @@
-// Firebase configuration for the dev project, `the-mart-app-dev`.
+// Firebase configuration for the dev project, `gurgalli-mart-dev`.
 // ignore_for_file: type=lint
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -15,11 +15,11 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAAEomV2jT1R4AyfUbvIKQbo5J3MQ5M_O8',
-    appId: '1:280241504408:web:5df4fe9d7b72a39dec90ed',
-    messagingSenderId: '280241504408',
-    projectId: 'the-mart-app-dev',
-    authDomain: 'the-mart-app-dev.firebaseapp.com',
-    storageBucket: 'the-mart-app-dev.firebasestorage.app',
+    apiKey: 'AIzaSyBagMyUIOWduwfuc6RJOqmdSkEJQocOAws',
+    appId: '1:303288025870:web:ff60101251f576c8c9cd5f',
+    messagingSenderId: '303288025870',
+    projectId: 'gurgalli-mart-dev',
+    authDomain: 'gurgalli-mart-dev.firebaseapp.com',
+    storageBucket: 'gurgalli-mart-dev.firebasestorage.app',
   );
 }

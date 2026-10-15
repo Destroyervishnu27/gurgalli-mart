@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 import '../session/session_controller.dart';
 import 'partner_location.dart';

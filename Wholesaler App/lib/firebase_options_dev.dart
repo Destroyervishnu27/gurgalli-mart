@@ -50,19 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyD34Kmgr8YkzJrL-qVS20VrKV15q4K0Rho',
-    appId: '1:280241504408:android:02f862b6b61dfc38ec90ed',
-    messagingSenderId: '280241504408',
-    projectId: 'the-mart-app-dev',
-    storageBucket: 'the-mart-app-dev.firebasestorage.app',
+    apiKey: 'AIzaSyDBlrYMnqqeglLl6G3dljX0WLalkjkRlyA',
+    appId: '1:303288025870:android:3bef031273add60ec9cd5f',
+    messagingSenderId: '303288025870',
+    projectId: 'gurgalli-mart-dev',
+    storageBucket: 'gurgalli-mart-dev.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCRuan02Sb86WFSOBXp4D-QhBvfPvOrYwM',
-    appId: '1:280241504408:ios:bd8a513914053ac5ec90ed',
-    messagingSenderId: '280241504408',
-    projectId: 'the-mart-app-dev',
-    storageBucket: 'the-mart-app-dev.firebasestorage.app',
-    iosBundleId: 'com.themart.wholesaler',
+    apiKey: 'AIzaSyAFMdpWSP9Wzq6ZjYvi_3xvHLLCMSjJ_ok',
+    appId: '1:303288025870:ios:4a3b2c41e2dbe4f0c9cd5f',
+    messagingSenderId: '303288025870',
+    projectId: 'gurgalli-mart-dev',
+    storageBucket: 'gurgalli-mart-dev.firebasestorage.app',
+    iosBundleId: 'com.gurgallimart.wholesaler',
   );
 }

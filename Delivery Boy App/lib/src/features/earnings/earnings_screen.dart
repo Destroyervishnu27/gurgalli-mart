@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 import '../../providers.dart';
 

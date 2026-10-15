@@ -25,6 +25,7 @@
     }
   ],
   "hosting": {
+    "target": "admin",
     "public": "hosting/admin",
     "ignore": [
       "firebase.json",

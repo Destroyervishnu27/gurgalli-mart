@@ -26,7 +26,7 @@ async function main(): Promise<void> {
         "`npm run seed`; this script never writes to a real project.",
     );
   }
-  initializeApp({projectId: process.env.GCLOUD_PROJECT ?? "demo-the-mart"});
+  initializeApp({projectId: process.env.GCLOUD_PROJECT ?? "demo-gurgalli-mart"});
   const db = getFirestore();
   const batch = db.batch();
 

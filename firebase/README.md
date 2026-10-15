@@ -8,11 +8,11 @@ and functions live.
 
 | Alias | Project ID | Use |
 |---|---|---|
-| `dev` (default) | `the-mart-app-dev` | Integration checks |
-| `staging` | `the-mart-app-staging` | Internal QA builds |
-| `prod` | `the-mart-app-prod` | Live apps |
+| `dev` (default) | `gurgalli-mart-dev` | Integration checks |
+| `staging` | `gurgalli-mart-staging` | Internal QA builds |
+| `prod` | `gurgalli-mart-prod` | Live apps |
 
-Day-to-day work uses the emulators under the project id `demo-the-mart`,
+Day-to-day work uses the emulators under the project id `demo-gurgalli-mart`,
 which cannot touch any real project.
 
 ## Cloud Functions
@@ -170,7 +170,7 @@ npm run seed        # with the emulators running: load sample data
 `functions/src/scripts/sampleCatalogue.ts` is a made-up catalogue for
 development: categories, products with pricing, banners, and checkout
 fees. `npm run seed` loads it into the emulator, and it has also been
-loaded into `the-mart-app-dev`. Every sample document carries
+loaded into `gurgalli-mart-dev`. Every sample document carries
 `sample: true` so it can be found and removed when real data exists.
 
 ## Store zones
@@ -180,7 +180,7 @@ The real stores and their starting delivery zones are listed in
 zones are never overwritten):
 
 ```
-npm run seed-zones -- the-mart-app-dev
+npm run seed-zones -- gurgalli-mart-dev
 ```
 
 Like `set-admin`, this needs credentials against a real project. After
@@ -191,8 +191,8 @@ The emulators need Java 21 or newer.
 ## Making someone an admin
 
 ```
-npm run set-admin -- the-mart-app-dev owner@example.com
-npm run set-admin -- the-mart-app-dev owner@example.com --remove
+npm run set-admin -- gurgalli-mart-dev owner@example.com
+npm run set-admin -- gurgalli-mart-dev owner@example.com --remove
 ```
 
 The Admin panel signs in with email and password, so an admin is normally
@@ -208,7 +208,7 @@ this one, so `scripts/stage-admin-web.mjs` copies the build from
 `Admin App/Web/build/web` into `hosting/admin` (not committed) before every
 hosting deploy. Build the panel first; see `Admin App/Web/README.md`.
 
-Sign-in providers on `the-mart-app-dev`: phone (the buyer and partner apps)
+Sign-in providers on `gurgalli-mart-dev`: phone (the buyer and partner apps)
 and email with password (the Admin panel).
 
 ## Checking security against a real project
@@ -217,7 +217,7 @@ The emulator suites test the rules and functions in isolation. To check a
 deployed project the way an attacker would meet it:
 
 ```
-npm run attack-check -- the-mart-app-dev <web-api-key> <a-users-uid> <an-order-id>
+npm run attack-check -- gurgalli-mart-dev <web-api-key> <a-users-uid> <an-order-id>
 ```
 
 It signs in with only the public web API key, once as a stranger with a

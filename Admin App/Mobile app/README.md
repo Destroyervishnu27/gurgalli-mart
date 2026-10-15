@@ -6,13 +6,13 @@ scroll sideways, and forms stack.
 
 This folder is a thin shell: `lib/main.dart` starts Firebase and runs the
 shared admin app. Every screen, and all the tests of how the panel behaves
-(at a phone size too), live in `shared/theMart_admin`. See that package's
+(at a phone size too), live in `shared/gurgalli_admin`. See that package's
 README for what the panel does.
 
-- Android application id / iOS bundle id: `com.themart.admin`
-- Dart package: `the_mart_admin_mobile`
+- Android application id / iOS bundle id: `com.gurgallimart.admin`
+- Dart package: `gurgalli_admin_mobile`
 - Name on the phone: "Gurgalli Admin"
-- Firebase project: `the-mart-app-dev`
+- Firebase project: `gurgalli-mart-dev`
 
 ```
 lib/
@@ -26,7 +26,7 @@ One file this app needs is deliberately not in the repo. On a fresh clone,
 create it once:
 
 ```
-firebase apps:sdkconfig android 1:280241504408:android:a7baf5ef1422ad05ec90ed --project the-mart-app-dev -o android/app/google-services.json
+firebase apps:sdkconfig android 1:303288025870:android:9ceb150793cb0b04c9cd5f --project gurgalli-mart-dev -o android/app/google-services.json
 ```
 
 Then, with an Android phone connected or an emulator running:

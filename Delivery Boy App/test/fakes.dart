@@ -6,10 +6,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
-import 'package:the_mart_delivery/src/app.dart';
-import 'package:the_mart_delivery/src/location/partner_location.dart';
-import 'package:the_mart_delivery/src/providers.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
+import 'package:gurgalli_delivery/src/app.dart';
+import 'package:gurgalli_delivery/src/location/partner_location.dart';
+import 'package:gurgalli_delivery/src/providers.dart';
 
 /// The moment every test runs at: Wednesday 7 October 2026, midday.
 final testNow = DateTime(2026, 10, 7, 12);

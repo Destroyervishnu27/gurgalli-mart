@@ -19,7 +19,7 @@ val localProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.themart.customer"
+    namespace = "com.gurgallimart.customer"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.themart.customer"
+        applicationId = "com.gurgallimart.customer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

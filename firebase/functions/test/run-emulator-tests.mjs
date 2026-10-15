@@ -6,7 +6,7 @@
 import {spawnSync} from "node:child_process";
 
 const result = spawnSync(
-  'firebase emulators:exec --project demo-the-mart ' +
+  'firebase emulators:exec --project demo-gurgalli-mart ' +
     '--only auth,firestore,functions,storage "npm run test:emulator:run"',
   {
     stdio: "inherit",

@@ -46,9 +46,9 @@ Thumbs.db
 .env.*
 
 # The shared package is a library: each app's own pubspec.lock pins versions.
-shared/theMart_shared/pubspec.lock
+shared/gurgalli_shared/pubspec.lock
 
-shared/theMart_buyer/pubspec.lock
+shared/gurgalli_buyer/pubspec.lock
 
 # The staged Admin Web build that Hosting serves; see scripts/stage-admin-web.mjs
 firebase/hosting/

@@ -5,15 +5,15 @@ It is its own installable app, not a mode of the Customer App: a wholesaler
 signs up here, sends in business documents, and sees wholesale prices only
 after an admin approves them.
 
-- Android application id / iOS bundle id: `com.themart.wholesaler`
-- Dart package: `the_mart_wholesaler`
-- Firebase project: `the-mart-app-dev`
+- Android application id / iOS bundle id: `com.gurgallimart.wholesaler`
+- Dart package: `gurgalli_wholesaler`
+- Firebase project: `gurgalli-mart-dev`
 
 ## Where the code is
 
 This folder is a thin shell: `lib/main.dart` starts Firebase and runs the
 shared buyer app with the wholesaler configuration. Every screen, and all
-the tests of how the app behaves, live in `shared/theMart_buyer`, which the
+the tests of how the app behaves, live in `shared/gurgalli_buyer`, which the
 Customer App uses too. See that package's README.
 
 ```
@@ -30,7 +30,7 @@ create them once:
 1. **`android/app/google-services.json`** (Firebase config for Android):
 
    ```
-   firebase apps:sdkconfig android 1:280241504408:android:02f862b6b61dfc38ec90ed --project the-mart-app-dev -o android/app/google-services.json
+   firebase apps:sdkconfig android 1:303288025870:android:3bef031273add60ec9cd5f --project gurgalli-mart-dev -o android/app/google-services.json
    ```
 
 2. **The Maps key**, in `android/local.properties`:
@@ -39,13 +39,13 @@ create them once:
    MAPS_API_KEY=<the key string>
    ```
 
-   It is the same key as the Customer App's, "The Mart Maps (dev)", which
-   allows both `com.themart.customer` and `com.themart.wholesaler`. A new
+   It is the same key as the Customer App's, "Gurgalli Mart Maps (dev)", which
+   allows both `com.gurgallimart.customer` and `com.gurgallimart.wholesaler`. A new
    machine's debug SHA-1 must be added to that key and to this Android app
    in Firebase (needed for phone sign-in):
 
    ```
-   firebase apps:android:sha:create 1:280241504408:android:02f862b6b61dfc38ec90ed <SHA-1> --project the-mart-app-dev
+   firebase apps:android:sha:create 1:303288025870:android:3bef031273add60ec9cd5f <SHA-1> --project gurgalli-mart-dev
    ```
 
 Then, with an Android phone connected or an emulator that has Google Play
@@ -77,7 +77,7 @@ flutter analyze
 flutter test
 ```
 
-The behaviour tests are in `shared/theMart_buyer`.
+The behaviour tests are in `shared/gurgalli_buyer`.
 
 ## iOS
 

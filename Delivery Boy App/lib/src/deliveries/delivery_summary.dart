@@ -1,4 +1,4 @@
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 /// A short reference the partner can quote, e.g. "#4F9K2A". It is the same
 /// one the buyer sees for the order.

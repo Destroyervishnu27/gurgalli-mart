@@ -2,12 +2,12 @@
 
 The admin panel, in a browser. This folder is a thin shell: `lib/main.dart`
 starts Firebase and runs the shared admin app. Every screen, and all the
-tests of how the panel behaves, live in `shared/theMart_admin`. See that
+tests of how the panel behaves, live in `shared/gurgalli_admin`. See that
 package's README for what the panel does.
 
-- Dart package: `the_mart_admin_web`
-- Firebase project: `the-mart-app-dev`
-- Firebase web app id: `1:280241504408:web:5df4fe9d7b72a39dec90ed`
+- Dart package: `gurgalli_admin_web`
+- Firebase project: `gurgalli-mart-dev`
+- Firebase web app id: `1:303288025870:web:ff60101251f576c8c9cd5f`
 
 ```
 lib/
@@ -40,9 +40,12 @@ Build, then deploy from `firebase/`. The deploy copies the build into
 flutter build web --release
 
 cd ../../firebase
-firebase hosting:channel:deploy dev --project dev --expires 30d   # a preview link
-firebase deploy --only hosting --project dev                      # the project's main site
+firebase deploy --only hosting:admin --project dev
 ```
+
+That publishes https://gurgalli-admin-dev.web.app, the dev project's admin
+site (the `admin` hosting target in `firebase/.firebaserc`). It does not
+expire.
 
 ## Tests
 

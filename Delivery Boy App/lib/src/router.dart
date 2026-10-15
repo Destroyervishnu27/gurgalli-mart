@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:theMart_shared/the_mart_shared.dart';
+import 'package:gurgalli_shared/gurgalli_shared.dart';
 
 import 'features/account/account_screen.dart';
 import 'features/auth/auth_screens.dart';
