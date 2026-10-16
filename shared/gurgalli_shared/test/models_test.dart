@@ -369,6 +369,17 @@ void main() {
 
       expect(cart.quantityOf('p1'), 2, reason: 'the original is unchanged');
     });
+
+    test('changing a quantity keeps the item in its place', () {
+      final cart = CartModel.fromMap('uid1', map);
+      final order = cart.items.map((item) => item.productId).toList();
+
+      final more = cart.withQuantity(order.first, 9, now: placedAt);
+      expect(more.items.map((item) => item.productId), order);
+
+      final added = cart.withQuantity('p3', 1, now: placedAt);
+      expect(added.items.last.productId, 'p3', reason: 'a new item goes last');
+    });
   });
 
   group('OrderModel', () {
