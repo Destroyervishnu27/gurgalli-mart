@@ -23,10 +23,10 @@ class NotAdminScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.lock_outline,
                     size: 56,
-                    color: AppColors.primary,
+                    color: context.brand.primary,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(

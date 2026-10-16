@@ -138,7 +138,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         share: report.revenue == 0
                             ? 0
                             : report.retail.revenue / report.revenue,
-                        color: AppColors.primary,
+                        color: context.brand.primary,
                       ),
                       const SizedBox(height: AppSpacing.md),
                       _Split(

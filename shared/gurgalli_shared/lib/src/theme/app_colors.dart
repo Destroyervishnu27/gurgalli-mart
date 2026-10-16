@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Gurgalli Mart's Indian-blue palette. Every app takes its colours from here.
+/// Gurgalli Mart's palette. Every app takes its colours from here.
+///
+/// Each app has its own brand colour, the one in its logo and splash screen;
+/// screens read it from the theme with `context.brand`, never from here.
 abstract final class AppColors {
-  static const Color primary = Color(0xFF1450A3);
-  static const Color primaryDark = Color(0xFF0B3A7E);
-  static const Color primaryLight = Color(0xFFE3EDFA);
+  /// The Customer App's blue, and the colour of anything outside an app
+  /// (previews, tests).
+  static const Color primary = customerBlue;
 
-  /// Saffron accent, used for offers and discount badges.
-  static const Color accent = Color(0xFFFF9933);
+  static const Color customerBlue = Color(0xFF1747A6);
+  static const Color wholesalePurple = Color(0xFF6A2C91);
+  static const Color partnerGreen = Color(0xFF0F7A4A);
+  static const Color adminNavy = Color(0xFF1B2236);
+
+  /// The orange dot in the logo, used for offers and discount badges.
+  static const Color accent = Color(0xFFF5A524);
 
   static const Color success = Color(0xFF138808);
   static const Color error = Color(0xFFC62828);

@@ -29,10 +29,10 @@ class WrongAppScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.store_mall_directory_outlined,
                     size: 72,
-                    color: AppColors.primary,
+                    color: context.brand.primary,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(

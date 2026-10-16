@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/product_model.dart';
 import '../models/resolved_price.dart';
+import '../theme/brand_colors.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
@@ -148,7 +149,7 @@ class _QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: context.brand.primary,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
       child: Row(

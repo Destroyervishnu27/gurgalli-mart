@@ -153,7 +153,7 @@ class _OptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final color = selected ? AppColors.primary : AppColors.textPrimary;
+    final color = selected ? context.brand.primary : AppColors.textPrimary;
 
     return Opacity(
       opacity: onTap == null ? 0.5 : 1,
@@ -167,7 +167,7 @@ class _OptionCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             border: Border.all(
               width: selected ? 2 : 1,
-              color: selected ? AppColors.primary : AppColors.border,
+              color: selected ? context.brand.primary : AppColors.border,
             ),
           ),
           child: Column(
@@ -188,7 +188,7 @@ class _OptionCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: selected ? AppColors.primaryLight : null,
+                        color: selected ? context.brand.light : null,
                         borderRadius: BorderRadius.circular(
                           AppSpacing.radiusLg,
                         ),

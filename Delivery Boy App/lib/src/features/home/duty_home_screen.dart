@@ -111,7 +111,7 @@ class _DutyHomeScreenState extends ConsumerState<DutyHomeScreen> {
               if (underWay != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Card(
-                  color: AppColors.primaryLight,
+                  color: context.brand.light,
                   child: ListTile(
                     leading: const Icon(Icons.delivery_dining),
                     title: Text(

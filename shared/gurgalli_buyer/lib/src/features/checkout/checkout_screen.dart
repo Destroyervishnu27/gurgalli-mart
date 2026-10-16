@@ -149,10 +149,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     ? 'Pay in cash when your order arrives'
                     : 'Pay in cash when you collect your order',
               ),
-              trailing: const Icon(
-                Icons.check_circle,
-                color: AppColors.primary,
-              ),
+              trailing: Icon(Icons.check_circle, color: context.brand.primary),
             ),
           ),
           heading('Bill Details'),

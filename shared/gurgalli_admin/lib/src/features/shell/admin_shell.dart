@@ -89,7 +89,7 @@ class _Menu extends ConsumerWidget {
                     leading: Icon(icon),
                     title: Text(label),
                     selected: location.startsWith(route),
-                    selectedTileColor: AppColors.primaryLight,
+                    selectedTileColor: context.brand.light,
                     onTap: () {
                       if (closeOnTap) Navigator.of(context).pop();
                       context.go(route);

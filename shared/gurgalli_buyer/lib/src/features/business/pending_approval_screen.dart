@@ -46,8 +46,8 @@ class PendingApprovalScreen extends ConsumerWidget {
                       Container(
                         width: 112,
                         height: 112,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryLight,
+                        decoration: BoxDecoration(
+                          color: context.brand.light,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -55,7 +55,7 @@ class PendingApprovalScreen extends ConsumerWidget {
                               ? Icons.assignment_late_outlined
                               : Icons.hourglass_top_rounded,
                           size: 56,
-                          color: AppColors.primary,
+                          color: context.brand.primary,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xl),

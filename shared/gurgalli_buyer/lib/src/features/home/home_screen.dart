@@ -154,10 +154,10 @@ class _BannersState extends ConsumerState<_Banners> {
                   if ((banner.imageUrl ?? '').isNotEmpty)
                     AppImage(url: banner.imageUrl)
                   else
-                    const DecoratedBox(
+                    DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [AppColors.primary, AppColors.primaryDark],
+                          colors: [context.brand.primary, context.brand.dark],
                         ),
                       ),
                     ),

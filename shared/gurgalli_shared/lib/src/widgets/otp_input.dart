@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/brand_colors.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
@@ -65,7 +66,7 @@ class _OtpInputState extends State<OtpInput> {
                       border: Border.all(
                         width: i == code.length ? 2 : 1,
                         color: i == code.length
-                            ? AppColors.primary
+                            ? context.brand.primary
                             : AppColors.border,
                       ),
                     ),

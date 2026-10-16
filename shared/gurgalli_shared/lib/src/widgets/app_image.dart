@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/brand_colors.dart';
 
 /// A network image that falls back to a neutral placeholder when there is
 /// no URL or the image fails to load.
@@ -19,11 +19,11 @@ class AppImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = ColoredBox(
-      color: AppColors.primaryLight,
+      color: context.brand.light,
       child: Center(
         child: Icon(
           placeholderIcon,
-          color: AppColors.primary.withValues(alpha: 0.5),
+          color: context.brand.primary.withValues(alpha: 0.5),
         ),
       ),
     );

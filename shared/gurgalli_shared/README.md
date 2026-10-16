@@ -1,7 +1,7 @@
 # gurgalli_shared
 
 Shared Dart package for Gurgalli Mart's five Flutter apps: data models, Firebase
-service wrappers, the Indian-blue theme, and common widgets. Anything that
+service wrappers, the theme (in each app's own brand colour), and common widgets. Anything that
 must be identical across apps lives here once.
 
 ## Using it from an app

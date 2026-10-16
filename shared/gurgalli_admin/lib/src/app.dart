@@ -14,7 +14,7 @@ class AdminApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Gurgalli Admin',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.forBrand(AppColors.adminNavy),
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       routerConfig: ref.watch(routerProvider),
     );

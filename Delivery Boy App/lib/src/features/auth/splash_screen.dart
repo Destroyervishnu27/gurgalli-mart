@@ -7,7 +7,7 @@ import '../../session/session_controller.dart';
 
 /// The Delivery Partner app's colour, the same one its icon and the phone's
 /// splash screen use (`flutter_native_splash` in pubspec.yaml).
-const partnerBrandColor = Color(0xFF0F7A4A);
+const partnerBrandColor = AppColors.partnerGreen;
 
 /// Shown while the session loads. If loading fails it offers a retry
 /// instead of leaving the partner stuck.

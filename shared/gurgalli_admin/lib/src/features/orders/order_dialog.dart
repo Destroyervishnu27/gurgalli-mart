@@ -184,7 +184,7 @@ class _OrderDialogState extends ConsumerState<_OrderDialog> {
         title: 'Order ${orderReference(order.id)}',
         status: StatusChip(
           orderStatusLabel(order),
-          color: orderStatusColor(order.status),
+          color: orderStatusColor(context, order.status),
         ),
       ),
       content: SizedBox(

@@ -38,6 +38,7 @@ export 'src/services/storage_service.dart';
 export 'src/theme/app_colors.dart';
 export 'src/theme/app_spacing.dart';
 export 'src/theme/app_theme.dart';
+export 'src/theme/brand_colors.dart';
 export 'src/theme/app_typography.dart';
 export 'src/utils/auth_errors.dart';
 export 'src/utils/geo.dart';

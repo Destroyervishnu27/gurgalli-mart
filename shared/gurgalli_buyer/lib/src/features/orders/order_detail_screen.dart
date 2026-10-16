@@ -233,7 +233,9 @@ class _ProgressSteps extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 15),
                 child: Divider(
                   thickness: 2,
-                  color: step <= reached ? AppColors.primary : AppColors.border,
+                  color: step <= reached
+                      ? context.brand.primary
+                      : AppColors.border,
                 ),
               ),
             ),
@@ -244,10 +246,10 @@ class _ProgressSteps extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: step <= reached ? AppColors.primary : null,
+                  color: step <= reached ? context.brand.primary : null,
                   border: Border.all(
                     color: step <= reached
-                        ? AppColors.primary
+                        ? context.brand.primary
                         : AppColors.border,
                     width: 2,
                   ),

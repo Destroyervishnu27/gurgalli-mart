@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/category_model.dart';
+import '../theme/brand_colors.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_image.dart';
@@ -23,7 +24,7 @@ class CategoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: selected ? AppColors.primary : AppColors.textPrimary,
+      color: selected ? context.brand.primary : AppColors.textPrimary,
       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
     );
 
@@ -33,7 +34,7 @@ class CategoryTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryLight : null,
+          color: selected ? context.brand.light : null,
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),
         child: Column(

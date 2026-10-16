@@ -18,7 +18,7 @@ class PartnerApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Gurgalli Partner',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.forBrand(AppColors.partnerGreen),
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       routerConfig: ref.watch(routerProvider),
     );
