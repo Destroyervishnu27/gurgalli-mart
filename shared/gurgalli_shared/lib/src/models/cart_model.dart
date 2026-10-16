@@ -51,10 +51,15 @@ class CartModel {
   /// Returns a copy with [productId] set to [qty]; a quantity of zero or
   /// less removes the item.
   CartModel withQuantity(String productId, int qty, {DateTime? now}) {
+    // A changed item keeps its place in the list; only a new one goes last.
+    final isNew = items.every((item) => item.productId != productId);
     final updated = [
       for (final item in items)
-        if (item.productId != productId) item,
-      if (qty > 0) CartItem(productId: productId, qty: qty),
+        if (item.productId != productId)
+          item
+        else if (qty > 0)
+          CartItem(productId: productId, qty: qty),
+      if (isNew && qty > 0) CartItem(productId: productId, qty: qty),
     ];
     return CartModel(
       userId: userId,
