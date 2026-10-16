@@ -300,7 +300,7 @@ void main() {
     });
   });
 
-  test('AppTheme.light uses the Indian-blue primary colour', () {
+  test('AppTheme.light uses the Customer App's blue', () {
     final theme = AppTheme.light;
 
     expect(theme.useMaterial3, isTrue);

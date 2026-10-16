@@ -25,11 +25,12 @@ String orderStatusLabel(OrderModel order) {
   };
 }
 
-Color orderStatusColor(OrderStatus status) => switch (status) {
-  OrderStatus.delivered => AppColors.success,
-  OrderStatus.cancelled || OrderStatus.refunded => AppColors.error,
-  _ => AppColors.primary,
-};
+Color orderStatusColor(BuildContext context, OrderStatus status) =>
+    switch (status) {
+      OrderStatus.delivered => AppColors.success,
+      OrderStatus.cancelled || OrderStatus.refunded => AppColors.error,
+      _ => context.brand.primary,
+    };
 
 /// "Retail" or "Wholesale", by the account that placed the order.
 String orderTypeLabel(OrderModel order) =>

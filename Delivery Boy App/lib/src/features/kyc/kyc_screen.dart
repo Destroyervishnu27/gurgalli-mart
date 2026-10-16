@@ -336,7 +336,7 @@ class _DocumentTile extends StatelessWidget {
             Icon(
               done ? Icons.task_outlined : Icons.upload_file_outlined,
               size: 32,
-              color: AppColors.primary,
+              color: context.brand.primary,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(

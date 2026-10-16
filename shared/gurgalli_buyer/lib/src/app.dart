@@ -15,7 +15,7 @@ class BuyerApp extends ConsumerWidget {
     return MaterialApp.router(
       title: ref.watch(buyerConfigProvider).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.forBrand(ref.watch(buyerConfigProvider).brandColor),
       routerConfig: ref.watch(routerProvider),
     );
   }

@@ -107,7 +107,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                         DataCell(
                           StatusChip(
                             orderStatusLabel(order),
-                            color: orderStatusColor(order.status),
+                            color: orderStatusColor(context, order.status),
                           ),
                         ),
                       ],

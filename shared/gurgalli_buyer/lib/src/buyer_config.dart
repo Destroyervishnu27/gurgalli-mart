@@ -22,7 +22,7 @@ class BuyerAppConfig {
   static const customer = BuyerAppConfig(
     accountType: AccountType.customer,
     appTitle: 'Gurgalli Mart',
-    brandColor: Color(0xFF1747A6),
+    brandColor: AppColors.customerBlue,
     tagline: 'Groceries & daily essentials, delivered fast',
     otherAppHint: 'Buying in bulk? Get “Gurgalli Wholesale” app.',
     wrongAccountTitle: 'This number is a wholesale account',
@@ -35,7 +35,7 @@ class BuyerAppConfig {
   static const wholesaler = BuyerAppConfig(
     accountType: AccountType.wholesaler,
     appTitle: 'Gurgalli Wholesale',
-    brandColor: Color(0xFF6A2C91),
+    brandColor: AppColors.wholesalePurple,
     tagline: 'Wholesale prices for your business',
     otherAppHint: 'Shopping for your home? Get “Gurgalli Mart” app.',
     wrongAccountTitle: 'This number is a retail customer account',

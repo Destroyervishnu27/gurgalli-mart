@@ -53,9 +53,7 @@ class BrandSplash extends StatelessWidget {
                     // Widget tests and previews run without an app's assets.
                     errorBuilder: (context, error, stackTrace) => Text(
                       'GURGALLI MART',
-                      style: textTheme.headlineMedium?.copyWith(
-                        color: onColor,
-                      ),
+                      style: textTheme.headlineMedium?.copyWith(color: onColor),
                     ),
                   ),
                   if (tagline != null) ...[

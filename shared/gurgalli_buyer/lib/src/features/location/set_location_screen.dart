@@ -240,7 +240,7 @@ class _SetLocationScreenState extends ConsumerState<SetLocationScreen> {
                         dimension: 24,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.my_location, color: AppColors.primary),
+                    : Icon(Icons.my_location, color: context.brand.primary),
                 title: Text(
                   'Use my current location',
                   style: textTheme.titleSmall,

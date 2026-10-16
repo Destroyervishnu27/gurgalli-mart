@@ -144,7 +144,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   .length;
               return ListTile(
                 selected: selectable && category.id == _selectedId,
-                selectedTileColor: AppColors.primaryLight,
+                selectedTileColor: context.brand.light,
                 title: Text(category.name),
                 subtitle: Text(count == 1 ? '1 product' : '$count products'),
                 onTap: selectable

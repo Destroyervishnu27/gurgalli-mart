@@ -183,7 +183,7 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
                           ? Icons.task_outlined
                           : Icons.upload_file_outlined,
                       size: 40,
-                      color: AppColors.primary,
+                      color: context.brand.primary,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(

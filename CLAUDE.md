@@ -131,7 +131,7 @@ reference list):
         (Requirements §12), each with (de)serialization tests
   - [x] Firebase service wrappers: auth, per-collection repositories,
         storage, price resolver, serviceability, notifications
-  - [x] Indian-blue theme and shared widgets (ProductCard, PriceTag,
+  - [x] Theme and shared widgets (ProductCard, PriceTag,
         AppButton, SectionHeader, CategoryTile) with widget previews
   - [x] Merged to `develop` and tagged `shared-v0.1.0` so Phase 3 onward
         can depend on it
@@ -393,12 +393,15 @@ reference list):
   `dart run flutter_native_splash:create`, configured in each app's
   `pubspec.yaml`). The screen an app shows while it loads (`BrandSplash`,
   shared package) uses the same colour and logo, so the colour is written
-  in two places per app: the pubspec and the Dart code
-  (`BuyerAppConfig.brandColor`, `partnerBrandColor`, `adminBrandColor`).
+  in two places per app: the pubspec and `AppColors` in the shared package
+  (`customerBlue`, `wholesalePurple`, `partnerGreen`, `adminNavy`).
   `BrandLogo` shows the running app's icon. Admin Web uses the Admin
-  artwork for its favicon and installable-app icons. Only the icon and
-  splash carry the per-app colour: inside, every app still uses the
-  Indian-blue theme
+  artwork for its favicon and installable-app icons
+- Brand colours inside the apps (2026-10-16, owner's request): each app's
+  theme is built from its own logo colour (`AppTheme.forBrand`), and the
+  accent is the logo's orange `#F5A524`. Screens never hard-code the brand
+  colour: they read it with `context.brand` (`.primary`, `.dark`,
+  `.light`), so a shared screen takes the colour of whichever app it is in
 - Renamed (2026-10-15, owner's decision): the business is **Gurgalli
   Mart**. The owner wants the old name nowhere, so nothing in the project
   uses it: not the apps' names (Gurgalli Mart, Gurgalli Wholesale, Gurgalli

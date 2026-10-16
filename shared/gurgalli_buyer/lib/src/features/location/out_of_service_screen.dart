@@ -66,14 +66,14 @@ class _OutOfServiceScreenState extends ConsumerState<OutOfServiceScreen> {
               Container(
                 width: 112,
                 height: 112,
-                decoration: const BoxDecoration(
-                  color: AppColors.primaryLight,
+                decoration: BoxDecoration(
+                  color: context.brand.light,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.location_off_outlined,
                   size: 56,
-                  color: AppColors.primary,
+                  color: context.brand.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

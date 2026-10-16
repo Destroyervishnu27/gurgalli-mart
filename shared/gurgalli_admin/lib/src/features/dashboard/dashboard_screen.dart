@@ -113,7 +113,7 @@ class DashboardScreen extends ConsumerWidget {
                             DataCell(
                               StatusChip(
                                 orderStatusLabel(order),
-                                color: orderStatusColor(order.status),
+                                color: orderStatusColor(context, order.status),
                               ),
                             ),
                           ],

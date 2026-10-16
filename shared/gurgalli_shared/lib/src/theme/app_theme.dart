@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'app_spacing.dart';
+import 'brand_colors.dart';
 import 'app_typography.dart';
 
 /// The Material 3 theme every app passes to `MaterialApp(theme: ...)`.
 abstract final class AppTheme {
-  static ThemeData get light {
+  /// The theme in the Customer App's blue, for previews and tests.
+  static ThemeData get light => forBrand(AppColors.primary);
+
+  /// The theme in an app's own brand colour, the one in its logo.
+  static ThemeData forBrand(Color brand) {
+    final brandColors = BrandColors.of(brand);
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
+      seedColor: brand,
+      primary: brand,
+      primaryContainer: brandColors.light,
       onPrimary: AppColors.textOnPrimary,
       secondary: AppColors.accent,
       error: AppColors.error,
@@ -30,11 +37,12 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      extensions: [brandColors],
       scaffoldBackgroundColor: AppColors.background,
       textTheme: AppTypography.textTheme,
       dividerColor: AppColors.border,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.primary,
+      appBarTheme: AppBarTheme(
+        backgroundColor: brand,
         foregroundColor: AppColors.textOnPrimary,
         elevation: 0,
         centerTitle: false,
@@ -58,7 +66,7 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           shape: buttonShape,
           padding: buttonPadding,
-          side: const BorderSide(color: AppColors.primary),
+          side: BorderSide(color: brand),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

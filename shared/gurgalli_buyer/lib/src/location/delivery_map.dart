@@ -74,9 +74,13 @@ class _GoogleDeliveryMapState extends State<_GoogleDeliveryMap> {
           mapToolbarEnabled: false,
         ),
         // Lifted by half its height so the pin's tip marks the centre.
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: 36),
-          child: Icon(Icons.location_on, size: 36, color: AppColors.primary),
+          child: Icon(
+            Icons.location_on,
+            size: 36,
+            color: context.brand.primary,
+          ),
         ),
       ],
     );

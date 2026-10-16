@@ -130,7 +130,7 @@ class OrderStatusChip extends StatelessWidget {
     final color = switch (order.status) {
       OrderStatus.delivered => AppColors.success,
       OrderStatus.cancelled || OrderStatus.refunded => AppColors.textSecondary,
-      _ => AppColors.primary,
+      _ => context.brand.primary,
     };
     return Container(
       padding: const EdgeInsets.symmetric(

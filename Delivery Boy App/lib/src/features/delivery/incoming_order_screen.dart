@@ -124,10 +124,10 @@ class _OfferState extends ConsumerState<_Offer> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.notifications_active_outlined,
                       size: 56,
-                      color: AppColors.primary,
+                      color: context.brand.primary,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
@@ -239,7 +239,7 @@ class _Stop extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: AppColors.primary),
+        Icon(icon, color: context.brand.primary),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(

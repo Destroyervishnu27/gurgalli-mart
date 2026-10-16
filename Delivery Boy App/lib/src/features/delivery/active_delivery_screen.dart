@@ -201,7 +201,7 @@ class _DeliveryState extends ConsumerState<_Delivery> {
               if (!_toStore) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Card(
-                  color: AppColors.primaryLight,
+                  color: context.brand.light,
                   child: ListTile(
                     leading: const Icon(Icons.payments_outlined),
                     title: const Text('Collect in cash'),

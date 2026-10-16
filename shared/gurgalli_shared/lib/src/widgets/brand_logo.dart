@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand_colors.dart';
 import '../theme/app_colors.dart';
 
 /// Where every app keeps its own copy of the brand artwork. The paths are
@@ -32,7 +33,7 @@ class BrandLogo extends StatelessWidget {
         errorBuilder: (context, error, stackTrace) => Container(
           width: size,
           height: size,
-          color: AppColors.primary,
+          color: context.brand.primary,
           child: Icon(
             Icons.storefront_rounded,
             size: size * 0.56,

@@ -65,10 +65,12 @@ class _ZoneMap extends StatelessWidget {
                 radius: zone.radiusKm * 1000,
                 useRadiusInMeter: true,
                 color:
-                    (zone.active ? AppColors.primary : AppColors.textSecondary)
+                    (zone.active
+                            ? context.brand.primary
+                            : AppColors.textSecondary)
                         .withValues(alpha: 0.15),
                 borderColor: zone.active
-                    ? AppColors.primary
+                    ? context.brand.primary
                     : AppColors.textSecondary,
                 borderStrokeWidth: 2,
               ),
@@ -96,7 +98,7 @@ class _ZoneMap extends StatelessWidget {
                   size: 40,
                   color: identical(zone, draft)
                       ? AppColors.accent
-                      : AppColors.primary,
+                      : context.brand.primary,
                 ),
               ),
           ],

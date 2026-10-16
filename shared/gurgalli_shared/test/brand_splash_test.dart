@@ -16,7 +16,10 @@ void main() {
       const BrandSplash(color: green, tagline: 'Deliver with Gurgalli Mart'),
     );
 
-    expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, green);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      green,
+    );
     expect(find.text('Deliver with Gurgalli Mart'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
